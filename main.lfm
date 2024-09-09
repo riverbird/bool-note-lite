@@ -1,0 +1,160 @@
+object form_main: Tform_main
+  Left = 368
+  Height = 589
+  Top = 32
+  Width = 985
+  Caption = '布尔笔记Lite'
+  ClientHeight = 589
+  ClientWidth = 985
+  DesignTimePPI = 120
+  Menu = menu_main
+  Position = poDesktopCenter
+  object pnl_notebook: TJvPanel
+    Left = 0
+    Height = 554
+    Top = 0
+    Width = 223
+    Align = alLeft
+    TabOrder = 0
+    object JvDBLookupTreeView1: TJvDBLookupTreeView
+      Left = 1
+      Height = 552
+      Top = 1
+      Width = 221
+      Align = alClient
+      TabOrder = 0
+      Indent = 19
+    end
+  end
+  object Splitter1: TSplitter
+    Left = 223
+    Height = 554
+    Top = 0
+    Width = 7
+  end
+  object JvPanel1: TJvPanel
+    Left = 230
+    Height = 554
+    Top = 0
+    Width = 234
+    Align = alLeft
+    TabOrder = 2
+    object JvDBLookupList1: TJvDBLookupList
+      Left = 1
+      Height = 504
+      Top = 48
+      Width = 232
+      Align = alClient
+      TabOrder = 0
+    end
+    object btn_new_note: TJvNavPanelButton
+      Left = 1
+      Height = 47
+      Top = 1
+      Width = 232
+      Align = alTop
+      Caption = '新建笔记'
+      DropDownMenu = menu_new_note
+      Font.Style = [fsBold]
+      HotTrackFont.Style = [fsBold]
+      ParentFont = False
+      ImageIndex = 0
+    end
+  end
+  object Splitter2: TSplitter
+    Left = 464
+    Height = 554
+    Top = 0
+    Width = 6
+  end
+  object JvPanel2: TJvPanel
+    Left = 470
+    Height = 554
+    Top = 0
+    Width = 515
+    Align = alClient
+    TabOrder = 4
+    object JvTabBar1: TJvTabBar
+      Left = 1
+      Height = 30
+      Top = 1
+      Width = 513
+      Margin = 8
+      PageList = JvPageList1
+      Tabs = <      
+        item
+        end>
+    end
+    object JvPageList1: TJvPageList
+      Left = 1
+      Height = 522
+      Top = 31
+      Width = 513
+      PropagateEnable = False
+      Align = alClient
+    end
+  end
+  object status_bar: TStatusBar
+    Left = 0
+    Height = 35
+    Top = 554
+    Width = 985
+    AutoSize = False
+    Panels = <>
+  end
+  object menu_main: TMainMenu
+    Left = 584
+    Top = 72
+    object MenuItem1: TMenuItem
+      Caption = '文件(&F)'
+      object MenuItem2: TMenuItem
+        Caption = '选项'
+      end
+      object Separator1: TMenuItem
+        Caption = '-'
+      end
+      object mn_exit: TMenuItem
+        Caption = '退出(&X)'
+        OnClick = mn_exitClick
+      end
+    end
+    object MenuItem4: TMenuItem
+      Caption = '帮助(&H)'
+      object MenuItem5: TMenuItem
+        Caption = '关于布尔笔记Lite'
+      end
+      object Separator2: TMenuItem
+        Caption = '-'
+      end
+      object MenuItem6: TMenuItem
+        Caption = '访问官网'
+      end
+      object MenuItem7: TMenuItem
+        Caption = '访问布尔笔记'
+      end
+    end
+  end
+  object JvModernTabBarPainter1: TJvModernTabBarPainter
+    Font.Color = clWindowText
+    DisabledFont.Color = clGrayText
+    SelectedFont.Color = clWindowText
+    Left = 824
+    Top = 216
+  end
+  object menu_new_note: TPopupMenu
+    Left = 584
+    Top = 184
+    object MenuItem8: TMenuItem
+      Caption = '新建文本笔记'
+    end
+    object MenuItem9: TMenuItem
+      Caption = '新建Markdown笔记'
+    end
+    object MenuItem10: TMenuItem
+      Caption = '新建代码笔记'
+    end
+    object MenuItem11: TMenuItem
+      Caption = '新建富文本笔记'
+    end
+  end
+end
