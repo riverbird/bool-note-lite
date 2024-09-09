@@ -26,6 +26,54 @@
     </RunParams>
     <RequiredPackages>
       <Item>
+        <PackageName Value="SynEditDsgn"/>
+      </Item>
+      <Item>
+        <PackageName Value="SynEdit"/>
+      </Item>
+      <Item>
+        <PackageName Value="richmemo_design"/>
+      </Item>
+      <Item>
+        <PackageName Value="richmemopackage"/>
+      </Item>
+      <Item>
+        <PackageName Value="lazrichview"/>
+      </Item>
+      <Item>
+        <PackageName Value="RunTimeTypeInfoControls"/>
+      </Item>
+      <Item>
+        <PackageName Value="JvAppFrmLazR"/>
+      </Item>
+      <Item>
+        <PackageName Value="JvAppFrmLazD"/>
+      </Item>
+      <Item>
+        <PackageName Value="JvCustomLazR"/>
+      </Item>
+      <Item>
+        <PackageName Value="JvCustomLazD"/>
+      </Item>
+      <Item>
+        <PackageName Value="JvJansLazR"/>
+      </Item>
+      <Item>
+        <PackageName Value="JvJansLazD"/>
+      </Item>
+      <Item>
+        <PackageName Value="JvRuntimeDesignLazR"/>
+      </Item>
+      <Item>
+        <PackageName Value="JvRuntimeDesignLazD"/>
+      </Item>
+      <Item>
+        <PackageName Value="JvTimeFrameworkLazR"/>
+      </Item>
+      <Item>
+        <PackageName Value="JvTimeFrameworkLazD"/>
+      </Item>
+      <Item>
         <PackageName Value="JvMMLazR"/>
       </Item>
       <Item>
@@ -77,6 +125,7 @@
         <Filename Value="main.pas"/>
         <IsPartOfProject Value="True"/>
         <ComponentName Value="form_main"/>
+        <HasResources Value="True"/>
         <ResourceBaseClass Value="Form"/>
       </Unit>
     </Units>

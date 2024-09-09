@@ -1,110 +1,114 @@
 object form_main: Tform_main
   Left = 368
-  Height = 589
+  Height = 576
   Top = 32
-  Width = 985
+  Width = 931
   Caption = '布尔笔记Lite'
-  ClientHeight = 589
-  ClientWidth = 985
-  DesignTimePPI = 120
+  ClientHeight = 576
+  ClientWidth = 931
   Menu = menu_main
   Position = poDesktopCenter
   object pnl_notebook: TJvPanel
     Left = 0
-    Height = 554
+    Height = 551
     Top = 0
-    Width = 223
+    Width = 178
     Align = alLeft
     TabOrder = 0
-    object JvDBLookupTreeView1: TJvDBLookupTreeView
+    object TreeView1: TTreeView
       Left = 1
-      Height = 552
+      Height = 549
       Top = 1
-      Width = 221
+      Width = 176
       Align = alClient
       TabOrder = 0
-      Indent = 19
     end
   end
   object Splitter1: TSplitter
-    Left = 223
-    Height = 554
-    Top = 0
-    Width = 7
-  end
-  object JvPanel1: TJvPanel
-    Left = 230
-    Height = 554
-    Top = 0
-    Width = 234
-    Align = alLeft
-    TabOrder = 2
-    object JvDBLookupList1: TJvDBLookupList
-      Left = 1
-      Height = 504
-      Top = 48
-      Width = 232
-      Align = alClient
-      TabOrder = 0
-    end
-    object btn_new_note: TJvNavPanelButton
-      Left = 1
-      Height = 47
-      Top = 1
-      Width = 232
-      Align = alTop
-      Caption = '新建笔记'
-      DropDownMenu = menu_new_note
-      Font.Style = [fsBold]
-      HotTrackFont.Style = [fsBold]
-      ParentFont = False
-      ImageIndex = 0
-    end
-  end
-  object Splitter2: TSplitter
-    Left = 464
-    Height = 554
+    Left = 178
+    Height = 551
     Top = 0
     Width = 6
   end
-  object JvPanel2: TJvPanel
-    Left = 470
-    Height = 554
+  object JvPanel1: TJvPanel
+    Left = 184
+    Height = 551
     Top = 0
-    Width = 515
+    Width = 187
+    Align = alLeft
+    TabOrder = 2
+    object btn_new_note: TJvNavPanelButton
+      Left = 1
+      Height = 31
+      Top = 1
+      Width = 185
+      Align = alTop
+      Caption = '新建笔记'
+      DropDownMenu = menu_new_note
+      Font.Color = clWindowText
+      Font.Style = [fsBold]
+      HotTrackFont.Color = clWindowText
+      HotTrackFont.Style = [fsBold]
+      ParentFont = False
+      StyleManager = JvNavPaneStyleManager1
+      ParentStyleManager = False
+      ImageIndex = 0
+    end
+    object lb_notes: TListBox
+      Left = 1
+      Height = 518
+      Top = 32
+      Width = 185
+      Align = alClient
+      ItemHeight = 80
+      Style = lbOwnerDrawFixed
+      TabOrder = 0
+      OnDrawItem = lb_notesDrawItem
+    end
+  end
+  object Splitter2: TSplitter
+    Left = 371
+    Height = 551
+    Top = 0
+    Width = 5
+  end
+  object JvPanel2: TJvPanel
+    Left = 376
+    Height = 551
+    Top = 0
+    Width = 555
     Align = alClient
     TabOrder = 4
-    object JvTabBar1: TJvTabBar
+    object nav_tab_bar: TJvTabBar
       Left = 1
-      Height = 30
+      Height = 25
       Top = 1
-      Width = 513
-      Margin = 8
-      PageList = JvPageList1
-      Tabs = <      
-        item
-        end>
+      Width = 553
+      AutoSize = False
+      PageListTabLink = True
+      PageList = nav_page_list
+      Tabs = <>
     end
-    object JvPageList1: TJvPageList
+    object nav_page_list: TJvPageList
       Left = 1
-      Height = 522
-      Top = 31
-      Width = 513
+      Height = 524
+      Top = 26
+      Width = 553
       PropagateEnable = False
       Align = alClient
     end
   end
   object status_bar: TStatusBar
     Left = 0
-    Height = 35
-    Top = 554
-    Width = 985
+    Height = 25
+    Top = 551
+    Width = 931
     AutoSize = False
     Panels = <>
   end
   object menu_main: TMainMenu
-    Left = 584
-    Top = 72
+    Left = 467
+    Top = 58
     object MenuItem1: TMenuItem
       Caption = '文件(&F)'
       object MenuItem2: TMenuItem
@@ -138,23 +142,89 @@ object form_main: Tform_main
     Font.Color = clWindowText
     DisabledFont.Color = clGrayText
     SelectedFont.Color = clWindowText
-    Left = 824
-    Top = 216
+    Left = 659
+    Top = 173
   end
   object menu_new_note: TPopupMenu
-    Left = 584
-    Top = 184
-    object MenuItem8: TMenuItem
+    Left = 467
+    Top = 147
+    object mn_new_text_note: TMenuItem
       Caption = '新建文本笔记'
+      OnClick = mn_new_text_noteClick
     end
     object MenuItem9: TMenuItem
       Caption = '新建Markdown笔记'
     end
-    object MenuItem10: TMenuItem
+    object mn_new_code_note: TMenuItem
       Caption = '新建代码笔记'
+      OnClick = mn_new_code_noteClick
     end
-    object MenuItem11: TMenuItem
+    object mn_new_rich_note: TMenuItem
       Caption = '新建富文本笔记'
+      OnClick = mn_new_rich_noteClick
     end
+  end
+  object JvXPStyleManager1: TJvXPStyleManager
+    Theme = OfficeXP
+    Left = 768
+    Top = 264
+  end
+  object JvNavPaneStyleManager1: TJvNavPaneStyleManager
+    Theme = nptXPBlue
+    Left = 656
+    Top = 344
+  end
+  object RVStyle1: TRVStyle
+    TextStyles = <    
+      item
+        CharSet = DEFAULT_CHARSET
+        FontName = 'Arial'
+        Size = 10
+        Color = clWindowText
+        Style = []
+      end    
+      item
+        CharSet = DEFAULT_CHARSET
+        FontName = 'Arial'
+        Size = 10
+        Color = clBlue
+        Style = [fsBold]
+      end    
+      item
+        CharSet = DEFAULT_CHARSET
+        FontName = 'Arial'
+        Size = 10
+        Color = clNavy
+        Style = [fsBold]
+      end    
+      item
+        CharSet = DEFAULT_CHARSET
+        FontName = 'Arial'
+        Size = 10
+        Color = clMaroon
+        Style = [fsItalic]
+      end    
+      item
+        CharSet = DEFAULT_CHARSET
+        FontName = 'Arial'
+        Size = 10
+        Color = clGreen
+        Style = [fsUnderline]
+      end    
+      item
+        CharSet = DEFAULT_CHARSET
+        FontName = 'Arial'
+        Size = 10
+        Color = clGreen
+        Style = [fsUnderline]
+      end>
+    JumpCursor = 101
+    Color = clWindow
+    HoverColor = clNone
+    FullRedraw = False
+    SelColor = clHighlight
+    SelTextColor = clHighlightText
+    Left = 488
+    Top = 440
   end
 end
