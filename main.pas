@@ -9,7 +9,7 @@ uses
   ExtCtrls, StdCtrls, LazHelpHTML, RTTICtrls, SynEdit, BCListBox, RichView,
   RVStyle, RichMemo, JvPanel,
   JvXPCore, JvXPBar, JvPageList, JvTabBar, JvTabBarXPPainter,
-  JvNavigationPane, Types;
+  JvNavigationPane, Types, LCLType;
 
 type
 
@@ -79,16 +79,28 @@ var
 begin
   with (Control as TListBox).Canvas do
   begin
-    Brush.Color := clGray;
-    //FillRect(ARect);
-    round_rect := Rect(ARect.Left +2, ARect.Top +2, ARect.Right -2, ARect.Bottom -2);
+    if odSelected in State then
+    begin
+      Brush.Color := RGBToColor(242, 247, 255);
+      Pen.Color := RGBToColor(71, 133, 251);
+    end
+    else if odHotLight in State then
+    begin
+      Brush.Color := RGBToColor(247, 250, 255);
+      Pen.Color := RGBToColor(124, 170, 249);
+    end
+    else
+    begin
+      Brush.Color := RGBToColor(255, 255, 255);
+      Pen.Color := RGBToColor(255, 255, 255);
+    end;
+    round_rect := Rect(ARect.Left + 5, ARect.Top + 5, ARect.Right - 5, ARect.Bottom - 5);
     RoundRect(round_rect, 5, 5);
-    //FillRect(round_rect);
 
     Font.Color := clBlack;
-    TextOut(ARect.Left + 5, aRect.Top + 5, (Control as TListBox).Items[Index]);
-    Font.Color := clGray;
-    TextOut(ARect.Left + 5, aRect.Top + 20, 'abcdefg');
+    TextOut(ARect.Left + 10, aRect.Top + 10, (Control as TListBox).Items[Index]);
+    Font.Color := RGBToColor(128, 128, 128);
+    TextOut(ARect.Left + 10, aRect.Top + 30, 'abcdefg');
   end;
   //(Control as TListBox).Canvas.RoundRect(ARect.Left +2, ARect.Top +2, ARect.Right -2, ARect.Bottom -2, 5, 5);
 end;

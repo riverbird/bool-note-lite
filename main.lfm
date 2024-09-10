@@ -1,47 +1,48 @@
 object form_main: Tform_main
   Left = 368
-  Height = 576
+  Height = 720
   Top = 32
-  Width = 931
+  Width = 1164
   Caption = '布尔笔记Lite'
-  ClientHeight = 576
-  ClientWidth = 931
+  ClientHeight = 720
+  ClientWidth = 1164
+  DesignTimePPI = 120
   Menu = menu_main
   Position = poDesktopCenter
   object pnl_notebook: TJvPanel
     Left = 0
-    Height = 551
+    Height = 689
     Top = 0
-    Width = 178
+    Width = 222
     Align = alLeft
     TabOrder = 0
     object TreeView1: TTreeView
       Left = 1
-      Height = 549
+      Height = 687
       Top = 1
-      Width = 176
+      Width = 220
       Align = alClient
       TabOrder = 0
     end
   end
   object Splitter1: TSplitter
-    Left = 178
-    Height = 551
+    Left = 222
+    Height = 689
     Top = 0
-    Width = 6
+    Width = 8
   end
   object JvPanel1: TJvPanel
-    Left = 184
-    Height = 551
+    Left = 230
+    Height = 689
     Top = 0
-    Width = 187
+    Width = 234
     Align = alLeft
     TabOrder = 2
     object btn_new_note: TJvNavPanelButton
       Left = 1
-      Height = 31
+      Height = 39
       Top = 1
-      Width = 185
+      Width = 232
       Align = alTop
       Caption = '新建笔记'
       DropDownMenu = menu_new_note
@@ -56,59 +57,62 @@ object form_main: Tform_main
     end
     object lb_notes: TListBox
       Left = 1
-      Height = 518
-      Top = 32
-      Width = 185
+      Height = 648
+      Top = 40
+      Width = 232
       Align = alClient
-      ItemHeight = 80
+      Color = 15790320
+      ItemHeight = 120
+      Options = []
       Style = lbOwnerDrawFixed
       TabOrder = 0
       OnDrawItem = lb_notesDrawItem
     end
   end
   object Splitter2: TSplitter
-    Left = 371
-    Height = 551
+    Left = 464
+    Height = 689
     Top = 0
-    Width = 5
+    Width = 6
   end
   object JvPanel2: TJvPanel
-    Left = 376
-    Height = 551
+    Left = 470
+    Height = 689
     Top = 0
-    Width = 555
+    Width = 694
     Align = alClient
     TabOrder = 4
     object nav_tab_bar: TJvTabBar
       Left = 1
-      Height = 25
+      Height = 31
       Top = 1
-      Width = 553
+      Width = 692
       AutoSize = False
+      Margin = 8
       PageListTabLink = True
       PageList = nav_page_list
       Tabs = <>
     end
     object nav_page_list: TJvPageList
       Left = 1
-      Height = 524
-      Top = 26
-      Width = 553
+      Height = 656
+      Top = 32
+      Width = 692
       PropagateEnable = False
       Align = alClient
     end
   end
   object status_bar: TStatusBar
     Left = 0
-    Height = 25
-    Top = 551
-    Width = 931
+    Height = 31
+    Top = 689
+    Width = 1164
     AutoSize = False
     Panels = <>
   end
   object menu_main: TMainMenu
-    Left = 467
-    Top = 58
+    Left = 584
+    Top = 73
     object MenuItem1: TMenuItem
       Caption = '文件(&F)'
       object MenuItem2: TMenuItem
@@ -142,12 +146,12 @@ object form_main: Tform_main
     Font.Color = clWindowText
     DisabledFont.Color = clGrayText
     SelectedFont.Color = clWindowText
-    Left = 659
-    Top = 173
+    Left = 824
+    Top = 216
   end
   object menu_new_note: TPopupMenu
-    Left = 467
-    Top = 147
+    Left = 584
+    Top = 184
     object mn_new_text_note: TMenuItem
       Caption = '新建文本笔记'
       OnClick = mn_new_text_noteClick
@@ -166,13 +170,13 @@ object form_main: Tform_main
   end
   object JvXPStyleManager1: TJvXPStyleManager
     Theme = OfficeXP
-    Left = 768
-    Top = 264
+    Left = 960
+    Top = 330
   end
   object JvNavPaneStyleManager1: TJvNavPaneStyleManager
     Theme = nptXPBlue
-    Left = 656
-    Top = 344
+    Left = 820
+    Top = 430
   end
   object RVStyle1: TRVStyle
     TextStyles = <    
@@ -224,7 +228,7 @@ object form_main: Tform_main
     FullRedraw = False
     SelColor = clHighlight
     SelTextColor = clHighlightText
-    Left = 488
-    Top = 440
+    Left = 610
+    Top = 550
   end
 end
