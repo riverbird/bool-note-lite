@@ -8,41 +8,46 @@ object form_main: Tform_main
   ClientWidth = 1164
   DesignTimePPI = 120
   Menu = menu_main
+  OnClick = FormClick
+  OnShow = FormShow
   Position = poDesktopCenter
   object pnl_notebook: TJvPanel
     Left = 0
     Height = 689
     Top = 0
-    Width = 222
+    Width = 240
     Align = alLeft
     TabOrder = 0
-    object TreeView1: TTreeView
+    object tv_notebook: TTreeView
       Left = 1
       Height = 687
       Top = 1
-      Width = 220
+      Width = 238
       Align = alClient
+      Images = image_list
+      PopupMenu = menu_notebook
       TabOrder = 0
+      OnCustomDraw = tv_notebookCustomDraw
     end
   end
   object Splitter1: TSplitter
-    Left = 222
+    Left = 240
     Height = 689
     Top = 0
     Width = 8
   end
   object JvPanel1: TJvPanel
-    Left = 230
+    Left = 248
     Height = 689
     Top = 0
-    Width = 234
+    Width = 268
     Align = alLeft
     TabOrder = 2
     object btn_new_note: TJvNavPanelButton
       Left = 1
       Height = 39
       Top = 1
-      Width = 232
+      Width = 266
       Align = alTop
       Caption = '新建笔记'
       DropDownMenu = menu_new_note
@@ -59,7 +64,7 @@ object form_main: Tform_main
       Left = 1
       Height = 648
       Top = 40
-      Width = 232
+      Width = 266
       Align = alClient
       Color = 15790320
       ItemHeight = 120
@@ -70,34 +75,35 @@ object form_main: Tform_main
     end
   end
   object Splitter2: TSplitter
-    Left = 464
+    Left = 516
     Height = 689
     Top = 0
     Width = 6
   end
   object JvPanel2: TJvPanel
-    Left = 470
+    Left = 522
     Height = 689
     Top = 0
-    Width = 694
+    Width = 642
     Align = alClient
     TabOrder = 4
     object nav_tab_bar: TJvTabBar
       Left = 1
       Height = 31
       Top = 1
-      Width = 692
+      Width = 640
       AutoSize = False
       Margin = 8
       PageListTabLink = True
       PageList = nav_page_list
       Tabs = <>
+      OnTabClosing = nav_tab_barTabClosing
     end
     object nav_page_list: TJvPageList
       Left = 1
       Height = 656
       Top = 32
-      Width = 692
+      Width = 640
       PropagateEnable = False
       Align = alClient
     end
@@ -146,8 +152,8 @@ object form_main: Tform_main
     Font.Color = clWindowText
     DisabledFont.Color = clGrayText
     SelectedFont.Color = clWindowText
-    Left = 824
-    Top = 216
+    Left = 1040
+    Top = 96
   end
   object menu_new_note: TPopupMenu
     Left = 584
@@ -169,14 +175,13 @@ object form_main: Tform_main
     end
   end
   object JvXPStyleManager1: TJvXPStyleManager
-    Theme = OfficeXP
-    Left = 960
-    Top = 330
+    Left = 1040
+    Top = 216
   end
   object JvNavPaneStyleManager1: TJvNavPaneStyleManager
     Theme = nptXPBlue
-    Left = 820
-    Top = 430
+    Left = 1040
+    Top = 344
   end
   object RVStyle1: TRVStyle
     TextStyles = <    
@@ -228,7 +233,77 @@ object form_main: Tform_main
     FullRedraw = False
     SelColor = clHighlight
     SelTextColor = clHighlightText
-    Left = 610
-    Top = 550
+    Left = 1040
+    Top = 448
+  end
+  object sql_query_notebook: TSQLQuery
+    FieldDefs = <>
+    Database = sqlite3_connection
+    Transaction = sql_transaction
+    Params = <>
+    Macros = <>
+    Left = 584
+    Top = 376
+  end
+  object sqlite3_connection: TSQLite3Connection
+    Connected = False
+    LoginPrompt = False
+    KeepConnection = False
+    Transaction = sql_transaction
+    AlwaysUseBigint = False
+    Left = 584
+    Top = 288
+  end
+  object sql_transaction: TSQLTransaction
+    Active = False
+    Database = sqlite3_connection
+    Left = 760
+    Top = 384
+  end
+  object image_list: TImageList
+    Left = 744
+    Top = 170
+    Bitmap = {
+      4C7A010000001000000010000000720000000000000078DA6360180440488699
+      C134D40B8843E15850868F68FDD9AB5A1816FCFF8F82FB1E1F27D60C9E8A55AB
+      D44EFEFFAF718A380C54FB4720AB2F1EA65FAA6DD52A62F5C230480F5C7F3B19
+      FADB47F5534D7FDBAA5632F4B7C2F4B388C930F33A877A01712891D80BA88765
+      30643D00ED1F7DFF
+    }
+  end
+  object menu_notebook: TPopupMenu
+    Left = 744
+    Top = 73
+    object mn_notebook_new: TMenuItem
+      Caption = '新建笔记本'
+      OnClick = mn_notebook_newClick
+    end
+    object Separator3: TMenuItem
+      Caption = '-'
+    end
+    object mn_notebook_rename: TMenuItem
+      Caption = '重命名笔记本'
+      OnClick = mn_notebook_renameClick
+    end
+    object mn_notebook_delete: TMenuItem
+      Caption = '删除'
+      OnClick = mn_notebook_deleteClick
+    end
+    object Separator4: TMenuItem
+      Caption = '-'
+    end
+    object mn_notebook_refresh: TMenuItem
+      Caption = '刷新'
+      OnClick = mn_notebook_refreshClick
+    end
+  end
+  object sql_query_note: TSQLQuery
+    FieldDefs = <>
+    Database = sqlite3_connection
+    Transaction = sql_transaction
+    Params = <>
+    Macros = <>
+    Left = 744
+    Top = 288
   end
 end
