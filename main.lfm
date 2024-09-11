@@ -71,7 +71,9 @@ object form_main: Tform_main
       Options = []
       Style = lbOwnerDrawFixed
       TabOrder = 0
+      OnClick = lb_notesClick
       OnDrawItem = lb_notesDrawItem
+      OnSelectionChange = lb_notesSelectionChange
     end
   end
   object Splitter2: TSplitter
@@ -93,6 +95,8 @@ object form_main: Tform_main
       Top = 1
       Width = 640
       AutoSize = False
+      ParentShowHint = False
+      ShowHint = True
       Margin = 8
       PageListTabLink = True
       PageList = nav_page_list
@@ -162,7 +166,7 @@ object form_main: Tform_main
       Caption = '新建文本笔记'
       OnClick = mn_new_text_noteClick
     end
-    object MenuItem9: TMenuItem
+    object mn_new_markdown_note: TMenuItem
       Caption = '新建Markdown笔记'
     end
     object mn_new_code_note: TMenuItem
@@ -257,8 +261,8 @@ object form_main: Tform_main
   object sql_transaction: TSQLTransaction
     Active = False
     Database = sqlite3_connection
-    Left = 760
-    Top = 384
+    Left = 584
+    Top = 480
   end
   object image_list: TImageList
     Left = 744
@@ -297,13 +301,8 @@ object form_main: Tform_main
       OnClick = mn_notebook_refreshClick
     end
   end
-  object sql_query_note: TSQLQuery
-    FieldDefs = <>
-    Database = sqlite3_connection
-    Transaction = sql_transaction
-    Params = <>
-    Macros = <>
+  object image_list_rich_format: TImageList
     Left = 744
-    Top = 288
+    Top = 256
   end
 end

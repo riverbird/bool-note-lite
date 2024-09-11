@@ -26,6 +26,9 @@
     </RunParams>
     <RequiredPackages>
       <Item>
+        <PackageName Value="SpkToolbarPackage"/>
+      </Item>
+      <Item>
         <PackageName Value="atflatcontrols_package"/>
       </Item>
       <Item>
