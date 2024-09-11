@@ -10,7 +10,7 @@ uses
   BCComboBox, RichView, RVStyle, RichMemo, JvPanel, DB, JvXPCore, JvXPBar,
   JvXPButtons, JvPageList, JvTabBar, JvTabBarXPPainter, JvNavigationPane, Types,
   fpjsondataset, SQLDB, SQLite3Conn, LCLType, SpkToolbar, spkt_Tab, spkt_Pane,
-  ATListbox;
+  spkt_Buttons, ATListbox;
 
 type
   TDataRecord = record
@@ -24,13 +24,22 @@ type
   { Tform_main }
 
   Tform_main = class(TForm)
-    image_list_rich_format: TImageList;
+    image_list_toolbar: TImageList;
     image_list: TImageList;
     JvModernTabBarPainter1: TJvModernTabBarPainter;
     btn_new_note: TJvNavPanelButton;
     JvNavPaneStyleManager1: TJvNavPaneStyleManager;
+    MenuItem1: TMenuItem;
+    MenuItem2: TMenuItem;
+    MenuItem3: TMenuItem;
+    MenuItem4: TMenuItem;
+    mn_exit: TMenuItem;
+    menu_font_name: TPopupMenu;
+    Separator2: TMenuItem;
+    Separator1: TMenuItem;
     mn_notebook_delete: TMenuItem;
     mn_notebook_refresh: TMenuItem;
+    menu_main: TPopupMenu;
     Separator4: TMenuItem;
     mn_notebook_new: TMenuItem;
     mn_notebook_rename: TMenuItem;
@@ -46,21 +55,20 @@ type
     mn_new_text_note: TMenuItem;
     mn_new_markdown_note: TMenuItem;
     pnl_notebook: TJvPanel;
-    MenuItem1: TMenuItem;
-    MenuItem2: TMenuItem;
-    mn_exit: TMenuItem;
-    MenuItem4: TMenuItem;
-    MenuItem5: TMenuItem;
-    MenuItem6: TMenuItem;
-    MenuItem7: TMenuItem;
     menu_new_note: TPopupMenu;
     menu_notebook: TPopupMenu;
     RVStyle1: TRVStyle;
-    Separator2: TMenuItem;
-    Separator1: TMenuItem;
-    menu_main: TMainMenu;
-    SpkPane1: TSpkPane;
-    SpkTab1: TSpkTab;
+    SpkLargeButton1: TSpkLargeButton;
+    SpkLargeButton5: TSpkLargeButton;
+    SpkLargeButton6: TSpkLargeButton;
+    spk_panel_font: TSpkPane;
+    spk_combo_font_name: TSpkSmallButton;
+    spk_combo_font_size: TSpkSmallButton;
+    spk_tab_rich: TSpkTab;
+    spk_btn_options: TSpkLargeButton;
+    spk_panel_common: TSpkPane;
+    spk_tab_note: TSpkTab;
+    spk_toolbar: TSpkToolbar;
     Splitter1: TSplitter;
     Splitter2: TSplitter;
     sqlite3_connection: TSQLite3Connection;
@@ -69,11 +77,13 @@ type
     status_bar: TStatusBar;
     tv_notebook: TTreeView;
     procedure FormClick(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
     procedure lb_notesClick(Sender: TObject);
     procedure lb_notesDrawItem(Control: TWinControl; Index: integer;
       ARect: TRect; State: TOwnerDrawState);
     procedure lb_notesSelectionChange(Sender: TObject; User: boolean);
+    procedure menu_font_namePopup(Sender: TObject);
     procedure mn_exitClick(Sender: TObject);
     procedure mn_new_code_noteClick(Sender: TObject);
     procedure mn_new_rich_noteClick(Sender: TObject);
@@ -84,8 +94,10 @@ type
     procedure mn_notebook_renameClick(Sender: TObject);
     procedure nav_tab_barTabClosing(Sender: TObject; Item: TJvTabBarItem;
       var AllowClose: boolean);
+    procedure nav_tab_barTabSelected(Sender: TObject; Item: TJvTabBarItem);
     procedure tv_notebookCustomDraw(Sender: TCustomTreeView;
       const ARect: TRect; var DefaultDraw: boolean);
+    //procedure FontComboBoxChange(Sender: TObject);
   private
     procedure RefreshNotebook;
     procedure RefreshNoteList;
@@ -240,11 +252,17 @@ var
   item_title: string;
   item_update_time: string;
   item_summary: string;
+
+  item_data: TStringList;
+  note_type: integer;
+
   rect_summary: TRect;
   style: TTextStyle;
+  note_icon: TBitmap;
 begin
   with (Control as TListBox).Canvas do
   begin
+    // 绘制圆角背景
     if odSelected in State then
     begin
       Brush.Color := RGBToColor(242, 247, 255);
@@ -263,6 +281,30 @@ begin
     round_rect := Rect(ARect.Left + 5, ARect.Top + 5, ARect.Right - 5, ARect.Bottom - 5);
     RoundRect(round_rect, 5, 5);
 
+    // 绘制图标
+    item_data := TStringList((Control as TListBox).Items.Objects[Index]);
+    if item_data <> nil then
+    begin
+      if item_data.Count > 0 then
+        note_type := StrToInt(item_data[2])
+      else
+        note_type := 0;
+    end
+    else
+      note_type := 0;
+
+    note_icon := TBitmap.Create;
+    case note_type of
+      0: self.image_list.GetBitmap(1, note_icon);
+      1: self.image_list.GetBitmap(2, note_icon);
+      2: self.image_list.GetBitmap(3, note_icon);
+      3: self.image_list.GetBitmap(4, note_icon);
+      else
+        self.image_list.GetBitmap(1, note_icon);
+    end;
+    Draw(ARect.Left + 10, ARect.Top + 10, note_icon);
+
+    // 绘制文字
     item_text := (Control as TListBox).Items[Index];
     item_list := TStringList.Create;
     try
@@ -276,7 +318,7 @@ begin
       Font.Color := clBlack;
       Font.Size := 12;
       //TextOut(ARect.Left + 10, aRect.Top + 10, (Control as TListBox).Items[Index]);
-      TextOut(ARect.Left + 10, aRect.Top + 10, item_title);
+      TextOut(ARect.Left + 30, aRect.Top + 10, item_title);
 
       Font.Color := RGBToColor(128, 128, 128);
       Font.Size := 7;
@@ -293,6 +335,7 @@ begin
       TextRect(rect_summary, ARect.Left + 10, aRect.Top + 60, item_summary, style);
     finally
       item_list.Free;
+      note_icon.Free;
     end;
   end;
   //(Control as TListBox).Canvas.RoundRect(ARect.Left +2, ARect.Top +2, ARect.Right -2, ARect.Bottom -2, 5, 5);
@@ -303,12 +346,21 @@ begin
 
 end;
 
+procedure Tform_main.menu_font_namePopup(Sender: TObject);
+var
+  selected_item: TMenuItem;
+begin
+  selected_item := menu_font_name.Items;
+end;
+
 procedure Tform_main.FormShow(Sender: TObject);
 var
   app_path: string;
 begin
   self.Width := Round(Screen.Width * 3 / 4);
   self.Height := Round(Screen.Height * 3 / 4);
+
+  spk_tab_rich.Visible := False;
 
   app_path := ExtractFilePath(ParamStr(0));
   sqlite3_connection.DatabaseName := Format('%s/data/note.db', [app_path]);
@@ -363,6 +415,26 @@ begin
   sqlite3_connection.Connected := False;
 end;
 
+procedure Tform_main.FormCreate(Sender: TObject);
+var
+  font_item: TMenuItem;
+  i: integer;
+  //combo_box: TComboBox;
+begin
+  for i := 0 to screen.Fonts.Count - 1 do
+  begin
+    font_item := TMenuItem.Create(self);
+    font_item.Caption := screen.Fonts[i];
+    menu_font_name.Items.Add(font_item);
+  end;
+
+  //combo_box := TComboBox.Create(spk_panel_font);
+  //combo_box.Parent := spk_toolbar;
+  //combo_box.Width:= 80;
+  //combo_box.Height:= 30;
+  //spk_panel_font.Items.AddItem(combo_box);
+end;
+
 procedure Tform_main.CreateCodeNote;
 var
   new_tabbar: TJvTabBarItem;
@@ -387,7 +459,7 @@ begin
 
   new_tabbar := self.nav_tab_bar.AddTab('新建代码笔记');
   new_page := self.nav_page_list.Pages[new_tabbar.Index];
-  new_tabbar.Selected:= True;
+  new_tabbar.Selected := True;
 
   edit_title := TEdit.Create(new_page);
   edit_title.Name := 'edit_title';
@@ -399,7 +471,7 @@ begin
   edit_text.Parent := new_page;
   edit_text.Align := alClient;
   edit_text.ScrollBars := ssBoth;
-  edit_text.TabStop:= False;
+  edit_text.TabStop := False;
 
   self.nav_page_list.ActivePageIndex := new_page.PageIndex;
   note_list_text := Format('新建代码笔记$%s$%s',
@@ -444,7 +516,7 @@ begin
     begin
       new_tabbar := self.nav_tab_bar.AddTab(
         sql_query_note.FieldByName('title').AsString.Substring(0, 30));
-      new_tabbar.Hint:= sql_query_note.FieldByName('title').AsString;
+      new_tabbar.Hint := sql_query_note.FieldByName('title').AsString;
       TStringList(new_tabbar_data).Add(sql_query_note.FieldByName('id').AsString);
       TStringList(new_tabbar_data).Add(sql_query_note.FieldByName('notebook').AsString);
       TStringList(new_tabbar_data).Add(sql_query_note.FieldByName('note_type').AsString);
@@ -492,7 +564,7 @@ begin
   edit_text.Parent := parent_control;
   edit_text.Align := alClient;
   edit_text.ScrollBars := ssBoth;
-  edit_text.TabStop:= False;
+  edit_text.TabStop := False;
   edit_text.Lines.Text := str_content;
 end;
 
@@ -512,8 +584,8 @@ begin
   edit_text.Name := 'edit_text';
   edit_text.Parent := parent_control;
   edit_text.Align := alClient;
-  edit_text.ScrollBars:= ssBoth;
-  edit_text.TabStop:= False;
+  edit_text.ScrollBars := ssBoth;
+  edit_text.TabStop := False;
   edit_text.Lines.Text := str_content;
 end;
 
@@ -533,9 +605,10 @@ begin
   edit_text.Name := 'edit_text';
   edit_text.Parent := parent_control;
   edit_text.Align := alClient;
-  edit_text.ScrollBars:= ssBoth;
-  edit_text.TabStop:= False;
-  edit_text.Lines.Text := str_content;
+  edit_text.ScrollBars := ssBoth;
+  edit_text.TabStop := False;
+  //edit_text.Lines.Text := str_content;
+  edit_text.Rtf := str_content;
 end;
 
 procedure Tform_main.CreateRichNote;
@@ -558,23 +631,27 @@ begin
     ShowMessage('请先选择要保存的笔记本。');
     exit;
   end;
-  notebook_id := Integer(selected_node.Data);
+  notebook_id := integer(selected_node.Data);
 
   new_tabbar := self.nav_tab_bar.AddTab('新建富文本笔记');
   new_page := self.nav_page_list.Pages[new_tabbar.Index];
-  new_tabbar.Selected:= True;
+  new_tabbar.Selected := True;
 
   edit_title := TEdit.Create(new_page);
   edit_title.Name := 'edit_title';
+  edit_title.Text := '新建富文本笔记';
   edit_title.Parent := new_page;
   edit_title.Align := alTop;
 
+  self.BuildRichFormatToolbar(new_page);
+
   edit_text := TRichMemo.Create(new_page);
   edit_text.Name := 'edit_text';
+  edit_text.Lines.Text := '';
   edit_text.Parent := new_page;
   edit_text.Align := alClient;
   edit_text.ScrollBars := ssBoth;
-  edit_text.TabStop:= False;
+  edit_text.TabStop := False;
 
   self.nav_page_list.ActivePageIndex := new_page.PageIndex;
   note_list_text := Format('新建富文本笔记$%s$%s',
@@ -586,20 +663,31 @@ begin
   TStringList(note_data).Add(IntToStr(notebook_id));
   TStringList(note_data).Add('3');
   new_tabbar.Data := note_data;
+
+  spk_tab_rich.Visible := True;
 end;
 
 procedure Tform_main.BuildRichFormatToolbar(parent_control: TWinControl);
 var
   toolbar: TBCToolbar;
-  font_combobox: TBCComboBox;
+  font_combobox: TComboBox;
+  i: integer;
 begin
   toolbar := TBCToolbar.Create(self);
-  toolbar.Images := image_list_rich_format;
   toolbar.Parent := parent_control;
-  toolbar.Align:= alTop;
+  toolbar.Align := alTop;
 
-  font_combobox := TBCComboBox.create(toolbar);
+  font_combobox := TComboBox.Create(toolbar);
   font_combobox.Parent := parent_control;
+  font_combobox.Style := csDropDownList;
+  font_combobox.Sorted := True;
+  font_combobox.Width := 200;
+  for i := 0 to screen.Fonts.Count - 1 do
+  begin
+    font_combobox.Items.Add(screen.Fonts[i]);
+  end;
+  //font_combobox.OnChange:= FontComboBoxChange;
+
 end;
 
 procedure Tform_main.mn_new_rich_noteClick(Sender: TObject);
@@ -631,7 +719,7 @@ begin
 
   new_tabbar := self.nav_tab_bar.AddTab('新建文本笔记');
   new_page := self.nav_page_list.Pages[new_tabbar.Index];
-  new_tabbar.Selected:= True;
+  new_tabbar.Selected := True;
 
   edit_title := TEdit.Create(new_page);
   edit_title.Name := 'edit_title';
@@ -645,7 +733,7 @@ begin
   edit_text.Parent := new_page;
   edit_text.Align := alClient;
   edit_text.ScrollBars := ssBoth;
-  edit_text.TabStop:= False;
+  edit_text.TabStop := False;
 
   self.nav_page_list.ActivePageIndex := new_page.PageIndex;
   note_list_text := Format('新建文本笔记$%s$%s',
@@ -902,17 +990,38 @@ begin
     begin
       edit_text := nav_page_list.Pages[Item.Index].findcomponent('edit_text');
       str_content := TSynEdit(edit_text).Lines.Text;
+      spk_tab_rich.Visible := False;
     end;
     3:
     begin
       edit_text := nav_page_list.Pages[Item.Index].findcomponent('edit_text');
-      str_content := TRichMemo(edit_text).Lines.Text;
+      //str_content := TRichMemo(edit_text).Lines.Text;
+      str_content := TRichMemo(edit_text).Rtf;
     end;
   end;
-
-
-
   self.SaveNote(note_id, notebook_id, note_type, str_title, str_content);
+end;
+
+procedure Tform_main.nav_tab_barTabSelected(Sender: TObject; Item: TJvTabBarItem);
+var
+  nav_data: TObject;
+  note_type: integer;
+begin
+  if Item <> nil then
+  begin
+    nav_data := TStringList(Item.Data);
+    if nav_data <> nil then
+    begin
+      note_type := StrToInt(TStringList(nav_data)[2]);
+      if note_type = 3 then
+      begin
+        spk_tab_rich.Visible := True;
+        spk_toolbar.TabIndex := 1;
+      end
+      else
+        spk_tab_rich.Visible := False;
+    end;
+  end;
 end;
 
 procedure Tform_main.tv_notebookCustomDraw(Sender: TCustomTreeView;

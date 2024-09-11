@@ -1,28 +1,27 @@
 object form_main: Tform_main
   Left = 368
-  Height = 720
+  Height = 576
   Top = 32
-  Width = 1164
+  Width = 931
   Caption = '布尔笔记Lite'
-  ClientHeight = 720
-  ClientWidth = 1164
-  DesignTimePPI = 120
-  Menu = menu_main
+  ClientHeight = 576
+  ClientWidth = 931
   OnClick = FormClick
+  OnCreate = FormCreate
   OnShow = FormShow
   Position = poDesktopCenter
   object pnl_notebook: TJvPanel
     Left = 0
-    Height = 689
-    Top = 0
-    Width = 240
+    Height = 439
+    Top = 112
+    Width = 192
     Align = alLeft
     TabOrder = 0
     object tv_notebook: TTreeView
       Left = 1
-      Height = 687
+      Height = 437
       Top = 1
-      Width = 238
+      Width = 190
       Align = alClient
       Images = image_list
       PopupMenu = menu_notebook
@@ -31,23 +30,23 @@ object form_main: Tform_main
     end
   end
   object Splitter1: TSplitter
-    Left = 240
-    Height = 689
-    Top = 0
-    Width = 8
+    Left = 192
+    Height = 439
+    Top = 112
+    Width = 6
   end
   object JvPanel1: TJvPanel
-    Left = 248
-    Height = 689
-    Top = 0
-    Width = 268
+    Left = 198
+    Height = 439
+    Top = 112
+    Width = 214
     Align = alLeft
     TabOrder = 2
     object btn_new_note: TJvNavPanelButton
       Left = 1
-      Height = 39
+      Height = 31
       Top = 1
-      Width = 266
+      Width = 212
       Align = alTop
       Caption = '新建笔记'
       DropDownMenu = menu_new_note
@@ -62,12 +61,12 @@ object form_main: Tform_main
     end
     object lb_notes: TListBox
       Left = 1
-      Height = 648
-      Top = 40
-      Width = 266
+      Height = 406
+      Top = 32
+      Width = 212
       Align = alClient
       Color = 15790320
-      ItemHeight = 120
+      ItemHeight = 96
       Options = []
       Style = lbOwnerDrawFixed
       TabOrder = 0
@@ -77,78 +76,280 @@ object form_main: Tform_main
     end
   end
   object Splitter2: TSplitter
-    Left = 516
-    Height = 689
-    Top = 0
-    Width = 6
+    Left = 412
+    Height = 439
+    Top = 112
+    Width = 5
   end
   object JvPanel2: TJvPanel
-    Left = 522
-    Height = 689
-    Top = 0
-    Width = 642
+    Left = 417
+    Height = 439
+    Top = 112
+    Width = 514
     Align = alClient
     TabOrder = 4
     object nav_tab_bar: TJvTabBar
       Left = 1
-      Height = 31
+      Height = 25
       Top = 1
-      Width = 640
+      Width = 512
       AutoSize = False
       ParentShowHint = False
       ShowHint = True
-      Margin = 8
       PageListTabLink = True
       PageList = nav_page_list
       Tabs = <>
       OnTabClosing = nav_tab_barTabClosing
+      OnTabSelected = nav_tab_barTabSelected
     end
     object nav_page_list: TJvPageList
       Left = 1
-      Height = 656
-      Top = 32
-      Width = 640
+      Height = 412
+      Top = 26
+      Width = 512
       PropagateEnable = False
       Align = alClient
     end
   end
   object status_bar: TStatusBar
     Left = 0
-    Height = 31
-    Top = 689
-    Width = 1164
+    Height = 25
+    Top = 551
+    Width = 931
     AutoSize = False
     Panels = <>
   end
-  object menu_main: TMainMenu
-    Left = 584
-    Top = 73
-    object MenuItem1: TMenuItem
-      Caption = '文件(&F)'
-      object MenuItem2: TMenuItem
-        Caption = '选项'
-      end
-      object Separator1: TMenuItem
-        Caption = '-'
-      end
-      object mn_exit: TMenuItem
-        Caption = '退出(&X)'
-        OnClick = mn_exitClick
+  object spk_toolbar: TSpkToolbar
+    Left = 0
+    Height = 112
+    Top = 0
+    Width = 931
+    Appearance.Tab.TabHeaderFont.Color = 9126421
+    Appearance.Tab.BorderColor = 14922381
+    Appearance.Tab.CornerRadius = 4
+    Appearance.Tab.GradientFromColor = 16115934
+    Appearance.Tab.GradientToColor = 15587527
+    Appearance.Tab.GradientType = bkConcave
+    Appearance.Tab.InactiveTabHeaderFontColor = 9126421
+    Appearance.MenuButton.CaptionFont.Color = clWhite
+    Appearance.MenuButton.IdleFrameColor = 10569759
+    Appearance.MenuButton.IdleGradientFromColor = 14649927
+    Appearance.MenuButton.IdleGradientToColor = 12017961
+    Appearance.MenuButton.IdleGradientType = bkConcave
+    Appearance.MenuButton.IdleCaptionColor = clWhite
+    Appearance.MenuButton.HotTrackFrameColor = 10569759
+    Appearance.MenuButton.HotTrackGradientFromColor = 15179099
+    Appearance.MenuButton.HotTrackGradientToColor = 12478257
+    Appearance.MenuButton.HotTrackGradientType = bkConcave
+    Appearance.MenuButton.HotTrackCaptionColor = clWhite
+    Appearance.MenuButton.HotTrackBrightnessChange = 40
+    Appearance.MenuButton.ActiveFrameColor = 11095324
+    Appearance.MenuButton.ActiveGradientFromColor = 14518846
+    Appearance.MenuButton.ActiveGradientToColor = 12411174
+    Appearance.MenuButton.ActiveGradientType = bkConcave
+    Appearance.MenuButton.ActiveCaptionColor = clWhite
+    Appearance.MenuButton.ShapeStyle = mbssRounded
+    Appearance.Pane.BorderDarkColor = 14335646
+    Appearance.Pane.BorderLightColor = 16315117
+    Appearance.Pane.CaptionBgColor = 15849922
+    Appearance.Pane.CaptionFont.Color = 9126421
+    Appearance.Pane.GradientFromColor = 16115934
+    Appearance.Pane.GradientToColor = 15587527
+    Appearance.Pane.GradientType = bkConcave
+    Appearance.Element.CaptionFont.Color = 9126421
+    Appearance.Element.IdleFrameColor = 14727067
+    Appearance.Element.IdleGradientFromColor = 15653832
+    Appearance.Element.IdleGradientToColor = 15323324
+    Appearance.Element.IdleGradientType = bkConcave
+    Appearance.Element.IdleInnerLightColor = 15852501
+    Appearance.Element.IdleInnerDarkColor = 15520702
+    Appearance.Element.IdleCaptionColor = 11631958
+    Appearance.Element.HotTrackFrameColor = 10211293
+    Appearance.Element.HotTrackGradientFromColor = 14351615
+    Appearance.Element.HotTrackGradientToColor = 5101567
+    Appearance.Element.HotTrackGradientType = bkConcave
+    Appearance.Element.HotTrackInnerLightColor = 12972543
+    Appearance.Element.HotTrackInnerDarkColor = 8045272
+    Appearance.Element.HotTrackCaptionColor = 8864367
+    Appearance.Element.HotTrackBrightnessChange = 40
+    Appearance.Element.ActiveFrameColor = 5535371
+    Appearance.Element.ActiveGradientFromColor = 7126014
+    Appearance.Element.ActiveGradientToColor = 4035324
+    Appearance.Element.ActiveGradientType = bkConcave
+    Appearance.Element.ActiveInnerLightColor = 961020
+    Appearance.Element.ActiveInnerDarkColor = 961020
+    Appearance.Element.ActiveCaptionColor = 8405614
+    Appearance.Element.Style = esRounded
+    TabIndex = 0
+    LargeImages = image_list_toolbar
+    MenuButtonCaption = '布尔笔记'
+    MenuButtonDropdownMenu = menu_main
+    ShowMenuButton = True
+    Tabs = (
+      'spk_tab_note'
+      'spk_tab_rich'
+    )
+    object spk_tab_note: TSpkTab
+      CustomAppearance.Tab.TabHeaderFont.Color = 9126421
+      CustomAppearance.Tab.BorderColor = 14922381
+      CustomAppearance.Tab.CornerRadius = 4
+      CustomAppearance.Tab.GradientFromColor = 16115934
+      CustomAppearance.Tab.GradientToColor = 15587527
+      CustomAppearance.Tab.GradientType = bkConcave
+      CustomAppearance.Tab.InactiveTabHeaderFontColor = 9126421
+      CustomAppearance.MenuButton.CaptionFont.Color = clWhite
+      CustomAppearance.MenuButton.IdleFrameColor = 10569759
+      CustomAppearance.MenuButton.IdleGradientFromColor = 14649927
+      CustomAppearance.MenuButton.IdleGradientToColor = 12017961
+      CustomAppearance.MenuButton.IdleGradientType = bkConcave
+      CustomAppearance.MenuButton.IdleCaptionColor = clWhite
+      CustomAppearance.MenuButton.HotTrackFrameColor = 10569759
+      CustomAppearance.MenuButton.HotTrackGradientFromColor = 15179099
+      CustomAppearance.MenuButton.HotTrackGradientToColor = 12478257
+      CustomAppearance.MenuButton.HotTrackGradientType = bkConcave
+      CustomAppearance.MenuButton.HotTrackCaptionColor = clWhite
+      CustomAppearance.MenuButton.HotTrackBrightnessChange = 40
+      CustomAppearance.MenuButton.ActiveFrameColor = 11095324
+      CustomAppearance.MenuButton.ActiveGradientFromColor = 14518846
+      CustomAppearance.MenuButton.ActiveGradientToColor = 12411174
+      CustomAppearance.MenuButton.ActiveGradientType = bkConcave
+      CustomAppearance.MenuButton.ActiveCaptionColor = clWhite
+      CustomAppearance.MenuButton.ShapeStyle = mbssRounded
+      CustomAppearance.Pane.BorderDarkColor = 14335646
+      CustomAppearance.Pane.BorderLightColor = 16315117
+      CustomAppearance.Pane.CaptionBgColor = 15849922
+      CustomAppearance.Pane.CaptionFont.Color = 9126421
+      CustomAppearance.Pane.GradientFromColor = 16115934
+      CustomAppearance.Pane.GradientToColor = 15587527
+      CustomAppearance.Pane.GradientType = bkConcave
+      CustomAppearance.Element.IdleFrameColor = 14727067
+      CustomAppearance.Element.IdleGradientFromColor = 15653832
+      CustomAppearance.Element.IdleGradientToColor = 15323324
+      CustomAppearance.Element.IdleGradientType = bkConcave
+      CustomAppearance.Element.IdleInnerLightColor = 15852501
+      CustomAppearance.Element.IdleInnerDarkColor = 15520702
+      CustomAppearance.Element.IdleCaptionColor = 11631958
+      CustomAppearance.Element.HotTrackFrameColor = 10211293
+      CustomAppearance.Element.HotTrackGradientFromColor = 14351615
+      CustomAppearance.Element.HotTrackGradientToColor = 5101567
+      CustomAppearance.Element.HotTrackGradientType = bkConcave
+      CustomAppearance.Element.HotTrackInnerLightColor = 12972543
+      CustomAppearance.Element.HotTrackInnerDarkColor = 8045272
+      CustomAppearance.Element.HotTrackCaptionColor = 8864367
+      CustomAppearance.Element.HotTrackBrightnessChange = 40
+      CustomAppearance.Element.ActiveFrameColor = 5535371
+      CustomAppearance.Element.ActiveGradientFromColor = 7126014
+      CustomAppearance.Element.ActiveGradientToColor = 4035324
+      CustomAppearance.Element.ActiveGradientType = bkConcave
+      CustomAppearance.Element.ActiveInnerLightColor = 961020
+      CustomAppearance.Element.ActiveInnerDarkColor = 961020
+      CustomAppearance.Element.ActiveCaptionColor = 8405614
+      CustomAppearance.Element.Style = esRounded
+      Caption = '笔记'
+      Panes = (
+        'spk_panel_common'
+      )
+      object spk_panel_common: TSpkPane
+        Caption = '新建'
+        Items = (
+          'spk_btn_options'
+          'SpkLargeButton1'
+          'SpkLargeButton5'
+          'SpkLargeButton6'
+        )
+        object spk_btn_options: TSpkLargeButton
+          Caption = '文本笔记'
+          LargeImageIndex = 0
+        end
+        object SpkLargeButton1: TSpkLargeButton
+          Caption = 'Markdown'
+          LargeImageIndex = 1
+        end
+        object SpkLargeButton5: TSpkLargeButton
+          Caption = '代码笔记'
+          LargeImageIndex = 2
+        end
+        object SpkLargeButton6: TSpkLargeButton
+          Caption = '富文本'
+          LargeImageIndex = 3
+        end
       end
     end
-    object MenuItem4: TMenuItem
-      Caption = '帮助(&H)'
-      object MenuItem5: TMenuItem
-        Caption = '关于布尔笔记Lite'
-      end
-      object Separator2: TMenuItem
-        Caption = '-'
-      end
-      object MenuItem6: TMenuItem
-        Caption = '访问官网'
-      end
-      object MenuItem7: TMenuItem
-        Caption = '访问布尔笔记'
+    object spk_tab_rich: TSpkTab
+      CustomAppearance.Tab.TabHeaderFont.Color = 9126421
+      CustomAppearance.Tab.BorderColor = 14922381
+      CustomAppearance.Tab.CornerRadius = 4
+      CustomAppearance.Tab.GradientFromColor = 16115934
+      CustomAppearance.Tab.GradientToColor = 15587527
+      CustomAppearance.Tab.GradientType = bkConcave
+      CustomAppearance.Tab.InactiveTabHeaderFontColor = 9126421
+      CustomAppearance.MenuButton.CaptionFont.Color = clWhite
+      CustomAppearance.MenuButton.IdleFrameColor = 10569759
+      CustomAppearance.MenuButton.IdleGradientFromColor = 14649927
+      CustomAppearance.MenuButton.IdleGradientToColor = 12017961
+      CustomAppearance.MenuButton.IdleGradientType = bkConcave
+      CustomAppearance.MenuButton.IdleCaptionColor = clWhite
+      CustomAppearance.MenuButton.HotTrackFrameColor = 10569759
+      CustomAppearance.MenuButton.HotTrackGradientFromColor = 15179099
+      CustomAppearance.MenuButton.HotTrackGradientToColor = 12478257
+      CustomAppearance.MenuButton.HotTrackGradientType = bkConcave
+      CustomAppearance.MenuButton.HotTrackCaptionColor = clWhite
+      CustomAppearance.MenuButton.HotTrackBrightnessChange = 40
+      CustomAppearance.MenuButton.ActiveFrameColor = 11095324
+      CustomAppearance.MenuButton.ActiveGradientFromColor = 14518846
+      CustomAppearance.MenuButton.ActiveGradientToColor = 12411174
+      CustomAppearance.MenuButton.ActiveGradientType = bkConcave
+      CustomAppearance.MenuButton.ActiveCaptionColor = clWhite
+      CustomAppearance.MenuButton.ShapeStyle = mbssRounded
+      CustomAppearance.Pane.BorderDarkColor = 14335646
+      CustomAppearance.Pane.BorderLightColor = 16315117
+      CustomAppearance.Pane.CaptionBgColor = 15849922
+      CustomAppearance.Pane.CaptionFont.Color = 9126421
+      CustomAppearance.Pane.GradientFromColor = 16115934
+      CustomAppearance.Pane.GradientToColor = 15587527
+      CustomAppearance.Pane.GradientType = bkConcave
+      CustomAppearance.Element.IdleFrameColor = 14727067
+      CustomAppearance.Element.IdleGradientFromColor = 15653832
+      CustomAppearance.Element.IdleGradientToColor = 15323324
+      CustomAppearance.Element.IdleGradientType = bkConcave
+      CustomAppearance.Element.IdleInnerLightColor = 15852501
+      CustomAppearance.Element.IdleInnerDarkColor = 15520702
+      CustomAppearance.Element.IdleCaptionColor = 11631958
+      CustomAppearance.Element.HotTrackFrameColor = 10211293
+      CustomAppearance.Element.HotTrackGradientFromColor = 14351615
+      CustomAppearance.Element.HotTrackGradientToColor = 5101567
+      CustomAppearance.Element.HotTrackGradientType = bkConcave
+      CustomAppearance.Element.HotTrackInnerLightColor = 12972543
+      CustomAppearance.Element.HotTrackInnerDarkColor = 8045272
+      CustomAppearance.Element.HotTrackCaptionColor = 8864367
+      CustomAppearance.Element.HotTrackBrightnessChange = 40
+      CustomAppearance.Element.ActiveFrameColor = 5535371
+      CustomAppearance.Element.ActiveGradientFromColor = 7126014
+      CustomAppearance.Element.ActiveGradientToColor = 4035324
+      CustomAppearance.Element.ActiveGradientType = bkConcave
+      CustomAppearance.Element.ActiveInnerLightColor = 961020
+      CustomAppearance.Element.ActiveInnerDarkColor = 961020
+      CustomAppearance.Element.ActiveCaptionColor = 8405614
+      CustomAppearance.Element.Style = esRounded
+      Caption = '富文本'
+      Panes = (
+        'spk_panel_font'
+      )
+      object spk_panel_font: TSpkPane
+        Caption = '字体'
+        Items = (
+          'spk_combo_font_name'
+          'spk_combo_font_size'
+        )
+        object spk_combo_font_name: TSpkSmallButton
+          Caption = '字体'
+          ButtonKind = bkDropdown
+          DropdownMenu = menu_font_name
+        end
+        object spk_combo_font_size: TSpkSmallButton
+          Caption = '字号'
+          ButtonKind = bkDropdown
+        end
       end
     end
   end
@@ -156,12 +357,12 @@ object form_main: Tform_main
     Font.Color = clWindowText
     DisabledFont.Color = clGrayText
     SelectedFont.Color = clWindowText
-    Left = 1040
-    Top = 96
+    Left = 832
+    Top = 77
   end
   object menu_new_note: TPopupMenu
-    Left = 584
-    Top = 184
+    Left = 467
+    Top = 147
     object mn_new_text_note: TMenuItem
       Caption = '新建文本笔记'
       OnClick = mn_new_text_noteClick
@@ -179,13 +380,13 @@ object form_main: Tform_main
     end
   end
   object JvXPStyleManager1: TJvXPStyleManager
-    Left = 1040
-    Top = 216
+    Left = 832
+    Top = 173
   end
   object JvNavPaneStyleManager1: TJvNavPaneStyleManager
     Theme = nptXPBlue
-    Left = 1040
-    Top = 344
+    Left = 832
+    Top = 275
   end
   object RVStyle1: TRVStyle
     TextStyles = <    
@@ -237,8 +438,8 @@ object form_main: Tform_main
     FullRedraw = False
     SelColor = clHighlight
     SelTextColor = clHighlightText
-    Left = 1040
-    Top = 448
+    Left = 832
+    Top = 358
   end
   object sql_query_notebook: TSQLQuery
     FieldDefs = <>
@@ -246,8 +447,8 @@ object form_main: Tform_main
     Transaction = sql_transaction
     Params = <>
     Macros = <>
-    Left = 584
-    Top = 376
+    Left = 467
+    Top = 301
   end
   object sqlite3_connection: TSQLite3Connection
     Connected = False
@@ -255,29 +456,46 @@ object form_main: Tform_main
     KeepConnection = False
     Transaction = sql_transaction
     AlwaysUseBigint = False
-    Left = 584
-    Top = 288
+    Left = 467
+    Top = 230
   end
   object sql_transaction: TSQLTransaction
     Active = False
     Database = sqlite3_connection
-    Left = 584
-    Top = 480
+    Left = 467
+    Top = 384
   end
   object image_list: TImageList
-    Left = 744
-    Top = 170
+    Left = 595
+    Top = 136
     Bitmap = {
-      4C7A010000001000000010000000720000000000000078DA6360180440488699
-      C134D40B8843E15850868F68FDD9AB5A1816FCFF8F82FB1E1F27D60C9E8A55AB
-      D44EFEFFAF718A380C54FB4720AB2F1EA65FAA6DD52A62F5C230480F5C7F3B19
-      FADB47F5534D7FDBAA5632F4B7C2F4B388C930F33A877A01712891D80BA88765
-      30643D00ED1F7DFF
+      4C7A050000001000000010000000950200000000000078DAED97BF4FDB4014C7
+      2DC198A2B6034255C6D23A121B652243A53214B3344E3C8354A65244C6A86441
+      E247878856B2C3148988246EB0F24744225205EA903F808D48648711C97D2FBE
+      738FAB7D399BB6422996BE8AEFEE7D5ECE77EF9D9F15E51E5C4F9363CA9CA181
+      0C5F4F9213D2FC9AB3AD545DF796F62FBECBFA48141CE7C5A9EBAA677202DB9B
+      C71FF69729FF6CD77164592A647C7E2F06BFF7C0FF317ED7D989C1EF507E7C32
+      39F6E88DA1810C4969C08C2B2374356B56C96E1C1C8669ABB03E2FE2ED7AD9B5
+      EB56E75BDDAAF282B173D095C807F2D98CB61234467CB8221F2C9FD5B579D072
+      4A9D7ECEF1A13E589EDAF36DD64794F9B317DAA0AD883FAE99EFF9F5C73E69FE
+      C85CE5F700FB64F9BBCE3F60BD5CEC93E561EFD2787F4BD0F7B7E76F37CA27A2
+      1CF00436017CB3669682623F48683B4A6707C46689DFEF613A66D6C08B17ABF3
+      DB9E87889E332CCFB6875DBC3D6D937323EBC78AAEBDC53EBCC7B304CF14114F
+      E3BEB899FF02CA87C5FD10BECFACD375541E85FF5DDCDCF8CA3C974AE3167E4D
+      F86D89F8A07522CF73BD55F89816AC5F9AE6A99FC74CDB78B738259AFF5DF60F
+      E6D6C1FD9111DAB27C3346FC8E5A0E8F6AFE1B99C559D8F39C4CFE0FF23C359D
+      004D31EF852ED44615ECC331118FE30D882D60DA5EFC2FCD0CDE4BFAD26BECC3
+      31B4098E5FAB45D83ED8A85ECE6D7C86768FCC4BC531CFC66A05F1B6C75F82ED
+      4B32F71EF8D866793B84A7F3273EDABAAE2D90B9ABC457DB16CC9F5F3FC80FCC
+      C91FD44666FDB8F7740ECE8B570FF97F3FEA7F9049F72F6AFD4FDF8B34FEA3D6
+      FFBFFC87FB90E5A98F61F537ADB7FD7A9C9C4FC54FF98A4CFD1B16DFB2F5330A
+      BF535071783CB7F03B85A81B8377C959D0895ABF0FBE3F1A658B9C0509BCFF97
+      DF1FFF53FDFF138F53F971
     }
   end
   object menu_notebook: TPopupMenu
-    Left = 744
-    Top = 73
+    Left = 595
+    Top = 58
     object mn_notebook_new: TMenuItem
       Caption = '新建笔记本'
       OnClick = mn_notebook_newClick
@@ -301,8 +519,91 @@ object form_main: Tform_main
       OnClick = mn_notebook_refreshClick
     end
   end
-  object image_list_rich_format: TImageList
-    Left = 744
-    Top = 256
+  object menu_main: TPopupMenu
+    Left = 595
+    Top = 304
+    object MenuItem1: TMenuItem
+      Caption = '选项'
+    end
+    object Separator1: TMenuItem
+      Caption = '-'
+    end
+    object MenuItem2: TMenuItem
+      Caption = '关于布尔笔记Lite'
+    end
+    object MenuItem3: TMenuItem
+      Caption = '访问官网'
+    end
+    object MenuItem4: TMenuItem
+      Caption = '访问布尔笔记'
+    end
+    object Separator2: TMenuItem
+      Caption = '-'
+    end
+    object mn_exit: TMenuItem
+      Caption = '退出(&X)'
+      OnClick = mn_exitClick
+    end
+  end
+  object image_list_toolbar: TImageList
+    Height = 32
+    Width = 32
+    Left = 592
+    Top = 224
+    Bitmap = {
+      4C7A040000002000000020000000D90500000000000078DAEDDADF6F14551407
+      709EF4953FC1771EA8894685A05B0C1A929290F803F141AA8607A310311841BA
+      B11A7DB0916C5845DA90520850AA156A4883B1BFB0B60A0DA1359156136C4B2B
+      B6D26DBBDD7677F6C7CCECF19E3B737767A7B3B373EFCCEEC66426FD86FD35FB
+      39F79E3B331D60C3067F336EBF5F781FDC66E29B60CFF8B78D0F89FA0059F293
+      253F2A64558C4222435691415532A0CA9834490A940C26094A1A23819C5C85A9
+      FE1669A2A3E1FADDF0818785FC9CAD68A12EB3D316B6A42701722A0119290653
+      7DCDA48663DC35A0BFDECE14DACC35DA29B4E35A926B9049AC08D5407D7DBEE5
+      C146BEE836F62023AD423ABECC5D83E66BBDE6F60D36F6209388417A6D09A67A
+      4F49E31D0DBD4E7D9E5EE7C76CB657F44421B5BA488F0BE73E5FAF69986BB2B1
+      07182E5FB7B9E7DF1466630FF8FC141DB7273EB1D36B7CF3EFA6D7E978D4E06A
+      366FFF4BF63A69DF6B66A7A81DA1E1F2755BBE73C955989D8A2D70FAFA7C7BE1
+      133B157BC0E5BBED75DED5ECE40AAFEFAED7CC4E52FB5F1A2E9FD993BDAEC2EC
+      64749ED3D7E6DB139FD8C9E81C97CFDDEBD5C25E6BE39EA7B6446C6999D7E75F
+      67C65E6B6366F63F345CBE6ECB0B7FB80AB3A5A5FB9CBE36664F7C624B4B7F73
+      F9B9F98E8BF55A1BF77D6A27889D58E4F59DF4FA8145AFE70C63CEDB89C5593E
+      DFE139C56A9D15DAB35A22339CBE71BE2316F39D3FAEF3F39DEFB5D98E47EE71
+      F9F6F6BC85BD7EBE138B33393BBEC0E7972BFEDDADF5068D8D1BE16830441225
+      81B2E7C3601B9A391F9F57C235D590F38F06A72BEE93B936F8508DF8BEEFFB7E
+      11FFF41980E15FB5341D2F7CEFE3CF00FA06006E8F02745E01DBFD45FDE528E4
+      B664B2F03D748D9BB93EE3FEE7DBC57C348D5BF735EDF5F04958B7E158CDFBB3
+      ADD8FC38F5E7E60BE7808D7D72AA323ECE9F710EAC5E2FA78FDF6DEE378EDD68
+      94DBC7F565DCD89A32FBB83658D886C7007B4DD4C7E7F83DF81ACE85798C46BF
+      D866712C72F956B19A7F7CECC02E9B8FC175CA363C7EF07CC5EB8F4F683514D9
+      9706D761B1CFE0986DEC8A9CFFED6AF7AF7FBE5F293FF809C0C50E80A161809B
+      235ABEBF3A5A31BFF372DE35D915F1077E2A6AEB7E79EF3B6DEC8ADC7FDAD8B9
+      FBEF72D660639BB76777D40E3DF5E82610CD96C73727B6D46CAA11FDBB08FC8E
+      3391AC70B41A6A24D11ABCF05F6AFB41B8062FFC7DC373C23578E58BD6E0A52F
+      5283D73E6F0D5EF8C5B2F5B1CDF172FBA56AF37DDFF77D3EFFC8C52BB0F79D83
+      551DFF0BF5F534D59C7FB73578D17F373578E1374FC7E0996D4FD23551691FED
+      7D1F1CA3E3C7C795F4DDDA6E7C2F6C37FE7B2DE72CED4FFB468A5EEBF13DFFFC
+      EBFBBEFFFFF29FDEFAC45D37F7DF76C17B7BAEFF17100A6C4C86028FF006F773
+      F5FF11C8FECAA9E75BE5F0F6987CA21678A374BE0D6AFFF17745FD7428B05B69
+      DEA966070F81506E7D01307B0360B2AF4EC427E30EA99DAFA6E0760308E5CE97
+      9A2F5883A7FECCB00A53DDDBAAE60BD4E0B9EFB0065CF7B8F6C81ABEA1B4EE92
+      D5AED7C06970DDE5FCD1C6F57E891A32A1400D71A322C71B8B7AF58D7C0D7F9E
+      B3AEE1DECFAAD2D7B4C7EC2BE1ED5DF43B7A3E2FF8A733F5E6591AF3A674070B
+      3F37F815AD21FBCBE1C25EFCD65490EC8F875794F3AFDF5AE79FA89D36FA4AFB
+      7EC8FE3504905A03B979177D4E9DB1EFE863E5F221ED39F93C3EC7CF507FE080
+      EDDA50BBEA97E470EDF5527E6E5CE4399B5F361FF41CA7FBD9D83C8DD2B657EB
+      41CF5B423ED977CC3C7EFAFD640EEC7CFCB3600D08FB818FE8F792BEB2F1604F
+      8D63C3C7ACCFB43FF89EC1575A76028C1C11F2F535D826BAF695D6BA92632FE5
+      E78EC5706DAB72694F1AD7B2D3383D3739F15D9FFFECFCEE37236E7CF5DAFE92
+      3D2EABDFF18A5643157C3CC7E31A532FBC58151FC78D51CEEE16EE812B5FBFBE
+      B03A702EE4933B4A5F970CC7A5A88F36F69EF6819CE3710EB20307E93987D660
+      13E335C1EDFAABF6F1572D1FE7BBD43C178B17FDC7F3BBD0B5C1EF3FB74F7E17
+      ADA7F75F64DE84EFC18A446D7F790DAFF325EF3F4FD7F5BBF95DB868BE7E6E4C
+      0E0502E5BCFFB68BD9F80FF7A2C3FC
+    }
+  end
+  object menu_font_name: TPopupMenu
+    OnPopup = menu_font_namePopup
+    Left = 592
+    Top = 384
   end
 end
