@@ -10,7 +10,7 @@ uses
   athreads,
   {$ENDIF}
   Interfaces, // this includes the LCL widgetset
-  Forms, main, lazrichview, runtimetypeinfocontrols
+  Forms, main, FrameViewer09, lazrichview, runtimetypeinfocontrols
   { you can add units after this };
 
 {$R *.res}

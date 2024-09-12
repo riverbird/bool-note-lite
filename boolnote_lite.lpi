@@ -26,6 +26,24 @@
     </RunParams>
     <RequiredPackages>
       <Item>
+        <PackageName Value="FrameViewer09"/>
+      </Item>
+      <Item>
+        <PackageName Value="WebView4Delphi"/>
+      </Item>
+      <Item>
+        <PackageName Value="TurboPowerIPro"/>
+      </Item>
+      <Item>
+        <PackageName Value="JvNetLazR"/>
+      </Item>
+      <Item>
+        <PackageName Value="JvNetLazD"/>
+      </Item>
+      <Item>
+        <PackageName Value="MarkdownEngine"/>
+      </Item>
+      <Item>
         <PackageName Value="SpkToolbarPackage"/>
       </Item>
       <Item>

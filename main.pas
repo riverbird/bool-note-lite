@@ -6,13 +6,14 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, Menus, ComCtrls,
-  ExtCtrls, StdCtrls, LazHelpHTML, RTTICtrls, SynEdit, BCListBox, BCToolBar,
-  BCComboBox, BGRACustomDrawn, BGRATheme, BCMaterialEdit, BGRAGraphicControl,
-  BGRAColorTheme, BGRASVGTheme, RichView, RVStyle, RichMemo, JvPanel, DB,
+  ExtCtrls, StdCtrls, LazHelpHTML, RTTICtrls, SynEdit, IpHtml, BCListBox,
+  BCToolBar, BCComboBox, BGRACustomDrawn, BGRATheme, BCMaterialEdit,
+  BGRAGraphicControl, BGRAColorTheme, RichView, RVStyle, RichMemo, JvPanel, DB,
   JvXPCore, JvXPBar, JvXPButtons, JvPageList, JvTabBar, JvTabBarXPPainter,
-  JvNavigationPane, JvOfficeColorPanel, JvFullColorDialogs, Types,
+  JvNavigationPane, JvMarkupViewer, JvStrToHtml, JvHtmlParser, Types,
   fpjsondataset, SQLDB, ServiceManager, SQLite3Conn, LCLType, ColorBox,
-  SpkToolbar, spkt_Tab, spkt_Pane, spkt_Buttons, spkt_Checkboxes, ATListbox;
+  HtmlView, uWVBrowser, SpkToolbar, spkt_Tab, spkt_Pane, spkt_Buttons,
+  MarkdownProcessor;
 
 type
   TDataRecord = record
@@ -68,6 +69,15 @@ type
     SpkLargeButton1: TSpkLargeButton;
     SpkLargeButton5: TSpkLargeButton;
     SpkLargeButton6: TSpkLargeButton;
+    SpkPane1: TSpkPane;
+    spk_btn_rich_numering_none: TSpkSmallButton;
+    spk_btn_rich_numering_bullet: TSpkSmallButton;
+    spk_btn_rich_numering_number: TSpkSmallButton;
+    spk_btn_rich_align_left: TSpkSmallButton;
+    spk_btn_rich_align_center: TSpkSmallButton;
+    spk_btn_rich_align_right: TSpkSmallButton;
+    spk_btn_rich_align_justify: TSpkSmallButton;
+    spk_panel_para: TSpkPane;
     spk_btn_rich_back_color: TSpkSmallButton;
     spk_btn_rich_strikeout: TSpkSmallButton;
     spk_btn_rich_font_color: TSpkSmallButton;
@@ -101,6 +111,7 @@ type
     procedure menu_font_namePopup(Sender: TObject);
     procedure mn_exitClick(Sender: TObject);
     procedure mn_new_code_noteClick(Sender: TObject);
+    procedure mn_new_markdown_noteClick(Sender: TObject);
     procedure mn_new_rich_noteClick(Sender: TObject);
     procedure mn_new_text_noteClick(Sender: TObject);
     procedure mn_notebook_deleteClick(Sender: TObject);
@@ -113,15 +124,26 @@ type
     procedure nav_tab_barTabClosing(Sender: TObject; Item: TJvTabBarItem;
       var AllowClose: boolean);
     procedure nav_tab_barTabSelected(Sender: TObject; Item: TJvTabBarItem);
+    procedure RichMemo1SelectionChange(Sender: TObject);
+    procedure spk_btn_rich_align_centerClick(Sender: TObject);
+    procedure spk_btn_rich_align_justifyClick(Sender: TObject);
+    procedure spk_btn_rich_align_leftClick(Sender: TObject);
+    procedure spk_btn_rich_align_rightClick(Sender: TObject);
     procedure spk_btn_rich_back_colorClick(Sender: TObject);
     procedure spk_btn_rich_boldClick(Sender: TObject);
     procedure spk_btn_rich_font_colorClick(Sender: TObject);
     procedure spk_btn_rich_italicClick(Sender: TObject);
+    procedure spk_btn_rich_numering_bulletClick(Sender: TObject);
+    procedure spk_btn_rich_numering_noneClick(Sender: TObject);
+    procedure spk_btn_rich_numering_numberClick(Sender: TObject);
     procedure spk_btn_rich_strikeoutClick(Sender: TObject);
     procedure spk_btn_rich_underlineClick(Sender: TObject);
     procedure tv_notebookCustomDraw(Sender: TCustomTreeView;
       const ARect: TRect; var DefaultDraw: boolean);
+
     //procedure FontComboBoxChange(Sender: TObject);
+    procedure OnRichMemoSelectionChange(Sender: TObject);
+    procedure OnMarkdownEditorChange(Sender: TObject);
   private
     procedure RefreshNotebook;
     procedure RefreshNoteList;
@@ -135,6 +157,7 @@ type
     procedure CreateTextNote;
     procedure CreateCodeNote;
     procedure CreateRichNote;
+    procedure CreateMarkdownNote;
 
     procedure BuildRichFormatToolbar(parent_control: TWinControl);
 
@@ -145,11 +168,18 @@ type
       parent_control: TWinControl);
     procedure OpenRichEditor(str_title, str_content: string;
       parent_control: TWinControl);
+    function GetActiveEditor(): TComponent;
 
     procedure SaveNote(note_id, notebook_id, note_type: integer;
       note_title, note_content: string);
     procedure AddNote(notebook_id, note_type: integer; note_title, note_content: string);
     procedure UpdateNote(note_id: integer; note_title, note_content: string);
+
+    procedure SetRichEditorFontStyle(edit_text: TRichMemo;
+      related_control: TComponent; font_style: TFontStyle);
+    procedure SetRichEditorAlignment(edit_text: TRichMemo; alignment: TParaAlignment);
+    procedure SetRichEditorParaNumbering(edit_text: TRichMemo;
+      list_style: TParaNumStyle);
   public
 
   end;
@@ -582,6 +612,11 @@ begin
   self.CreateCodeNote;
 end;
 
+procedure Tform_main.mn_new_markdown_noteClick(Sender: TObject);
+begin
+  self.CreateMarkdownNote;
+end;
+
 procedure Tform_main.OpenNote(note_id: integer);
 var
   sql: string;
@@ -699,7 +734,7 @@ begin
   edit_text.Align := alClient;
   edit_text.ScrollBars := ssBoth;
   edit_text.TabStop := False;
-  //edit_text.Lines.Text := str_content;
+  edit_text.OnSelectionChange := @OnRichMemoSelectionChange;
   edit_text.Rtf := str_content;
 end;
 
@@ -757,6 +792,98 @@ begin
   new_tabbar.Data := note_data;
 
   spk_tab_rich.Visible := True;
+end;
+
+procedure Tform_main.CreateMarkdownNote;
+var
+  new_tabbar: TJvTabBarItem;
+  new_page: TJvCustomPage;
+
+  edit_title: TEdit;
+  edit_text: TMemo;
+  //html_viewer :TJvMarkupViewer;
+  splitter :TSplitter;
+  html_viewer :THtmlViewer;
+
+  notebook_id: integer;
+  note_list_text: string;
+  note_data: TObject;
+
+  selected_node: TTreeNode;
+begin
+  selected_node := tv_notebook.Selected;
+  if selected_node = nil then
+  begin
+    ShowMessage('请先选择要保存的笔记本。');
+    exit;
+  end;
+  notebook_id := Integer(selected_node.Data);
+
+  new_tabbar := self.nav_tab_bar.AddTab('新建Markdown笔记');
+  new_page := self.nav_page_list.Pages[new_tabbar.Index];
+  new_tabbar.Selected := True;
+
+  edit_title := TEdit.Create(new_page);
+  edit_title.Name := 'edit_title';
+  edit_title.Text := '新建Markdown笔记';
+  edit_title.Parent := new_page;
+  edit_title.Align := alTop;
+
+  edit_text := TMemo.Create(new_page);
+  edit_text.Name := 'edit_text';
+  edit_text.Lines.Text := '';
+  edit_text.Parent := new_page;
+  edit_text.Align := alClient;
+  edit_text.ScrollBars := ssBoth;
+  edit_text.TabStop := False;
+  edit_text.OnChange := @OnMarkdownEditorChange;
+
+  splitter := TSplitter.Create(new_page);
+  splitter.Name:= 'markdown_splitter';
+  splitter.Parent := new_page;
+  splitter.Width:= 2;
+  splitter.Align:= alRight;
+
+  html_viewer := THtmlViewer.Create(new_page);
+  html_viewer.Name:= 'html_viewer';
+  html_viewer.Parent := new_page;
+  html_viewer.Align:= alRight;
+  html_viewer.Width:= 350;
+  html_viewer.DefBackground:= clWhite;
+
+  self.nav_page_list.ActivePageIndex := new_page.PageIndex;
+  note_list_text := Format('新建Markdown笔记$%s$%s',
+    [FormatDateTime('yyyy-mm-dd', Now), '']);
+  lb_notes.Items.Insert(0, note_list_text);
+
+  note_data := TStringList.Create;
+  TStringList(note_data).Add('1');
+  TStringList(note_data).Add(IntToStr(notebook_id));
+  TStringList(note_data).Add('3');
+  new_tabbar.Data := note_data;
+
+  spk_tab_rich.Visible := False;
+end;
+
+procedure Tform_main.OnMarkdownEditorChange(Sender: TObject);
+var
+  md: TMarkdownProcessor;
+  html_viewer :TComponent;
+
+  md_str: string;
+  html: string;
+begin
+  html_viewer := nav_page_list.Pages[self.nav_tab_bar.SelectedTab.Index].findcomponent('html_viewer') as THtmlViewer;
+
+  md := TMarkdownProcessor.createDialect(mdDaringFireball);
+  md.AllowUnsafe := True;
+  md_str := TMemo(Sender).Lines.Text;
+  try
+    html := md.process(md_str);
+    THtmlViewer(html_viewer).LoadFromString(html);
+  finally
+    md.Free;
+  end;
 end;
 
 procedure Tform_main.BuildRichFormatToolbar(parent_control: TWinControl);
@@ -1142,15 +1269,98 @@ begin
   end;
 end;
 
+procedure Tform_main.RichMemo1SelectionChange(Sender: TObject);
+begin
+
+end;
+
+function Tform_main.GetActiveEditor(): TComponent;
+var
+  edit_text: TComponent;
+  page_index: integer;
+begin
+  page_index := self.nav_tab_bar.SelectedTab.Index;
+  edit_text := nav_page_list.Pages[page_index].findcomponent('edit_text');
+  Result := edit_text;
+end;
+
+procedure Tform_main.SetRichEditorAlignment(edit_text: TRichMemo;
+  alignment: TParaAlignment);
+begin
+  if edit_text = nil then
+    exit;
+  if edit_text.SelLength = 0 then
+    exit;
+  edit_text.SetParaAlignment(edit_text.SelStart, edit_text.SelLength, alignment);
+end;
+
+procedure Tform_main.spk_btn_rich_align_centerClick(Sender: TObject);
+var
+  edit_text: TRichMemo;
+begin
+  edit_text := self.GetActiveEditor() as TRichMemo;
+  if edit_text <> nil then
+  begin
+    self.SetRichEditorAlignment(edit_text, paCenter);
+    spk_btn_rich_align_left.Checked := False;
+    spk_btn_rich_align_center.Checked := True;
+    spk_btn_rich_align_right.Checked := False;
+    spk_btn_rich_align_justify.Checked := False;
+  end;
+end;
+
+procedure Tform_main.spk_btn_rich_align_justifyClick(Sender: TObject);
+var
+  edit_text: TRichMemo;
+begin
+  edit_text := self.GetActiveEditor() as TRichMemo;
+  if edit_text <> nil then
+  begin
+    self.SetRichEditorAlignment(edit_text, paJustify);
+    spk_btn_rich_align_left.Checked := False;
+    spk_btn_rich_align_center.Checked := False;
+    spk_btn_rich_align_right.Checked := False;
+    spk_btn_rich_align_justify.Checked := True;
+  end;
+end;
+
+procedure Tform_main.spk_btn_rich_align_leftClick(Sender: TObject);
+var
+  edit_text: TRichMemo;
+begin
+  edit_text := self.GetActiveEditor() as TRichMemo;
+  if edit_text <> nil then
+  begin
+    self.SetRichEditorAlignment(edit_text, paLeft);
+    spk_btn_rich_align_left.Checked := True;
+    spk_btn_rich_align_center.Checked := False;
+    spk_btn_rich_align_right.Checked := False;
+    spk_btn_rich_align_justify.Checked := False;
+  end;
+end;
+
+procedure Tform_main.spk_btn_rich_align_rightClick(Sender: TObject);
+var
+  edit_text: TRichMemo;
+begin
+  edit_text := self.GetActiveEditor() as TRichMemo;
+  if edit_text <> nil then
+  begin
+    self.SetRichEditorAlignment(edit_text, paRight);
+    spk_btn_rich_align_left.Checked := False;
+    spk_btn_rich_align_center.Checked := False;
+    spk_btn_rich_align_right.Checked := True;
+    spk_btn_rich_align_justify.Checked := False;
+  end;
+end;
+
 procedure Tform_main.spk_btn_rich_back_colorClick(Sender: TObject);
 var
   edit_text: TRichMemo;
-  page_index: integer;
   font_params: TFontParams;
 begin
-  page_index := self.nav_tab_bar.SelectedTab.Index;
-  edit_text := nav_page_list.Pages[page_index].findcomponent('edit_text') as TRichMemo;
-  if edit_text.SelLength = 0 then
+  edit_text := self.GetActiveEditor() as TRichMemo;
+  if edit_text = nil then
     exit;
 
   if color_dialog.Execute then
@@ -1160,109 +1370,125 @@ begin
       font_params.BkColor := color_dialog.Color;
       edit_text.SetTextAttributes(edit_text.SelStart, edit_text.SelLength, font_params);
       edit_text.SetRangeParams(edit_text.SelStart, edit_text.SelLength,
-      [tmm_Styles,tmm_BackColor],'', 0, clBlack,[], []);
+        [tmm_Styles, tmm_BackColor], '', 0, clBlack, [], []);
     end;
+  end;
+end;
+
+procedure Tform_main.SetRichEditorFontStyle(edit_text: TRichMemo;
+  related_control: TComponent; font_style: TFontStyle);
+var
+  font_params: TFontParams;
+begin
+  if edit_text = nil then
+    exit;
+  if edit_text.SelLength = 0 then
+    exit;
+
+  if edit_text.GetTextAttributes(edit_text.SelStart, font_params) then
+  begin
+    if TSpkSmallButton(related_control).Checked then
+      font_params.Style := font_params.Style + [font_style]
+    else
+      font_params.Style := font_params.Style - [font_style];
+    edit_text.SetTextAttributes(edit_text.SelStart, edit_text.SelLength, font_params);
   end;
 end;
 
 procedure Tform_main.spk_btn_rich_boldClick(Sender: TObject);
 var
   edit_text: TRichMemo;
-  page_index: integer;
-  font_params: TFontParams;
 begin
-  page_index := self.nav_tab_bar.SelectedTab.Index;
-  edit_text := nav_page_list.Pages[page_index].findcomponent('edit_text') as TRichMemo;
-  if edit_text.SelLength = 0 then
+  edit_text := self.GetActiveEditor() as TRichMemo;
+  if edit_text = nil then
     exit;
+  self.SetRichEditorFontStyle(edit_text, spk_btn_rich_bold, fsBold);
+end;
 
-  if edit_text.GetTextAttributes(edit_text.SelStart, font_params) then
+procedure Tform_main.spk_btn_rich_italicClick(Sender: TObject);
+var
+  edit_text: TRichMemo;
+begin
+  edit_text := self.GetActiveEditor() as TRichMemo;
+  if edit_text = nil then
+    exit;
+  self.SetRichEditorFontStyle(edit_text, spk_btn_rich_italic, fsItalic);
+end;
+
+procedure Tform_main.SetRichEditorParaNumbering(edit_text: TRichMemo;
+  list_style: TParaNumStyle);
+var
+  page_numbering: TParaNumbering;
+begin
+  if edit_text.GetParaNumbering(edit_text.SelStart, page_numbering) then
   begin
-    if spk_btn_rich_bold.Checked then
-      font_params.Style := font_params.Style + [fsBold]
-    else
-      font_params.Style := font_params.Style - [fsBold];
-    edit_text.SetTextAttributes(edit_text.SelStart, edit_text.SelLength, font_params);
+    page_numbering.Style := list_style;
+    edit_text.SetParaNumbering(edit_text.SelStart, edit_text.SelLength, page_numbering);
   end;
+end;
+
+procedure Tform_main.spk_btn_rich_numering_bulletClick(Sender: TObject);
+var
+  edit_text: TRichMemo;
+begin
+  edit_text := self.GetActiveEditor() as TRichMemo;
+  if edit_text = nil then
+    exit;
+  self.SetRichEditorParaNumbering(edit_text, pnBullet);
+end;
+
+procedure Tform_main.spk_btn_rich_numering_noneClick(Sender: TObject);
+var
+  edit_text: TRichMemo;
+begin
+  edit_text := self.GetActiveEditor() as TRichMemo;
+  if edit_text = nil then
+    exit;
+  self.SetRichEditorParaNumbering(edit_text, pnNone);
+end;
+
+procedure Tform_main.spk_btn_rich_numering_numberClick(Sender: TObject);
+var
+  edit_text: TRichMemo;
+begin
+  edit_text := self.GetActiveEditor() as TRichMemo;
+  if edit_text = nil then
+    exit;
+  self.SetRichEditorParaNumbering(edit_text, pnNumber);
+end;
+
+procedure Tform_main.spk_btn_rich_underlineClick(Sender: TObject);
+var
+  edit_text: TRichMemo;
+begin
+  edit_text := self.GetActiveEditor() as TRichMemo;
+  if edit_text = nil then
+    exit;
+  self.SetRichEditorFontStyle(edit_text, spk_btn_rich_underline, fsUnderline);
+end;
+
+procedure Tform_main.spk_btn_rich_strikeoutClick(Sender: TObject);
+var
+  edit_text: TRichMemo;
+begin
+  edit_text := self.GetActiveEditor() as TRichMemo;
+  if edit_text = nil then
+    exit;
+  self.SetRichEditorFontStyle(edit_text, spk_btn_rich_strikeout, fsStrikeOut);
 end;
 
 procedure Tform_main.spk_btn_rich_font_colorClick(Sender: TObject);
 var
   edit_text: TRichMemo;
-  page_index: integer;
 begin
-  page_index := self.nav_tab_bar.SelectedTab.Index;
-  edit_text := nav_page_list.Pages[page_index].findcomponent('edit_text') as TRichMemo;
-  if edit_text.SelLength = 0 then
+  edit_text := self.GetActiveEditor() as TRichMemo;
+  if edit_text = nil then
     exit;
 
   if color_dialog.Execute then
   begin
     edit_text.SetRangeColor(edit_text.SelStart, edit_text.SelLength,
       color_dialog.Color);
-  end;
-end;
-
-procedure Tform_main.spk_btn_rich_italicClick(Sender: TObject);
-var
-  edit_text: TRichMemo;
-  page_index: integer;
-  font_params: TFontParams;
-begin
-  page_index := self.nav_tab_bar.SelectedTab.Index;
-  edit_text := nav_page_list.Pages[page_index].findcomponent('edit_text') as TRichMemo;
-  if edit_text.SelLength = 0 then
-    exit;
-
-  if edit_text.GetTextAttributes(edit_text.SelStart, font_params) then
-  begin
-    if spk_btn_rich_italic.Checked then
-      font_params.Style := font_params.Style + [fsItalic]
-    else
-      font_params.Style := font_params.Style - [fsItalic];
-    edit_text.SetTextAttributes(edit_text.SelStart, edit_text.SelLength, font_params);
-  end;
-end;
-
-procedure Tform_main.spk_btn_rich_strikeoutClick(Sender: TObject);
-var
-  edit_text: TRichMemo;
-  page_index: integer;
-  font_params: TFontParams;
-begin
-  page_index := self.nav_tab_bar.SelectedTab.Index;
-  edit_text := nav_page_list.Pages[page_index].findcomponent('edit_text') as TRichMemo;
-  if edit_text.SelLength = 0 then
-    exit;
-
-  if edit_text.GetTextAttributes(edit_text.SelStart, font_params) then
-  begin
-    if spk_btn_rich_strikeout.Checked then
-      font_params.Style := font_params.Style + [fsStrikeOut]
-    else
-      font_params.Style := font_params.Style - [fsStrikeOut];
-    edit_text.SetTextAttributes(edit_text.SelStart, edit_text.SelLength, font_params);
-  end;
-end;
-
-procedure Tform_main.spk_btn_rich_underlineClick(Sender: TObject);
-var
-  edit_text: TRichMemo;
-  page_index: integer;
-  font_params: TFontParams;
-begin
-  page_index := self.nav_tab_bar.SelectedTab.Index;
-  edit_text := nav_page_list.Pages[page_index].findcomponent('edit_text') as TRichMemo;
-  if edit_text.SelLength = 0 then
-    exit;
-
-  if edit_text.GetTextAttributes(edit_text.SelStart, font_params) then
-  begin
-    if spk_btn_rich_underline.Checked then
-      font_params.Style := font_params.Style + [fsUnderline]
-    else
-      font_params.Style := font_params.Style - [fsUnderline];
-    edit_text.SetTextAttributes(edit_text.SelStart, edit_text.SelLength, font_params);
   end;
 end;
 
@@ -1286,6 +1512,31 @@ begin
       ShowMessage(Format(
         '加载笔记本背景栏失败，请确定文件是否存在？', [E.Message]));
     end;
+  end;
+end;
+
+procedure Tform_main.OnRichMemoSelectionChange(Sender: TObject);
+var
+  edit_text: TRichMemo;
+  text_params: TFontParams;
+  alignment: TParaAlignment;
+begin
+  edit_text := TRichMemo(Sender);
+
+  //字体样式
+  edit_text.GetTextAttributes(edit_text.SelStart, text_params);
+  self.spk_btn_rich_bold.Checked := fsBold in text_params.Style;
+  self.spk_btn_rich_italic.Checked := fsItalic in text_params.Style;
+  self.spk_btn_rich_underline.Checked := fsUnderline in text_params.Style;
+  self.spk_btn_rich_strikeout.Checked := fsStrikeOut in text_params.Style;
+
+  //对齐方式
+  if edit_text.GetParaAlignment(edit_text.SelStart, alignment) then
+  begin
+    self.spk_btn_rich_align_left.Checked := (paLeft = alignment);
+    self.spk_btn_rich_align_center.Checked := (paCenter = alignment);
+    self.spk_btn_rich_align_right.Checked := (paRight = alignment);
+    self.spk_btn_rich_align_justify.Checked := (paJustify = alignment);
   end;
 end;
 
