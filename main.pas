@@ -7,10 +7,12 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, Menus, ComCtrls,
   ExtCtrls, StdCtrls, LazHelpHTML, RTTICtrls, SynEdit, BCListBox, BCToolBar,
-  BCComboBox, RichView, RVStyle, RichMemo, JvPanel, DB, JvXPCore, JvXPBar,
-  JvXPButtons, JvPageList, JvTabBar, JvTabBarXPPainter, JvNavigationPane, Types,
-  fpjsondataset, SQLDB, SQLite3Conn, LCLType, SpkToolbar, spkt_Tab, spkt_Pane,
-  spkt_Buttons, ATListbox;
+  BCComboBox, BGRACustomDrawn, BGRATheme, BCMaterialEdit, BGRAGraphicControl,
+  BGRAColorTheme, BGRASVGTheme, RichView, RVStyle, RichMemo, JvPanel, DB,
+  JvXPCore, JvXPBar, JvXPButtons, JvPageList, JvTabBar, JvTabBarXPPainter,
+  JvNavigationPane, JvOfficeColorPanel, JvFullColorDialogs, Types,
+  fpjsondataset, SQLDB, ServiceManager, SQLite3Conn, LCLType, ColorBox,
+  SpkToolbar, spkt_Tab, spkt_Pane, spkt_Buttons, spkt_Checkboxes, ATListbox;
 
 type
   TDataRecord = record
@@ -24,17 +26,23 @@ type
   { Tform_main }
 
   Tform_main = class(TForm)
+    color_dialog: TColorDialog;
+    edit_search: TEdit;
+    image_list_rich: TImageList;
     image_list_toolbar: TImageList;
     image_list: TImageList;
-    JvModernTabBarPainter1: TJvModernTabBarPainter;
     btn_new_note: TJvNavPanelButton;
-    JvNavPaneStyleManager1: TJvNavPaneStyleManager;
     MenuItem1: TMenuItem;
     MenuItem2: TMenuItem;
     MenuItem3: TMenuItem;
     MenuItem4: TMenuItem;
+    mn_tab_close_current: TMenuItem;
+    mn_tab_close_other: TMenuItem;
+    mn_tab_close_all: TMenuItem;
+    Separator5: TMenuItem;
     mn_exit: TMenuItem;
     menu_font_name: TPopupMenu;
+    mn_tab_ops: TPopupMenu;
     Separator2: TMenuItem;
     Separator1: TMenuItem;
     mn_notebook_delete: TMenuItem;
@@ -48,7 +56,6 @@ type
     JvPanel1: TJvPanel;
     JvPanel2: TJvPanel;
     nav_tab_bar: TJvTabBar;
-    JvXPStyleManager1: TJvXPStyleManager;
     lb_notes: TListBox;
     mn_new_code_note: TMenuItem;
     mn_new_rich_note: TMenuItem;
@@ -61,6 +68,12 @@ type
     SpkLargeButton1: TSpkLargeButton;
     SpkLargeButton5: TSpkLargeButton;
     SpkLargeButton6: TSpkLargeButton;
+    spk_btn_rich_back_color: TSpkSmallButton;
+    spk_btn_rich_strikeout: TSpkSmallButton;
+    spk_btn_rich_font_color: TSpkSmallButton;
+    spk_btn_rich_underline: TSpkSmallButton;
+    spk_btn_rich_italic: TSpkSmallButton;
+    spk_btn_rich_bold: TSpkSmallButton;
     spk_panel_font: TSpkPane;
     spk_combo_font_name: TSpkSmallButton;
     spk_combo_font_size: TSpkSmallButton;
@@ -76,6 +89,8 @@ type
     sql_query_notebook: TSQLQuery;
     status_bar: TStatusBar;
     tv_notebook: TTreeView;
+    procedure BCDEdit1Change(Sender: TObject);
+    procedure edit_searchKeyPress(Sender: TObject; var Key: char);
     procedure FormClick(Sender: TObject);
     procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
@@ -92,15 +107,26 @@ type
     procedure mn_notebook_newClick(Sender: TObject);
     procedure mn_notebook_refreshClick(Sender: TObject);
     procedure mn_notebook_renameClick(Sender: TObject);
+    procedure mn_tab_close_allClick(Sender: TObject);
+    procedure mn_tab_close_currentClick(Sender: TObject);
+    procedure mn_tab_close_otherClick(Sender: TObject);
     procedure nav_tab_barTabClosing(Sender: TObject; Item: TJvTabBarItem;
       var AllowClose: boolean);
     procedure nav_tab_barTabSelected(Sender: TObject; Item: TJvTabBarItem);
+    procedure spk_btn_rich_back_colorClick(Sender: TObject);
+    procedure spk_btn_rich_boldClick(Sender: TObject);
+    procedure spk_btn_rich_font_colorClick(Sender: TObject);
+    procedure spk_btn_rich_italicClick(Sender: TObject);
+    procedure spk_btn_rich_strikeoutClick(Sender: TObject);
+    procedure spk_btn_rich_underlineClick(Sender: TObject);
     procedure tv_notebookCustomDraw(Sender: TCustomTreeView;
       const ARect: TRect; var DefaultDraw: boolean);
     //procedure FontComboBoxChange(Sender: TObject);
   private
     procedure RefreshNotebook;
     procedure RefreshNoteList;
+
+    procedure SearchNote(str_keyword: string);
 
     procedure CreateNotebook;
     procedure RenameNotebook;
@@ -223,6 +249,56 @@ begin
       self.lb_notes.Items.Add(note_list_text);
 
       //item_data := TObject(sql_query_notes.FieldByName('id').AsInteger;);
+      item_data := TStringList.Create;
+      note_id := sql_query_notes.FieldByName('id').AsString;
+      TStringList(item_data).Add(note_id);
+      TStringList(item_data).Add(sql_query_notes.FieldByName('notebook').AsString);
+      TStringList(item_data).Add(sql_query_notes.FieldByName('note_type').AsString);
+      self.lb_notes.Items.Objects[self.lb_notes.Count - 1] := item_data;
+
+      sql_query_notes.Next;
+    end;
+  finally
+    sql_query_notes.Close;
+    sql_query_notes.Free;
+  end;
+end;
+
+procedure Tform_main.SearchNote(str_keyword: string);
+var
+  sql: string;
+  sql_query_notes: TSQLQuery;
+
+  note_list_text: string;
+  note_id: string;
+  note_title: string;
+  note_update_time: string;
+  note_summary: string;
+  item_data: TObject;
+begin
+  sql_query_notes := TSQLQuery.Create(nil);
+  try
+    sql_query_notes.SQLConnection := sqlite3_connection;
+    sql := Format('select id, notebook, note_type, title, content, favorite_flag, ' +
+      'delete_flag, top_flag ,create_time, update_time from note ' +
+      'where title like "%%%s%%" or content like "%%%s%%" order ' +
+      'by update_time desc;', [str_keyword, str_keyword]);
+    sql_query_notes.SQL.Text := sql;
+    //sql_query_notes.ParamByName('keyword').AsString := str_keyword;
+
+    sql_query_notes.Open;
+    self.lb_notes.Clear;
+    sql_query_notes.First;
+    while not sql_query_notes.EOF do
+    begin
+      note_title := sql_query_notes.FieldByName('title').AsString;
+      note_update_time := sql_query_notes.FieldByName('update_time').AsString;
+      note_summary := sql_query_notes.FieldByName('content').AsString;
+      note_summary := note_summary.Substring(0, 100);
+      note_list_text := Format('%s$%s$%s', [note_title, note_update_time,
+        note_summary]);
+      self.lb_notes.Items.Add(note_list_text);
+
       item_data := TStringList.Create;
       note_id := sql_query_notes.FieldByName('id').AsString;
       TStringList(item_data).Add(note_id);
@@ -413,6 +489,22 @@ end;
 procedure Tform_main.FormClick(Sender: TObject);
 begin
   sqlite3_connection.Connected := False;
+end;
+
+procedure Tform_main.BCDEdit1Change(Sender: TObject);
+begin
+
+end;
+
+procedure Tform_main.edit_searchKeyPress(Sender: TObject; var Key: char);
+begin
+  if Key = char(13) then
+  begin
+    if self.Text <> '' then
+      self.SearchNote(self.edit_search.Text)
+    else
+      self.RefreshNoteList;
+  end;
 end;
 
 procedure Tform_main.FormCreate(Sender: TObject);
@@ -643,7 +735,7 @@ begin
   edit_title.Parent := new_page;
   edit_title.Align := alTop;
 
-  self.BuildRichFormatToolbar(new_page);
+  //self.BuildRichFormatToolbar(new_page);
 
   edit_text := TRichMemo.Create(new_page);
   edit_text.Name := 'edit_text';
@@ -925,6 +1017,32 @@ begin
   self.RenameNotebook;
 end;
 
+procedure Tform_main.mn_tab_close_allClick(Sender: TObject);
+var
+  i: integer;
+begin
+  for i := self.nav_tab_bar.Tabs.Count - 1 downto 0 do
+  begin
+    self.nav_tab_bar.CloseTab(self.nav_tab_bar.Tabs[i]);
+  end;
+end;
+
+procedure Tform_main.mn_tab_close_currentClick(Sender: TObject);
+begin
+  self.nav_tab_bar.CloseTab(self.nav_tab_bar.SelectedTab);
+end;
+
+procedure Tform_main.mn_tab_close_otherClick(Sender: TObject);
+var
+  i: integer;
+begin
+  for i := self.nav_tab_bar.Tabs.Count - 1 downto 0 do
+  begin
+    if self.nav_tab_bar.Tabs[i] <> self.nav_tab_bar.SelectedTab then
+      self.nav_tab_bar.CloseTab(self.nav_tab_bar.Tabs[i]);
+  end;
+end;
+
 procedure Tform_main.RenameNotebook;
 var
   selected_node: TTreeNode;
@@ -1021,6 +1139,130 @@ begin
       else
         spk_tab_rich.Visible := False;
     end;
+  end;
+end;
+
+procedure Tform_main.spk_btn_rich_back_colorClick(Sender: TObject);
+var
+  edit_text: TRichMemo;
+  page_index: integer;
+  font_params: TFontParams;
+begin
+  page_index := self.nav_tab_bar.SelectedTab.Index;
+  edit_text := nav_page_list.Pages[page_index].findcomponent('edit_text') as TRichMemo;
+  if edit_text.SelLength = 0 then
+    exit;
+
+  if color_dialog.Execute then
+  begin
+    if edit_text.GetTextAttributes(edit_text.SelStart, font_params) then
+    begin
+      font_params.BkColor := color_dialog.Color;
+      edit_text.SetTextAttributes(edit_text.SelStart, edit_text.SelLength, font_params);
+      edit_text.SetRangeParams(edit_text.SelStart, edit_text.SelLength,
+      [tmm_Styles,tmm_BackColor],'', 0, clBlack,[], []);
+    end;
+  end;
+end;
+
+procedure Tform_main.spk_btn_rich_boldClick(Sender: TObject);
+var
+  edit_text: TRichMemo;
+  page_index: integer;
+  font_params: TFontParams;
+begin
+  page_index := self.nav_tab_bar.SelectedTab.Index;
+  edit_text := nav_page_list.Pages[page_index].findcomponent('edit_text') as TRichMemo;
+  if edit_text.SelLength = 0 then
+    exit;
+
+  if edit_text.GetTextAttributes(edit_text.SelStart, font_params) then
+  begin
+    if spk_btn_rich_bold.Checked then
+      font_params.Style := font_params.Style + [fsBold]
+    else
+      font_params.Style := font_params.Style - [fsBold];
+    edit_text.SetTextAttributes(edit_text.SelStart, edit_text.SelLength, font_params);
+  end;
+end;
+
+procedure Tform_main.spk_btn_rich_font_colorClick(Sender: TObject);
+var
+  edit_text: TRichMemo;
+  page_index: integer;
+begin
+  page_index := self.nav_tab_bar.SelectedTab.Index;
+  edit_text := nav_page_list.Pages[page_index].findcomponent('edit_text') as TRichMemo;
+  if edit_text.SelLength = 0 then
+    exit;
+
+  if color_dialog.Execute then
+  begin
+    edit_text.SetRangeColor(edit_text.SelStart, edit_text.SelLength,
+      color_dialog.Color);
+  end;
+end;
+
+procedure Tform_main.spk_btn_rich_italicClick(Sender: TObject);
+var
+  edit_text: TRichMemo;
+  page_index: integer;
+  font_params: TFontParams;
+begin
+  page_index := self.nav_tab_bar.SelectedTab.Index;
+  edit_text := nav_page_list.Pages[page_index].findcomponent('edit_text') as TRichMemo;
+  if edit_text.SelLength = 0 then
+    exit;
+
+  if edit_text.GetTextAttributes(edit_text.SelStart, font_params) then
+  begin
+    if spk_btn_rich_italic.Checked then
+      font_params.Style := font_params.Style + [fsItalic]
+    else
+      font_params.Style := font_params.Style - [fsItalic];
+    edit_text.SetTextAttributes(edit_text.SelStart, edit_text.SelLength, font_params);
+  end;
+end;
+
+procedure Tform_main.spk_btn_rich_strikeoutClick(Sender: TObject);
+var
+  edit_text: TRichMemo;
+  page_index: integer;
+  font_params: TFontParams;
+begin
+  page_index := self.nav_tab_bar.SelectedTab.Index;
+  edit_text := nav_page_list.Pages[page_index].findcomponent('edit_text') as TRichMemo;
+  if edit_text.SelLength = 0 then
+    exit;
+
+  if edit_text.GetTextAttributes(edit_text.SelStart, font_params) then
+  begin
+    if spk_btn_rich_strikeout.Checked then
+      font_params.Style := font_params.Style + [fsStrikeOut]
+    else
+      font_params.Style := font_params.Style - [fsStrikeOut];
+    edit_text.SetTextAttributes(edit_text.SelStart, edit_text.SelLength, font_params);
+  end;
+end;
+
+procedure Tform_main.spk_btn_rich_underlineClick(Sender: TObject);
+var
+  edit_text: TRichMemo;
+  page_index: integer;
+  font_params: TFontParams;
+begin
+  page_index := self.nav_tab_bar.SelectedTab.Index;
+  edit_text := nav_page_list.Pages[page_index].findcomponent('edit_text') as TRichMemo;
+  if edit_text.SelLength = 0 then
+    exit;
+
+  if edit_text.GetTextAttributes(edit_text.SelStart, font_params) then
+  begin
+    if spk_btn_rich_underline.Checked then
+      font_params.Style := font_params.Style + [fsUnderline]
+    else
+      font_params.Style := font_params.Style - [fsUnderline];
+    edit_text.SetTextAttributes(edit_text.SelStart, edit_text.SelLength, font_params);
   end;
 end;
 

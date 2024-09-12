@@ -1,27 +1,28 @@
 object form_main: Tform_main
   Left = 368
-  Height = 576
+  Height = 720
   Top = 32
-  Width = 931
+  Width = 1164
   Caption = '布尔笔记Lite'
-  ClientHeight = 576
-  ClientWidth = 931
+  ClientHeight = 720
+  ClientWidth = 1164
+  DesignTimePPI = 120
   OnClick = FormClick
   OnCreate = FormCreate
   OnShow = FormShow
   Position = poDesktopCenter
   object pnl_notebook: TJvPanel
     Left = 0
-    Height = 439
-    Top = 112
-    Width = 192
+    Height = 550
+    Top = 139
+    Width = 240
     Align = alLeft
     TabOrder = 0
     object tv_notebook: TTreeView
       Left = 1
-      Height = 437
+      Height = 548
       Top = 1
-      Width = 190
+      Width = 238
       Align = alClient
       Images = image_list
       PopupMenu = menu_notebook
@@ -30,23 +31,23 @@ object form_main: Tform_main
     end
   end
   object Splitter1: TSplitter
-    Left = 192
-    Height = 439
-    Top = 112
-    Width = 6
+    Left = 240
+    Height = 550
+    Top = 139
+    Width = 8
   end
   object JvPanel1: TJvPanel
-    Left = 198
-    Height = 439
-    Top = 112
-    Width = 214
+    Left = 248
+    Height = 550
+    Top = 139
+    Width = 268
     Align = alLeft
     TabOrder = 2
     object btn_new_note: TJvNavPanelButton
       Left = 1
-      Height = 31
+      Height = 39
       Top = 1
-      Width = 212
+      Width = 266
       Align = alTop
       Caption = '新建笔记'
       DropDownMenu = menu_new_note
@@ -55,47 +56,60 @@ object form_main: Tform_main
       HotTrackFont.Color = clWindowText
       HotTrackFont.Style = [fsBold]
       ParentFont = False
-      StyleManager = JvNavPaneStyleManager1
+      Colors.ButtonSeparatorColor = 6302976
       ParentStyleManager = False
       ImageIndex = 0
     end
     object lb_notes: TListBox
       Left = 1
-      Height = 406
-      Top = 32
-      Width = 212
+      Height = 481
+      Top = 68
+      Width = 266
       Align = alClient
       Color = 15790320
-      ItemHeight = 96
+      DoubleBuffered = True
+      ItemHeight = 120
       Options = []
+      ParentDoubleBuffered = False
       Style = lbOwnerDrawFixed
       TabOrder = 0
       OnClick = lb_notesClick
       OnDrawItem = lb_notesDrawItem
       OnSelectionChange = lb_notesSelectionChange
     end
+    object edit_search: TEdit
+      Left = 1
+      Height = 28
+      Top = 40
+      Width = 266
+      Align = alTop
+      TabOrder = 1
+      OnKeyPress = edit_searchKeyPress
+    end
   end
   object Splitter2: TSplitter
-    Left = 412
-    Height = 439
-    Top = 112
-    Width = 5
+    Left = 516
+    Height = 550
+    Top = 139
+    Width = 6
   end
   object JvPanel2: TJvPanel
-    Left = 417
-    Height = 439
-    Top = 112
-    Width = 514
+    Left = 522
+    Height = 550
+    Top = 139
+    Width = 642
     Align = alClient
     TabOrder = 4
     object nav_tab_bar: TJvTabBar
       Left = 1
-      Height = 25
+      Height = 31
       Top = 1
-      Width = 512
+      Width = 640
       AutoSize = False
       ParentShowHint = False
+      PopupMenu = mn_tab_ops
       ShowHint = True
+      Margin = 8
       PageListTabLink = True
       PageList = nav_page_list
       Tabs = <>
@@ -104,26 +118,26 @@ object form_main: Tform_main
     end
     object nav_page_list: TJvPageList
       Left = 1
-      Height = 412
-      Top = 26
-      Width = 512
+      Height = 517
+      Top = 32
+      Width = 640
       PropagateEnable = False
       Align = alClient
     end
   end
   object status_bar: TStatusBar
     Left = 0
-    Height = 25
-    Top = 551
-    Width = 931
+    Height = 31
+    Top = 689
+    Width = 1164
     AutoSize = False
     Panels = <>
   end
   object spk_toolbar: TSpkToolbar
     Left = 0
-    Height = 112
+    Height = 139
     Top = 0
-    Width = 931
+    Width = 1164
     Appearance.Tab.TabHeaderFont.Color = 9126421
     Appearance.Tab.BorderColor = 14922381
     Appearance.Tab.CornerRadius = 4
@@ -180,7 +194,8 @@ object form_main: Tform_main
     Appearance.Element.ActiveInnerDarkColor = 961020
     Appearance.Element.ActiveCaptionColor = 8405614
     Appearance.Element.Style = esRounded
-    TabIndex = 0
+    TabIndex = 1
+    Images = image_list_rich
     LargeImages = image_list_toolbar
     MenuButtonCaption = '布尔笔记'
     MenuButtonDropdownMenu = menu_main
@@ -340,29 +355,70 @@ object form_main: Tform_main
         Items = (
           'spk_combo_font_name'
           'spk_combo_font_size'
+          'spk_btn_rich_font_color'
+          'spk_btn_rich_back_color'
+          'spk_btn_rich_bold'
+          'spk_btn_rich_italic'
+          'spk_btn_rich_underline'
+          'spk_btn_rich_strikeout'
         )
         object spk_combo_font_name: TSpkSmallButton
           Caption = '字体'
+          HideFrameWhenIdle = True
           ButtonKind = bkDropdown
           DropdownMenu = menu_font_name
         end
         object spk_combo_font_size: TSpkSmallButton
           Caption = '字号'
+          HideFrameWhenIdle = True
           ButtonKind = bkDropdown
+        end
+        object spk_btn_rich_font_color: TSpkSmallButton
+          Caption = '文字颜色'
+          OnClick = spk_btn_rich_font_colorClick
+          ImageIndex = 4
+          ShowCaption = False
+        end
+        object spk_btn_rich_back_color: TSpkSmallButton
+          Caption = '文字突出显示颜色'
+          OnClick = spk_btn_rich_back_colorClick
+          ImageIndex = 5
+          ShowCaption = False
+        end
+        object spk_btn_rich_bold: TSpkSmallButton
+          Caption = '加粗'
+          OnClick = spk_btn_rich_boldClick
+          ImageIndex = 0
+          ShowCaption = False
+          ButtonKind = bkToggle
+        end
+        object spk_btn_rich_italic: TSpkSmallButton
+          Caption = '加斜'
+          OnClick = spk_btn_rich_italicClick
+          ImageIndex = 1
+          ShowCaption = False
+          ButtonKind = bkToggle
+        end
+        object spk_btn_rich_underline: TSpkSmallButton
+          Caption = '加下划线'
+          OnClick = spk_btn_rich_underlineClick
+          ImageIndex = 2
+          ShowCaption = False
+          ButtonKind = bkToggle
+        end
+        object spk_btn_rich_strikeout: TSpkSmallButton
+          Caption = '加删除线'
+          OnClick = spk_btn_rich_strikeoutClick
+          ImageIndex = 3
+          ShowCaption = False
+          ButtonKind = bkToggle
         end
       end
     end
   end
-  object JvModernTabBarPainter1: TJvModernTabBarPainter
-    Font.Color = clWindowText
-    DisabledFont.Color = clGrayText
-    SelectedFont.Color = clWindowText
-    Left = 832
-    Top = 77
-  end
   object menu_new_note: TPopupMenu
-    Left = 467
-    Top = 147
+    Left = 584
+    Top = 184
     object mn_new_text_note: TMenuItem
       Caption = '新建文本笔记'
       OnClick = mn_new_text_noteClick
@@ -378,15 +434,6 @@ object form_main: Tform_main
       Caption = '新建富文本笔记'
       OnClick = mn_new_rich_noteClick
     end
-  end
-  object JvXPStyleManager1: TJvXPStyleManager
-    Left = 832
-    Top = 173
-  end
-  object JvNavPaneStyleManager1: TJvNavPaneStyleManager
-    Theme = nptXPBlue
-    Left = 832
-    Top = 275
   end
   object RVStyle1: TRVStyle
     TextStyles = <    
@@ -438,8 +485,8 @@ object form_main: Tform_main
     FullRedraw = False
     SelColor = clHighlight
     SelTextColor = clHighlightText
-    Left = 832
-    Top = 358
+    Left = 1016
+    Top = 280
   end
   object sql_query_notebook: TSQLQuery
     FieldDefs = <>
@@ -447,8 +494,8 @@ object form_main: Tform_main
     Transaction = sql_transaction
     Params = <>
     Macros = <>
-    Left = 467
-    Top = 301
+    Left = 864
+    Top = 272
   end
   object sqlite3_connection: TSQLite3Connection
     Connected = False
@@ -456,18 +503,18 @@ object form_main: Tform_main
     KeepConnection = False
     Transaction = sql_transaction
     AlwaysUseBigint = False
-    Left = 467
-    Top = 230
+    Left = 864
+    Top = 184
   end
   object sql_transaction: TSQLTransaction
     Active = False
     Database = sqlite3_connection
-    Left = 467
-    Top = 384
+    Left = 864
+    Top = 376
   end
   object image_list: TImageList
-    Left = 595
-    Top = 136
+    Left = 728
+    Top = 184
     Bitmap = {
       4C7A050000001000000010000000950200000000000078DAED97BF4FDB4014C7
       2DC198A2B6034255C6D23A121B652243A53214B3344E3C8354A65244C6A86441
@@ -494,8 +541,8 @@ object form_main: Tform_main
     }
   end
   object menu_notebook: TPopupMenu
-    Left = 595
-    Top = 58
+    Left = 584
+    Top = 440
     object mn_notebook_new: TMenuItem
       Caption = '新建笔记本'
       OnClick = mn_notebook_newClick
@@ -520,8 +567,8 @@ object form_main: Tform_main
     end
   end
   object menu_main: TPopupMenu
-    Left = 595
-    Top = 304
+    Left = 584
+    Top = 272
     object MenuItem1: TMenuItem
       Caption = '选项'
     end
@@ -548,8 +595,8 @@ object form_main: Tform_main
   object image_list_toolbar: TImageList
     Height = 32
     Width = 32
-    Left = 592
-    Top = 224
+    Left = 728
+    Top = 272
     Bitmap = {
       4C7A040000002000000020000000D90500000000000078DAEDDADF6F14551407
       709EF4953FC1771EA8894685A05B0C1A929290F803F141AA8607A310311841BA
@@ -603,7 +650,115 @@ object form_main: Tform_main
   end
   object menu_font_name: TPopupMenu
     OnPopup = menu_font_namePopup
-    Left = 592
+    Left = 584
+    Top = 536
+  end
+  object mn_tab_ops: TPopupMenu
+    Left = 584
+    Top = 360
+    object mn_tab_close_current: TMenuItem
+      Caption = '关闭当前标签'
+      OnClick = mn_tab_close_currentClick
+    end
+    object Separator5: TMenuItem
+      Caption = '-'
+    end
+    object mn_tab_close_other: TMenuItem
+      Caption = '关闭其它标签'
+      OnClick = mn_tab_close_otherClick
+    end
+    object mn_tab_close_all: TMenuItem
+      Caption = '关闭所有标签'
+      OnClick = mn_tab_close_allClick
+    end
+  end
+  object image_list_rich: TImageList
+    Left = 720
     Top = 384
+    Bitmap = {
+      4C7A060000001000000010000000E90600000000000078DAED587D4C9555183F
+      20811006CD048239D135B31034FE6166C8D6CC3FCACAAD5614D09ADA14752344
+      A5DCD4A4F0626CB672E5079BE363B6EE0565A8F12581B342D10481AB10C98788
+      70F5065CE4EB5E2EF79E9EDFEBB9747BBD1F2F6DD51FF96EBFBDE77DCEF33B1F
+      CF7B9EE73CE770CE19E7FC514209414F189401322DE1202192E0CDEF73EC1108
+      3DC61897C3C3C38387878773954A65A6A785F45E247839E00F38E2DB233E3EDE
+      4A7A970921040F67FCDDBB77436F9C60B871E3C6686C6CEC541BD5D5D5A3248F
+      273CE28CBF6BD7AE49FACE22CC25ACA736C66C75FBF7EF9F20D976C2CCBFC3CF
+      CBCB3392EC3D991D158D3F3838981B0C865B245F44F09C8EFD962F5FCE9B9B9B
+      C748EF2382EF74ED1F1111C18B8B8B31F72F853E5330FE41A3D1683876EC98C5
+      CBCB4B5A0B2525252324DF4CF05160BF2709CF10CE2526265A51B778F162B45D
+      4B784C011FEB641EE1647272B205757E7E7EF4C96FCBE6E074FC13131386CACA
+      4A736060A054171D1D0DFE1557FD3B03E65F505080FFBFD7C1FAD13BE3858686
+      F2952B575AC976F87FDF13C264EBDF95FF0E106E122A0929842019570EF8C516
+      C25DC2880C438433B2B1CB81B5753E2626E68179CC9D0B77E0BF12FC5CF03197
+      0EFA8796D4D45489E7EDEDCDD3D3D3794E4E8E89EA0A646B478E1984D5849C86
+      860633F84B962C41BFED841D84A7DCCC9F89F693737373257E525212D6433EC1
+      5F019709DFFE62EBD6ADD29ACBCECEC67A4C97C51C57807D2BF0CFC12F2F2F37
+      8939CD50C8870D6F225E80DFD7D78798B740E1D8A1B3B0B7B77714DC9010B810
+      EF126D2AE91B637CBDB4B4D404FEAA55AB60BB52376B46BEFE76529C9D047FDB
+      B66D16FACE76B2EF381A3BFED1F1848404C976F9F9F966FAFEC0CD9A999AB7F8
+      4FED91919192ED1A1B1BC13F4278D58DFD31BFE3F418B3B2B2AC58B3E0676464
+      F003070EE0FF77BAB1217CA22D2C2CEC01BF59B66C19FEC18F0EE2B6BCFF33C2
+      47E57E7B57F8B4ABF507BB9D1231A41BEB578C09F84AC8F442C7DF550E20E2E7
+      1D2103EE40863A7A7E77B07FFC2586EED9B3878BD865E30F4226F8830FF9FF1A
+      FF7101A57C3DF6D78D1B3772B10EA3084B51DEB469936DEFD53BE10720CE20D7
+      9933670E629659ACF9F33A9DCE1C1414C45127FC28C0C9FA2D2A2B2B33797A7A
+      72E86FD8B0C10AA00C9988A3850ED6AF8768F3254263454585057D61BC00CA90
+      A14EE83C268BA568EFB4D86BE1EBCE9E49A153228B05B087CE5DFE60033D7D32
+      1BB8DAFF1DE5F325D388E7FF4B68358C5F3FC1E6FDD3FC6B1AE64FBA47085D84
+      CB4D1A1667E35F2B64D9F46E239CF8E534F3E39F304F2AAB089D846BC4DDA2D1
+      B019CD6AF656CB776CA156CD3693BCDDC6D716B21DA4F32CDA68D6B024C2DB54
+      BE8D3E48FE1A7D27531F1F934C43A821FC4C722BB5932EF1D52C4B2AAB591DA1
+      5AE0929049A0362A88A3A7BE2A88F383E8374B1A7F11FB0665EAA39EF42E0024
+      BF2AD5FF890C426E4D0DF36A2A628BC09B9ABF86BDDF5AC26651B99E74D6630E
+      24EBA07623E8FD02E1DDA6136C01C9AF90CE10A1CE9EDF5CC8D4425ED350CC02
+      D107B57394BE87B518B386ED7DB8D61DE6BE6F8858D72BD0447853410E05CC46
+      1C5EB366CDA42D5EA10C19E10905B9E373FDFDFDB77D7C7CA6E21DCA90515DB4
+      9B1C0C316DFBA14387C6C18B8A8AE2B63C8E6463E2DCEE2AEE0513AA56AC5861
+      15677D4EB99CC48F8B8B434E7356E838E2E24E23B6ABAB4B8FBD06E8EEEE36F7
+      F4F4986DDF9D9D9DC8C3621DDC7F00B3089F6566669AECFAAB0750866CDFBE7D
+      D8BF3E15BAF2FD2B947011E763E81E3E7CD828EE6C0EA20C19D9026D5E12BA1E
+      B2F3CAEAFAFAFA019BBD070707A13B0C180C06ABAFAFAF64073A5361FF7A5996
+      8F632F3A98969636E16EEFA27C7E42E493B6FD0BF718E1168BA519E743777CE8
+      902EEEA3C2051779EF3B555555F7501F1010C0C7E8C17E2AF6494067341AC76C
+      6778D21D12774033457E93B776ED5A69BDE22DCE980BC5FD41882817D874D6AD
+      5B079D5CC17D7A7C7CBCDDAEED7B766DDBE7E6F1B6314297381DE21E2751AD56
+      0F438EDC9FE6D628EE2CECEF77509E873A9B8DC0215982389734093F6D13E717
+      7F27F951BAD0E915FEFDCA43FFFF4FFC7FBB6EC03462B1F0A3D3F17F954A05FF
+      AF2BFA49C79F4FABE3B7F4C611A5FE8FF368696919CF29BFC563522FF26FCFE1
+      B74AB1C4ADFF0F0D0D592B2ACFF24C7587C4FDBC0829B894477BBAF37FDC415C
+      A8BBC23F3CDA2A7177E6FDC62D56DE23EEA15CFA3F6C565B5BCBCFD6EB256EF2
+      D7D7794B6B1B7CA44581FFE39C39ACD56AF9D5C6465E7AF92E6FBFD9C7E7CF9F
+      AFC4FFCF9D3AC5AD29299CE25D3BEE4DB9D96C36D259DEE2CAFFC9F6BCB5B575
+      BCA1818F90B93952F5D45429EF3F897B6077FEAFD3F5738D8626167E9F3B9B3C
+      A9A646E22F55E8FF38A35F245CEFEFE7A32693746F93E2CAFFFF00BE6C84D8
+    }
+  end
+  object color_dialog: TColorDialog
+    Color = clBlack
+    CustomColors.Strings = (
+      'ColorA=000000'
+      'ColorB=000080'
+      'ColorC=008000'
+      'ColorD=008080'
+      'ColorE=800000'
+      'ColorF=800080'
+      'ColorG=808000'
+      'ColorH=808080'
+      'ColorI=C0C0C0'
+      'ColorJ=0000FF'
+      'ColorK=00FF00'
+      'ColorL=00FFFF'
+      'ColorM=FF0000'
+      'ColorN=FF00FF'
+      'ColorO=FFFF00'
+      'ColorP=FFFFFF'
+      'ColorQ=C0DCC0'
+      'ColorR=F0CAA6'
+      'ColorS=F0FBFF'
+      'ColorT=A4A0A0'
+    )
+    Left = 1016
+    Top = 192
   end
 end
