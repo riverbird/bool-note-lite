@@ -20,3 +20,4 @@ bin-release/
 *.exe
 /backup
 /HtmlViewer-11.10
+/delphi-markdown

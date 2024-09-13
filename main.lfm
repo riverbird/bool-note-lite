@@ -1,28 +1,27 @@
 object form_main: Tform_main
   Left = 368
-  Height = 720
+  Height = 576
   Top = 32
-  Width = 1164
+  Width = 931
   Caption = '布尔笔记Lite'
-  ClientHeight = 720
-  ClientWidth = 1164
-  DesignTimePPI = 120
+  ClientHeight = 576
+  ClientWidth = 931
   OnClick = FormClick
   OnCreate = FormCreate
   OnShow = FormShow
   Position = poDesktopCenter
   object pnl_notebook: TJvPanel
     Left = 0
-    Height = 550
-    Top = 139
-    Width = 240
+    Height = 455
+    Top = 96
+    Width = 192
     Align = alLeft
     TabOrder = 0
     object tv_notebook: TTreeView
       Left = 1
-      Height = 548
+      Height = 453
       Top = 1
-      Width = 238
+      Width = 190
       Align = alClient
       Images = image_list
       PopupMenu = menu_notebook
@@ -31,44 +30,60 @@ object form_main: Tform_main
     end
   end
   object Splitter1: TSplitter
-    Left = 240
-    Height = 550
-    Top = 139
-    Width = 8
+    Left = 192
+    Height = 455
+    Top = 96
+    Width = 6
   end
   object JvPanel1: TJvPanel
-    Left = 248
-    Height = 550
-    Top = 139
-    Width = 268
+    Left = 198
+    Height = 455
+    Top = 96
+    Width = 214
     Align = alLeft
     TabOrder = 2
     object btn_new_note: TJvNavPanelButton
       Left = 1
-      Height = 39
+      Height = 31
       Top = 1
-      Width = 266
+      Width = 212
       Align = alTop
       Caption = '新建笔记'
       DropDownMenu = menu_new_note
       Font.Color = clWindowText
       Font.Style = [fsBold]
-      HotTrackFont.Color = clWindowText
+      HotTrackFont.Color = clWindow
       HotTrackFont.Style = [fsBold]
       ParentFont = False
-      Colors.ButtonSeparatorColor = 6302976
+      Colors.ButtonColorFrom = clSilver
+      Colors.ButtonColorTo = clSilver
+      Colors.ButtonHotColorFrom = 13009540
+      Colors.ButtonHotColorTo = 13009540
+      Colors.ButtonSelectedColorFrom = 14602190
+      Colors.ButtonSelectedColorTo = 14602190
+      Colors.SplitterColorFrom = 13026246
+      Colors.SplitterColorTo = 9211532
+      Colors.DividerColorFrom = 15725551
+      Colors.DividerColorTo = 13026246
+      Colors.HeaderColorFrom = 8684164
+      Colors.HeaderColorTo = 8684164
+      Colors.FrameColor = 8684676
+      Colors.ToolPanelHeaderColorFrom = clWhite
+      Colors.ToolPanelHeaderColorTo = 12435133
+      StyleManager = nav_panel_style_manager
       ParentStyleManager = False
-      ImageIndex = 0
+      ImageIndex = 5
+      Images = image_list
     end
     object lb_notes: TListBox
       Left = 1
-      Height = 481
-      Top = 68
-      Width = 266
+      Height = 397
+      Top = 57
+      Width = 212
       Align = alClient
       Color = 15790320
       DoubleBuffered = True
-      ItemHeight = 120
+      ItemHeight = 96
       Options = []
       ParentDoubleBuffered = False
       PopupMenu = menu_note
@@ -80,37 +95,36 @@ object form_main: Tform_main
     end
     object edit_search: TEdit
       Left = 1
-      Height = 28
-      Top = 40
-      Width = 266
+      Height = 25
+      Top = 32
+      Width = 212
       Align = alTop
       TabOrder = 1
       OnKeyPress = edit_searchKeyPress
     end
   end
   object Splitter2: TSplitter
-    Left = 516
-    Height = 550
-    Top = 139
-    Width = 6
+    Left = 412
+    Height = 455
+    Top = 96
+    Width = 5
   end
   object JvPanel2: TJvPanel
-    Left = 522
-    Height = 550
-    Top = 139
-    Width = 642
+    Left = 417
+    Height = 455
+    Top = 96
+    Width = 514
     Align = alClient
     TabOrder = 4
     object nav_tab_bar: TJvTabBar
       Left = 1
-      Height = 31
+      Height = 25
       Top = 1
-      Width = 640
+      Width = 512
       AutoSize = False
       ParentShowHint = False
       PopupMenu = mn_tab_ops
       ShowHint = True
-      Margin = 8
       PageListTabLink = True
       PageList = nav_page_list
       Tabs = <>
@@ -119,82 +133,84 @@ object form_main: Tform_main
     end
     object nav_page_list: TJvPageList
       Left = 1
-      Height = 517
-      Top = 32
-      Width = 640
+      Height = 428
+      Top = 26
+      Width = 512
       PropagateEnable = False
       Align = alClient
     end
   end
   object status_bar: TStatusBar
     Left = 0
-    Height = 31
-    Top = 689
-    Width = 1164
+    Height = 25
+    Top = 551
+    Width = 931
     AutoSize = False
     Panels = <>
   end
   object spk_toolbar: TSpkToolbar
     Left = 0
-    Height = 139
+    Height = 96
     Top = 0
-    Width = 1164
-    Appearance.Tab.TabHeaderFont.Color = 9126421
-    Appearance.Tab.BorderColor = 14922381
-    Appearance.Tab.CornerRadius = 4
-    Appearance.Tab.GradientFromColor = 16115934
-    Appearance.Tab.GradientToColor = 15587527
-    Appearance.Tab.GradientType = bkConcave
-    Appearance.Tab.InactiveTabHeaderFontColor = 9126421
+    Width = 931
+    Color = clWhite
+    Style = spkMetroLight
+    Appearance.Tab.TabHeaderFont.Color = 9787178
+    Appearance.Tab.BorderColor = 13816015
+    Appearance.Tab.CornerRadius = 0
+    Appearance.Tab.GradientFromColor = 15856113
+    Appearance.Tab.GradientToColor = 15856113
+    Appearance.Tab.GradientType = bkSolid
+    Appearance.Tab.InactiveTabHeaderFontColor = 6908265
     Appearance.MenuButton.CaptionFont.Color = clWhite
-    Appearance.MenuButton.IdleFrameColor = 10569759
-    Appearance.MenuButton.IdleGradientFromColor = 14649927
-    Appearance.MenuButton.IdleGradientToColor = 12017961
-    Appearance.MenuButton.IdleGradientType = bkConcave
+    Appearance.MenuButton.IdleFrameColor = 11822592
+    Appearance.MenuButton.IdleGradientFromColor = 11822592
+    Appearance.MenuButton.IdleGradientToColor = 11822592
+    Appearance.MenuButton.IdleGradientType = bkSolid
     Appearance.MenuButton.IdleCaptionColor = clWhite
-    Appearance.MenuButton.HotTrackFrameColor = 10569759
-    Appearance.MenuButton.HotTrackGradientFromColor = 15179099
-    Appearance.MenuButton.HotTrackGradientToColor = 12478257
-    Appearance.MenuButton.HotTrackGradientType = bkConcave
+    Appearance.MenuButton.HotTrackFrameColor = 14515456
+    Appearance.MenuButton.HotTrackGradientFromColor = 14515456
+    Appearance.MenuButton.HotTrackGradientToColor = 14515456
+    Appearance.MenuButton.HotTrackGradientType = bkSolid
     Appearance.MenuButton.HotTrackCaptionColor = clWhite
-    Appearance.MenuButton.HotTrackBrightnessChange = 40
-    Appearance.MenuButton.ActiveFrameColor = 11095324
-    Appearance.MenuButton.ActiveGradientFromColor = 14518846
-    Appearance.MenuButton.ActiveGradientToColor = 12411174
-    Appearance.MenuButton.ActiveGradientType = bkConcave
+    Appearance.MenuButton.ActiveFrameColor = 9852160
+    Appearance.MenuButton.ActiveGradientFromColor = 9852160
+    Appearance.MenuButton.ActiveGradientToColor = 9852160
+    Appearance.MenuButton.ActiveGradientType = bkSolid
     Appearance.MenuButton.ActiveCaptionColor = clWhite
-    Appearance.MenuButton.ShapeStyle = mbssRounded
-    Appearance.Pane.BorderDarkColor = 14335646
+    Appearance.MenuButton.ShapeStyle = mbssRectangle
+    Appearance.Pane.BorderDarkColor = 13816015
     Appearance.Pane.BorderLightColor = 16315117
-    Appearance.Pane.CaptionBgColor = 15849922
-    Appearance.Pane.CaptionFont.Color = 9126421
-    Appearance.Pane.GradientFromColor = 16115934
-    Appearance.Pane.GradientToColor = 15587527
-    Appearance.Pane.GradientType = bkConcave
-    Appearance.Element.CaptionFont.Color = 9126421
-    Appearance.Element.IdleFrameColor = 14727067
-    Appearance.Element.IdleGradientFromColor = 15653832
-    Appearance.Element.IdleGradientToColor = 15323324
-    Appearance.Element.IdleGradientType = bkConcave
-    Appearance.Element.IdleInnerLightColor = 15852501
-    Appearance.Element.IdleInnerDarkColor = 15520702
-    Appearance.Element.IdleCaptionColor = 11631958
-    Appearance.Element.HotTrackFrameColor = 10211293
-    Appearance.Element.HotTrackGradientFromColor = 14351615
-    Appearance.Element.HotTrackGradientToColor = 5101567
-    Appearance.Element.HotTrackGradientType = bkConcave
-    Appearance.Element.HotTrackInnerLightColor = 12972543
-    Appearance.Element.HotTrackInnerDarkColor = 8045272
-    Appearance.Element.HotTrackCaptionColor = 8864367
-    Appearance.Element.HotTrackBrightnessChange = 40
-    Appearance.Element.ActiveFrameColor = 5535371
-    Appearance.Element.ActiveGradientFromColor = 7126014
-    Appearance.Element.ActiveGradientToColor = 4035324
-    Appearance.Element.ActiveGradientType = bkConcave
-    Appearance.Element.ActiveInnerLightColor = 961020
-    Appearance.Element.ActiveInnerDarkColor = 961020
-    Appearance.Element.ActiveCaptionColor = 8405614
-    Appearance.Element.Style = esRounded
+    Appearance.Pane.CaptionBgColor = 15856113
+    Appearance.Pane.CaptionFont.Color = 6908265
+    Appearance.Pane.GradientFromColor = 15856113
+    Appearance.Pane.GradientToColor = 15856113
+    Appearance.Pane.GradientType = bkSolid
+    Appearance.Pane.HotTrackBrightnessChange = 0
+    Appearance.Pane.Style = psDividerFlat
+    Appearance.Element.CaptionFont.Color = 4144959
+    Appearance.Element.IdleFrameColor = 13487565
+    Appearance.Element.IdleGradientFromColor = 14671839
+    Appearance.Element.IdleGradientToColor = 14671839
+    Appearance.Element.IdleGradientType = bkSolid
+    Appearance.Element.IdleInnerLightColor = 15461355
+    Appearance.Element.IdleInnerDarkColor = 13487565
+    Appearance.Element.IdleCaptionColor = 6908265
+    Appearance.Element.HotTrackFrameColor = 16371364
+    Appearance.Element.HotTrackGradientFromColor = 16248808
+    Appearance.Element.HotTrackGradientToColor = 16248808
+    Appearance.Element.HotTrackGradientType = bkSolid
+    Appearance.Element.HotTrackInnerLightColor = 16248808
+    Appearance.Element.HotTrackInnerDarkColor = 16248808
+    Appearance.Element.HotTrackCaptionColor = 4144959
+    Appearance.Element.ActiveFrameColor = 14983778
+    Appearance.Element.ActiveGradientFromColor = 16244937
+    Appearance.Element.ActiveGradientToColor = 16244937
+    Appearance.Element.ActiveGradientType = bkSolid
+    Appearance.Element.ActiveInnerLightColor = 16244937
+    Appearance.Element.ActiveInnerDarkColor = 16244937
+    Appearance.Element.ActiveCaptionColor = 2894892
+    Appearance.Element.Style = esRectangle
     TabIndex = 0
     Images = image_list_rich
     LargeImages = image_list_toolbar
@@ -204,6 +220,7 @@ object form_main: Tform_main
     Tabs = (
       'spk_tab_note'
       'spk_tab_rich'
+      'spk_tab_markdown'
     )
     object spk_tab_note: TSpkTab
       CustomAppearance.Tab.TabHeaderFont.Color = 9126421
@@ -268,25 +285,29 @@ object form_main: Tform_main
       object spk_panel_common: TSpkPane
         Caption = '新建'
         Items = (
-          'spk_btn_options'
-          'SpkLargeButton1'
-          'SpkLargeButton5'
-          'SpkLargeButton6'
+          'spk_btn_file_create_text'
+          'spk_btn_file_create_markdown'
+          'spk_btn_file_create_code'
+          'spk_btn_file_create_rich'
         )
-        object spk_btn_options: TSpkLargeButton
+        object spk_btn_file_create_text: TSpkLargeButton
           Caption = '文本笔记'
+          OnClick = spk_btn_file_create_textClick
           LargeImageIndex = 0
         end
-        object SpkLargeButton1: TSpkLargeButton
+        object spk_btn_file_create_markdown: TSpkLargeButton
           Caption = 'Markdown'
+          OnClick = spk_btn_file_create_markdownClick
           LargeImageIndex = 1
         end
-        object SpkLargeButton5: TSpkLargeButton
+        object spk_btn_file_create_code: TSpkLargeButton
           Caption = '代码笔记'
+          OnClick = spk_btn_file_create_codeClick
           LargeImageIndex = 2
         end
-        object SpkLargeButton6: TSpkLargeButton
+        object spk_btn_file_create_rich: TSpkLargeButton
           Caption = '富文本'
+          OnClick = spk_btn_file_create_richClick
           LargeImageIndex = 3
         end
       end
@@ -375,6 +396,7 @@ object form_main: Tform_main
           Caption = '字号'
           HideFrameWhenIdle = True
           ButtonKind = bkDropdown
+          DropdownMenu = menu_font_size
         end
         object spk_btn_rich_font_color: TSpkSmallButton
           Caption = '文字颜色'
@@ -481,10 +503,196 @@ object form_main: Tform_main
         end
       end
     end
+    object spk_tab_markdown: TSpkTab
+      CustomAppearance.Tab.TabHeaderFont.Color = 9126421
+      CustomAppearance.Tab.BorderColor = 14922381
+      CustomAppearance.Tab.CornerRadius = 3
+      CustomAppearance.Tab.GradientFromColor = 16115934
+      CustomAppearance.Tab.GradientToColor = 15587527
+      CustomAppearance.Tab.GradientType = bkConcave
+      CustomAppearance.Tab.InactiveTabHeaderFontColor = 9126421
+      CustomAppearance.MenuButton.CaptionFont.Color = clWhite
+      CustomAppearance.MenuButton.IdleFrameColor = 10569759
+      CustomAppearance.MenuButton.IdleGradientFromColor = 14649927
+      CustomAppearance.MenuButton.IdleGradientToColor = 12017961
+      CustomAppearance.MenuButton.IdleGradientType = bkConcave
+      CustomAppearance.MenuButton.IdleCaptionColor = clWhite
+      CustomAppearance.MenuButton.HotTrackFrameColor = 10569759
+      CustomAppearance.MenuButton.HotTrackGradientFromColor = 15179099
+      CustomAppearance.MenuButton.HotTrackGradientToColor = 12478257
+      CustomAppearance.MenuButton.HotTrackGradientType = bkConcave
+      CustomAppearance.MenuButton.HotTrackCaptionColor = clWhite
+      CustomAppearance.MenuButton.HotTrackBrightnessChange = 40
+      CustomAppearance.MenuButton.ActiveFrameColor = 11095324
+      CustomAppearance.MenuButton.ActiveGradientFromColor = 14518846
+      CustomAppearance.MenuButton.ActiveGradientToColor = 12411174
+      CustomAppearance.MenuButton.ActiveGradientType = bkConcave
+      CustomAppearance.MenuButton.ActiveCaptionColor = clWhite
+      CustomAppearance.MenuButton.ShapeStyle = mbssRounded
+      CustomAppearance.Pane.BorderDarkColor = 14335646
+      CustomAppearance.Pane.BorderLightColor = 16315117
+      CustomAppearance.Pane.CaptionBgColor = 15849922
+      CustomAppearance.Pane.CaptionFont.Color = 9126421
+      CustomAppearance.Pane.GradientFromColor = 16115934
+      CustomAppearance.Pane.GradientToColor = 15587527
+      CustomAppearance.Pane.GradientType = bkConcave
+      CustomAppearance.Element.IdleFrameColor = 14727067
+      CustomAppearance.Element.IdleGradientFromColor = 15653832
+      CustomAppearance.Element.IdleGradientToColor = 15323324
+      CustomAppearance.Element.IdleGradientType = bkConcave
+      CustomAppearance.Element.IdleInnerLightColor = 15852501
+      CustomAppearance.Element.IdleInnerDarkColor = 15520702
+      CustomAppearance.Element.IdleCaptionColor = 11631958
+      CustomAppearance.Element.HotTrackFrameColor = 10211293
+      CustomAppearance.Element.HotTrackGradientFromColor = 14351615
+      CustomAppearance.Element.HotTrackGradientToColor = 5101567
+      CustomAppearance.Element.HotTrackGradientType = bkConcave
+      CustomAppearance.Element.HotTrackInnerLightColor = 12972543
+      CustomAppearance.Element.HotTrackInnerDarkColor = 8045272
+      CustomAppearance.Element.HotTrackCaptionColor = 8864367
+      CustomAppearance.Element.HotTrackBrightnessChange = 40
+      CustomAppearance.Element.ActiveFrameColor = 5535371
+      CustomAppearance.Element.ActiveGradientFromColor = 7126014
+      CustomAppearance.Element.ActiveGradientToColor = 4035324
+      CustomAppearance.Element.ActiveGradientType = bkConcave
+      CustomAppearance.Element.ActiveInnerLightColor = 961020
+      CustomAppearance.Element.ActiveInnerDarkColor = 961020
+      CustomAppearance.Element.ActiveCaptionColor = 8405614
+      CustomAppearance.Element.Style = esRounded
+      Caption = 'Markdown'
+      Panes = (
+        'SpkPane2'
+        'SpkPane3'
+        'SpkPane4'
+        'SpkPane5'
+      )
+      object SpkPane2: TSpkPane
+        Caption = '字体'
+        Items = (
+          'spk_btn_md_head'
+          'spk_btn_md_bold'
+          'spk_btn_md_italic'
+          'spk_btn_md_strikeout'
+        )
+        object spk_btn_md_head: TSpkSmallButton
+          Caption = '标题'
+          ButtonKind = bkButtonDropdown
+          DropdownMenu = menu_head
+        end
+        object spk_btn_md_bold: TSpkSmallButton
+          Caption = '加粗'
+          OnClick = spk_btn_md_boldClick
+          ImageIndex = 0
+          ShowCaption = False
+        end
+        object spk_btn_md_italic: TSpkSmallButton
+          Caption = '加斜'
+          OnClick = spk_btn_md_italicClick
+          ImageIndex = 1
+          ShowCaption = False
+        end
+        object spk_btn_md_strikeout: TSpkSmallButton
+          Caption = '加删除线'
+          OnClick = spk_btn_md_strikeoutClick
+          ImageIndex = 3
+          ShowCaption = False
+        end
+      end
+      object SpkPane3: TSpkPane
+        Caption = '上下标'
+        Items = (
+          'spk_btn_md_superscript'
+          'spk_btn_md_subscript'
+        )
+        object spk_btn_md_superscript: TSpkSmallButton
+          Caption = '上标'
+          OnClick = spk_btn_md_superscriptClick
+          ImageIndex = 13
+          ShowCaption = False
+        end
+        object spk_btn_md_subscript: TSpkSmallButton
+          Caption = '下标'
+          OnClick = spk_btn_md_subscriptClick
+          ImageIndex = 14
+          ShowCaption = False
+        end
+      end
+      object SpkPane4: TSpkPane
+        Caption = '列表'
+        Items = (
+          'spk_btn_md_unorderedlist'
+          'spk_btn_md_orderedlist'
+        )
+        object spk_btn_md_unorderedlist: TSpkSmallButton
+          Caption = '无序列表'
+          OnClick = spk_btn_md_unorderedlistClick
+          ImageIndex = 11
+          ShowCaption = False
+        end
+        object spk_btn_md_orderedlist: TSpkSmallButton
+          Caption = '有序列表'
+          ImageIndex = 12
+          ShowCaption = False
+        end
+      end
+      object SpkPane5: TSpkPane
+        Caption = '插入元素'
+        Items = (
+          'SpkSmallButton5'
+          'SpkSmallButton6'
+          'SpkSmallButton7'
+          'SpkSmallButton8'
+          'SpkSmallButton9'
+          'SpkSmallButton10'
+          'SpkSmallButton11'
+          'SpkSmallButton12'
+        )
+        object SpkSmallButton5: TSpkSmallButton
+          Caption = 'Button'
+          ImageIndex = 15
+          ShowCaption = False
+        end
+        object SpkSmallButton6: TSpkSmallButton
+          Caption = 'Button'
+          ImageIndex = 16
+          ShowCaption = False
+        end
+        object SpkSmallButton7: TSpkSmallButton
+          Caption = 'Button'
+          ImageIndex = 17
+          ShowCaption = False
+        end
+        object SpkSmallButton8: TSpkSmallButton
+          Caption = 'Button'
+          ImageIndex = 18
+          ShowCaption = False
+        end
+        object SpkSmallButton9: TSpkSmallButton
+          Caption = 'Button'
+          ImageIndex = 19
+          ShowCaption = False
+        end
+        object SpkSmallButton10: TSpkSmallButton
+          Caption = 'Button'
+          ImageIndex = 20
+          ShowCaption = False
+        end
+        object SpkSmallButton11: TSpkSmallButton
+          Caption = 'Button'
+          ImageIndex = 21
+          ShowCaption = False
+        end
+        object SpkSmallButton12: TSpkSmallButton
+          Caption = 'Button'
+          ImageIndex = 22
+          ShowCaption = False
+        end
+      end
+    end
   end
   object menu_new_note: TPopupMenu
-    Left = 584
-    Top = 184
+    Left = 467
+    Top = 147
     object mn_new_text_note: TMenuItem
       Caption = '新建文本笔记'
       OnClick = mn_new_text_noteClick
@@ -508,8 +716,8 @@ object form_main: Tform_main
     Transaction = sql_transaction
     Params = <>
     Macros = <>
-    Left = 864
-    Top = 273
+    Left = 691
+    Top = 218
   end
   object sqlite3_connection: TSQLite3Connection
     Connected = False
@@ -517,46 +725,51 @@ object form_main: Tform_main
     KeepConnection = False
     Transaction = sql_transaction
     AlwaysUseBigint = False
-    Left = 864
-    Top = 184
+    Left = 691
+    Top = 147
   end
   object sql_transaction: TSQLTransaction
     Active = False
     Database = sqlite3_connection
-    Left = 864
-    Top = 368
+    Left = 691
+    Top = 294
   end
   object image_list: TImageList
-    Left = 728
-    Top = 193
+    Left = 582
+    Top = 154
     Bitmap = {
-      4C7A050000001000000010000000950200000000000078DAED97BF4FDB4014C7
-      2DC198A2B6034255C6D23A121B652243A53214B3344E3C8354A65244C6A86441
-      E247878856B2C3148988246EB0F24744225205EA903F808D48648711C97D2FBE
-      738FAB7D399BB6422996BE8AEFEE7D5ECE77EF9D9F15E51E5C4F9363CA9CA181
-      0C5F4F9213D2FC9AB3AD545DF796F62FBECBFA48141CE7C5A9EBAA677202DB9B
-      C71FF69729FF6CD77164592A647C7E2F06BFF7C0FF317ED7D989C1EF507E7C32
-      39F6E88DA1810C4969C08C2B2374356B56C96E1C1C8669ABB03E2FE2ED7AD9B5
-      EB56E75BDDAAF282B173D095C807F2D98CB61234467CB8221F2C9FD5B579D072
-      4A9D7ECEF1A13E589EDAF36DD64794F9B317DAA0AD883FAE99EFF9F5C73E69FE
-      C85CE5F700FB64F9BBCE3F60BD5CEC93E561EFD2787F4BD0F7B7E76F37CA27A2
-      1CF00436017CB3669682623F48683B4A6707C46689DFEF613A66D6C08B17ABF3
-      DB9E87889E332CCFB6875DBC3D6D937323EBC78AAEBDC53EBCC7B304CF14114F
-      E3BEB899FF02CA87C5FD10BECFACD375541E85FF5DDCDCF8CA3C974AE3167E4D
-      F86D89F8A07522CF73BD55F89816AC5F9AE6A99FC74CDB78B738259AFF5DF60F
-      E6D6C1FD9111DAB27C3346FC8E5A0E8F6AFE1B99C559D8F39C4CFE0FF23C359D
-      004D31EF852ED44615ECC331118FE30D882D60DA5EFC2FCD0CDE4BFAD26BECC3
-      31B4098E5FAB45D83ED8A85ECE6D7C86768FCC4BC531CFC66A05F1B6C75F82ED
-      4B32F71EF8D866793B84A7F3273EDABAAE2D90B9ABC457DB16CC9F5F3FC80FCC
-      C91FD44666FDB8F7740ECE8B570FF97F3FEA7F9049F72F6AFD4FDF8B34FEA3D6
-      FFBFFC87FB90E5A98F61F537ADB7FD7A9C9C4FC54FF98A4CFD1B16DFB2F5330A
-      BF535071783CB7F03B85A81B8377C959D0895ABF0FBE3F1A658B9C0509BCFF97
-      DF1FFF53FDFF138F53F971
+      4C7A060000001000000010000000320300000000000078DAED974D68134114C7
+      03ED318A7A90223D5A4DC19BD68AC941D083DD5E6CDA9C2B28D26A4B730C3697
+      62DB8884A864238285963659939083202A2AC596464AFDC08A8888DE2CD86BB1
+      A7227DBE97CCA493757732D9FA514216FE6476E6FDDEBECCBC373BEB72ED806B
+      5F7383AB2DA0A10225ED6DDEADCC5FC98EBAA600CA14FBB6A8EAC31DCA660F2D
+      01785EA9096D7FEEB91CEBE5FC81F16C5695E522A6C4471CF0913AFFC7F8F1EC
+      98037E8CF38DFB9B1B769D0E68A880A234641A5D3574A567F4A891BA3369A791
+      D0A057C61BC90418493D7F3FA94F9985635F513F643E88EFEED2CE5B8D311F20
+      F321F2DD7ECD8BEA6DF5B41C34F1B63E449EDB9BEF451FD5C42F5E6443B6323E
+      3313BF609E7FEA53E6A7E317CD6B407DAAFC76E3B7982FA03E551ED7CE47ED32
+      61DFDF8EDF48251664355014DA58F0E99978D42AF7AD44B6B5B477606E46CDEB
+      5D4919610E8AF9A2E77F5B731BF17D46E4C5FB4A97D99EDFB37DA3BB942B7EED
+      2CF5519BF612DA53643CCFFBF070F0262A6897F715F855619ED6ABE549F4ECF0
+      F0D02DE17F7978DEE26F1C7F7332DE6A9ED8FF591F090DF824F3E7E3755AAA63
+      E13E70AEA34916FF76D60F63CBD3FAA8886C453EED207F6BAD866BB5FE035D1D
+      4771CD7B54EABF50E7AD2D6E5493F05E58C6B3D104F5D1988CA7F114E6163273
+      C5FCEF3C52782FF93B4F511F8D918D75FEEA39C6AEA28DA7587343D7F17E85C5
+      E5A1B1A28D9EB3E28D22FF1D6D0FB3D857D0C7A8C81B363C8F9FF998F3FBB533
+      2C760FF3356748E237CF1FD607D5E41B6EA3327FA6F7740FEE17C7EAF5BF33CE
+      FFA8385FBF6ACFFFFCBDC8F3BFDAF3FF967F7B1FAA3CF751E9FCCDCFDBA5F338
+      DB9FC25783132AE75FBBFC563D3F93E83B85E484A77D8BBE5398961DF0C0F682
+      7CB5E7F7C2F7472AA1B3BDC04DED7FF9FD513FFFFFFFCBE83FB196BAD4B649A2
+      76B53C71F0250FF0791EA8ED88FF340BF0F19973FEC36380F70F9578F1FF9232
+      83BE0D78F700E06D0E3203DE0D71CCE86F5F933D8F73F03A03B09402589C0678
+      3909B0700F60FEAE653C05BE02072F7480D9DB963CC554163FC6CCB9CCC0C9F2
+      F8FBDAD794E64FF23C25FE790CE0E90DE7FC9308C0A36B8E78A3EFF856FE627B
+      A7D6D92FE0CAD6FC
     }
   end
   object menu_notebook: TPopupMenu
-    Left = 584
-    Top = 440
+    Left = 467
+    Top = 352
     object mn_notebook_new: TMenuItem
       Caption = '新建笔记本'
       OnClick = mn_notebook_newClick
@@ -581,8 +794,8 @@ object form_main: Tform_main
     end
   end
   object menu_main: TPopupMenu
-    Left = 584
-    Top = 273
+    Left = 467
+    Top = 218
     object MenuItem1: TMenuItem
       Caption = '选项'
     end
@@ -609,8 +822,8 @@ object form_main: Tform_main
   object image_list_toolbar: TImageList
     Height = 32
     Width = 32
-    Left = 728
-    Top = 273
+    Left = 582
+    Top = 218
     Bitmap = {
       4C7A040000002000000020000000D90500000000000078DAEDDADF6F14551407
       709EF4953FC1771EA8894685A05B0C1A929290F803F141AA8607A310311841BA
@@ -664,12 +877,13 @@ object form_main: Tform_main
   end
   object menu_font_name: TPopupMenu
     OnPopup = menu_font_namePopup
-    Left = 736
-    Top = 488
+    OnClose = menu_font_nameClose
+    Left = 582
+    Top = 390
   end
   object mn_tab_ops: TPopupMenu
-    Left = 584
-    Top = 360
+    Left = 467
+    Top = 288
     object mn_tab_close_current: TMenuItem
       Caption = '关闭当前标签'
       OnClick = mn_tab_close_currentClick
@@ -687,70 +901,134 @@ object form_main: Tform_main
     end
   end
   object image_list_rich: TImageList
-    Left = 720
-    Top = 384
+    Left = 576
+    Top = 307
     Bitmap = {
-      4C7A0D00000010000000100000008A0700000000000078DAED5A6B6C5445149E
-      96CAA382AD411E420885184479CA1F8258480CF2435149345A058C010C143058
-      5E5513405068B1094689F268425A1A8DBB2D90F228B42025A840415ADA2E5091
-      D2F26A17D6B65B29EDB6CBEEF87D97595C2FFB6A11A8E1DEE4CBCE3DF77C3373
-      66E69C39335929A590523E0A640336A04E07CA2CC03A6018D051DEE278239A7A
-      4208A9475858988C8989914949494E3C67A0F72210E1835FEB8BEF8DB8B83837
-      F48E03BD81307FFC65CB9651AF09B09F3B77EE466C6CECED3A0E1C387003F238
-      E0117FFCA54B97DEC47B32D00F98893A1A3DDFD6AC59D302D962A0735BF8E9E9
-      E90EC8DED38D6348FDEFD5AB97B4DBED97201F0C84B766FCC68E1D2B4B4B4B1B
-      A1F731D0A5B5E33F64C810B97DFB76DAFEB5D21721F4BFCEE170D8376FDEEC8A
-      8888D0D64276767603E473814E218CDF93C033C0C1A953A7BAF96DE8D0A1ACFB
-      30F058087CAE93FEC0B6F8F87817BF454646E2555ED1D9E0B7FF2D2D2DF6BCBC
-      3C677474B4F66DD4A851E49F08D4BE3FD0FE8C8C0CCEFF0A1FEBC7E68FD7A74F
-      1F3961C20437C68EF3B71BE8AB5BFF81FCB716B800E401F3819E3AAE1EF48B79
-      C035A041877A6097AEEF7A706D1D1A3D7AF41D76F4EB477790BF039101F8B4E5
-      3CE6D0959090A0F13A76EC28131313656A6A6A33BE65E8D68E1E1D8049406A51
-      519193FC112346B0DD726009F05410FB85AA3F3E2D2D4DE34F9B368DEB610BD0
-      3504AE50BEFDD582050BB435979292C2F598A88B3981C0F1CDE59C93BF77EFDE
-      6665538710F91CC30B8C17E457575733E60D0CB1EFD4195455557583DCDEBDE9
-      42B252D5194ADBECE3EB393939CDE44F9C389163971364CDE8D7DFA788B337C9
-      5FB468910BEF297EF61D5F7DE71C7D3F65CA146DECB66CD9E2C4FB0741D6CC6D
-      BBD53C950F1B364C1BBBE2E262F23702AF06197FDAF73D1E477272B29B6B96FC
-      952B57CAB56BD772FE2B828C217DE26CDFBE7DEFF09B3163C6700E7EF611B7F5
-      EDEF523EAAF7DB6BCAA703AD3F8EDB0E15432E72FDAA3E11DF28994DE9740D94
-      03A8F87955C988AB94F11B9E3F7DEC1FFF8AA1CB972F972A7679F87594297E9D
-      C1BF6FFCC71542E5DBB8BFCE9E3D5BAA75381C18C9F29C39733C7BAFCD0F3F8A
-      7186B94E8F1E3D18B39C6ACD1FB25AADCE9E3D7B4A7E537E14E567FD66EDD9B3
-      A7393C3C5C527FD6AC596E8265CA541CCDF4B17EC3549D2F01C5B9B9B92EB6C5
-      FE122C53C66F4AE7315D2C657D3BD55E4B5FF7F7DC543AD9BA58C0F1B006CB1F
-      3CC053AD1B8340FBBFAF7C3EBB15F1FCA184C52CE4E9ADA2FFBDE69F328BAED0
-      DD085402C74BCC62BC877F2A53A4E0F72CB0F5B79D22527E26C2514E022A8053
-      E0CE339B4587529378EBCC8F6290C524E6425EEEE15B32C512E83CCB3A4ACD62
-      1AF036CA57D806E4AFE13D1E6D7C029919C8077E85DC8D7A1235BE49246B6593
-      28000E281C53320DA823171C1BDACA05E727D56EB2D6FF2CF11DCB68A3107A47
-      08C84F6ADFFFC14A202D3F5F44946489C1E4DDB6DF2CDE2FCB16DD502E84CE4C
-      DA00D979D43B04BF2F00EF966C1503213F019D7AA0C09B5F9A294C4A9E5FB45D
-      44B30DD4B309EFD72DECB359AC30D6BACFDCF70D15EBAA144A803743C8A188EE
-      8CC393274FBEE989572C53063C1142EEF85C4D4DCD954E9D3ADD8E772C53866F
-      A382E4608C698BD7AF5FDF44DEF0E1C3A5278F83AC519DDB03C5BD5EC0FE71E3
-      C6B9D5595F2297D3F8E3C78F674EB34FE9F8E2F24E23B6B2B2D2C6BD86B878F1
-      A2F3F2E5CB4ECF7B454505F3B0581FF71F4437E08B55AB56357BB55748B04CD9
-      EAD5ABB97F7DAE74F5FB571FE028CFC7D4DDB0618343DDD9AC6399328C05EB3C
-      A674C374E79549858585B59EF1AEABABA3EE75C26EB7BBBB74E9A28D03CE54DC
-      BF5ED6E5E3DC8BD62D5CB8B025D8DE857CBE45E5939EFD8BF718312E97AB94E7
-      C3607CEA4097F751318ACBBCF79DFDFBF7FFC5EF515151B2110FF753B54F1256
-      87C3D1E839C343B75EDD017556F94DFAF4E9D3B5F5CA5F75C61CA4EE0F7AAB72
-      864767C68C19D44953DCA79B9A9ACABDEAFECBAB6EEFDC3CCED347EA82735EDD
-      E34C35994CD72967EE0FDB8AD59D85F7FD0ECBFDF9CD3346E44036459D4B4A94
-      9F9E55E797AE7EF2A344A553A5FCFB15C3FF1F88FF2FB6D63637B85C72536BFC
-      3F292989FE5F90F58B553EBFB0405EB2391A42F57F9E477372F6C8D4BD97E4E8
-      84A3F287839C562D9604F5FFFAFA7A776EDE3EB9CA745EE37E99C5145CCBA3C3
-      83F93FEF208E149C901F6D2AD3B89FA6FF215D6E7959DD4305F47F8ED9E1C387
-      E5BE429BC68DFFF6B43C5376963E722604FFE739F3BAC56291278B8B65CEF16B
-      B2FC42B51C30604028FE7F70C70EE99E3F5F22DE95F3DE543A9D4E07CEF2AE40
-      FE8FB1976565654D4545B201C32D99AA27246879FF36DE0307F37FABB5469ACD
-      302CE616B73B3C293F5FE38F0CD1FF79463F0A9CAEA991379A9BB57B9BF9ADF4
-      FFBBCA9943C1BDCCD9EF779B86FD86FDEDC5FEF670666E0FF6B7B7760DFB0DFB
-      0DFF6F3FB1D8B0DFB0DFF0FF872BFF33DA37DA37FCDFF07FA37DA37DC3FFEFAD
-      FD0F3AFF32DA37DA7F18DBFFBFE354A6F810E353DB563EFF03536A16BBEFA60F
-      DEFCB6CCDF7FD9FE7D8FDF99620EECDB817958DFC6F98B55FF69CA6BB3FD2631
-      1D58D496F1B7FC2846B0FFFC4F541BFDF718FF838539D8F7B0F8DCDF77E29875
+      4C7A170000001000000010000000720F00000000000078DAED5C097C4DC71A9F
+      C456A9A20F89E5E759DE7B6D15B1B5BF14459768DF6B297DAAB5F6B5B4225409
+      8A6AED25962EB6962B0F09A2EE4DD08826242104596493ED26B2CB5E918D70B3
+      48BEF77D2773B88EBB9C7B69A5CF3DBFDFFF77E7CCCC7FE69B99EF9B996FCE39
+      170018003C89F0411423CA24A0B844C436445F447368E068A32DE5638C811456
+      5656D0BD7B77707575ADC52B19F3BD8668AA835FAA8BAF8D091326D463BE4844
+      4784953EFEF2E5CB299F06519E9E9E7E73D8B06177CA387DFAF44D8C9F8068A6
+      8FBF6CD9B2DB78BF1ED115F10996714B4CDBB061430DC67D8178C21CBE878747
+      15C67D28E94759F2DBD9D9417979792EC63F87B036A5FF860E1D0A090909B730
+      DF12444B53FBBF77EFDE70F4E8516AFB169E9FC990BFACAAAAAA7CCF9E3D754D
+      9B361574C1C7C7A712E367235AC8E8BF4E885E883353A64CA9A7B43E7DFA50D9
+      A188D632F8A427DD10479C9D9DEB28CDC6C6066F215FD206BDF2D7D4D4940704
+      04D4B66DDB56481B387020F1A30DD5AF0FD4FEFDFBF7D3F8AFD2A13FC5FA789D
+      3B77064747C77AEC3B1ABF5F115D24FA6FC87E4B1157100188B9085B09570AB2
+      8BCF105711951254208E4B649782742BC4C1C1E1BE7674ED4AE60097113606F8
+      D4964C1CC33A17171781D7BC797358BC7831B8B9B95563DA7E89EE48D104310A
+      E1161B1B5B4BFC7EFDFA51BD19884588BF1B693FE3E53BBBBBBB0BFCA953A792
+      3EEC43B492C165DCB67F983F7FBEA0739B366D227D5C2C99730C81FAF7248D39
+      F14F9C3851CDDBD444269FFAF00ACD17C42F2C2CA439AFA74CD929CF33050505
+      3789DBB123991064F332E5D44D328EF1F3F3AB26FE1B6FBC417DE7674467A4FA
+      B714E7D9DBC45FB870611DDE6FD2B3EEE8929DC6C873F2E4C942DFEDDBB7AF16
+      EF3F35A23377DACDC729A36FDFBE42DFC5C5C5115F81186DA4FFA97D9E7855AD
+      5FBFBE9E7496F8AB57AF86EFBFFF9EC63FCB481F924DA476E9D2E53EBB193C78
+      308DC1391DF3B6B4FEE3DC46A5767B95DBB421FDA37E3BC6E7901CD25F2E1361
+      2B8F2BE6795A19DA03F0F9F3371E47F88DE2280DAF6B3AD68F7BE6D0152B5600
+      9FBB447E19C5717E9985FF87F19FE690CB2FA6F575E6CC99C0F5D01ED19FC2B3
+      66CD12D7DE623DFC3634CFD05EA743870E3467D5729D0F292A2AAAB5B5B5054A
+      E376D4468FFE7AFBFBFB575B5B5B03E5777272AA275098E2F83CEAA5437FAD78
+      99231171274F9EACA3BA485E0285298ED2789ED692B994CAF3E56B2DD9BABEEB
+      36CFE323990BA83F8A8CED1F44E05528E90343EBBFAEFDBC8F09F3F963894415
+      03F561D6EDF7E627A9582BCCAB40642322E3556C84C84FF2629BF037157138CA
+      97D9C04A668D615744162209B99FA954AC498292BD9F7C883D93A864B3313E43
+      E4277AB14598E7792A2341C5A6223EC0703ED581F1EFE0BD33D6F125C6A910C1
+      880B185F8FE52C16F84AB65E082B5904E234C7451E2700CB38899C62ACEB2472
+      4EF17AD70BF27BB39F288C75C460BE3002C65F12D2EF6235C23D3898358DF766
+      CF11EF4EFB55ECA3141FF614866330CF27D4068CCBC4727BE3EFCB8849F18759
+      4F8C8FC63C1588086D7E821753F2F8E0D8A3AC2DD581E5ECC2FB1B8924B38AAD
+      B2E8BACEBDEF383ED71570C423DE93B18722B4A37978ECD8B1B7C5F98AC21487
+      682F63EF38A0A4A424BF458B1677E63B0A531CA60D34B207A339ED8B1D3B7668
+      88676F6F0FE23E0EE36E71BFDDD0BC6787081A3E7C783DF7F501F772027FC488
+      11B4A709E4797471E94C635876767631AD35849C9C9CDABCBCBC5AF13E2B2B8B
+      F661C3749C7F109E427CB376EDDA6AADFA620814A6B875EBD6D1FAB586E795AE
+      5F9D11E1E41F53DE9D3B7756F1339B6D14A638EC0B2AF322CF6B25F15746C5C4
+      C4948AFD5D565646796F10CACBCBEB5BB66C29F403FA54B47EBD25D98FD35AB4
+      6DC1820535C6D62EDCCFD7F0FDA4B87ED13946F7BABABA04F20F8DF1290FE6A5
+      F3A8EE9C4BFBDE89414141D729BD4D9B36700B2F5A4FF93A4928AAAAAABA25FA
+      F098B7829F013DC1F7371ED3A64D13F4957EB98FF90C3F3FE8C8C3FBC53CD3A7
+      4FA73CEE9CFBAC46A3C9D02AFBBA56D9DA7BF309A28C94173999FC1C678A52A9
+      BC41F1B4F7C7B6C5F1330BEDF31D0A77A334B18F88837193B95F12CFED3495FB
+      2FADF4EC8F16F33C05DCBEDFB6D8FF23B1FF2F8A4AAB2BEBEA609729F6EFEAEA
+      4AF61FE17DBE08862C8880DCE2AA4AB9F64FFEA89F9F3FB89DC8050797703878
+      868655984B8CDA7F454545FDC9804058ABCC14B81BBD690B2EECA3AD8DD93F9D
+      41844544C3BC5D290277A9471AD4D5431E3F873268FFD467A1A1A11018532C70
+      9D7F5443724A2AD948B20CFB273FF3466262225C8A8B03BFC8AB9071A5107AF4
+      E821C7FECF1C3B06F573E702CE7719746E0AB5B5B555E8CBD719B27FEC7B4849
+      49D1C4C642257637D056DDC545D8F71FA1736063F65F5454022A1536AC7B03B7
+      1D5A5270B0C0EF2FD3FEC9470F47A84B4AE06675B5706E33D744FB7FA03DB31C
+      FC9E7BF63FBA4E4BFB2DED6F2CED6F0C3E7363687F63ABD7D27E4BFB2DF6DF78
+      E6624BFB2DEDB7D8FFE3B5FFB3D46FA9DF62FF16FBB7D46FA9DF62FFBF6FFB1F
+      F5FECB52BFA5FEC7B1FE3F3B92BCD81CEC9F5273F9F40E4C828AFDFA203268F3
+      CD19BF8759FF1F3E7F7BB159D8BE63380E3BCC1CBF61FC9DA600B3DBAF64D310
+      0BCDE9FFC443AC1FC94FEF449969BF17E91D2C1C83408B3D1AEC277A07ED188E
+      D35273F50475A4F9BDBACEACD487D8C078151B947680B596BC23F7178AA7F1D5
+      9641AD6463EF914BC97EE4EF8D1D92DA147F9F6D0DCF371A65DF2A958BDEB1E3
+      EFDB8158367F678EF42E396B2F7B82D75D8608A1F7D6EED35F2F3604EBBF8DE9
+      05093FB3AE18CEC3701DC59BD0BFDFF13A7F13DE6353B26F4DE9DF50156B89F5
+      A6F03252E9DE147E8C8A75405E11EFCB4C7A07CFC439EC28AF3B87FF2A64B75D
+      C9FEC339E9C947583BFC550B7DA062469F555F52B12EB47E206A93BC9903C5A1
+      DE0CA6FEA7F1A0F2F4F39915E6F1E76DFE46321EDBB8FEFCAC8F9FE6C75A908E
+      1248B7A5E321A6993B37FDFFC334FBD7A33BB2EC5F1FE4DABF41DDB7D87FA3B7
+      7FBE7EF9DEBB7EC9B77F5ABFA214AC99F6FA65AAFD63DDEBA4EB97097DA473FD
+      3241BFF4AE5F8D1DEC2BD6953166650EB799ABCD80768AE7D25A6FEE7CD0D432
+      6C5CDB0CB2DBD33FCD21CC05FA064DADB2F9AE839B29F5DAEEB64F75089B07C4
+      EFE83E208DCA93966FF35D7B37A95CDAF512282CE58AE5DB9FFAB04668DB4A66
+      2DB75EA10E6C0BB5C921BCA16D4F6DEEB4DF66439B178CD57B674C5066E26897
+      D1C96350AE1CAEA40C8F3E0193AAA90C010664365A86895C695BDA2B9E4D3795
+      AB5D06E9E99FC29E2C57A3B80E3ABF54E139E3C57A3938E8EC5021E5533C24F8
+      01C4F902C4FE0210ED0D10A90488F00408DB0770612FC0399CB2CEEE04CAAB93
+      6F8407C1DB014E6DD1C9279964CB3FF37EF92DD7E37D0DB4ED6D37AAE76BA311
+      FD4D4D5F3978CE9BF94E61B71040889CECE3D3E949DB1672D3312E454C13E133
+      D66D9509E955D27444AADCF4A8C93E0775A4D7C84DC7B6B4548C5CBB54E1B8F6
+      C0B131BB96F0F4EB72D3B5AF513D5E7F92A79F37277D86FDC45728DD6DF0A6D9
+      E6A4E3D81CCB73BA10AF3D3E72D3158EDF2CCA770ACF1CD5F3D5EEBAB8FAD207
+      DAF6E98C7D7C246AF22F0706D9F56977BFEE194E4759DA8DEAF97A2F7DBA6D2C
+      FD515E3AF705B87F4CF0662FA09F318E4061E07B4A43201F88BE3945DF221C71
+      9DFB7F393C1C4EE7BA94471737EE08B3A5EF47D1779A8165CC231F8DBEFF24D0
+      77A2E86BCD45BFCB09E383C83FBDAF5EE2A2CF87F93B525DE467897CFEDD6C10
+      A5A90FB19728AC2D079799BEBFF5C63C67E87B5BFE2C622F81BEB3A56F64799A
+      37E5C5F405625FD1B931D577F9206B4FDFAAA25FE748FD86F97FE2784F8853B1
+      08CA4379294C5CF209EFFA72820F1AA275EED120FF5DBFCD574BE6EDD8DE01C2
+      F87831A5D06F4AE6827962292CDCDF957F064714F52D85856F6349462F36E60E
+      BFA1DFF5F279DA7C1EF642EE78D40D7B6D5FD488FCE1A21ED199009DF7F0FE0B
+      A13EA171A56F79E33DD9D37ACE56FE2D86E95B61D1972699B08C2B343628CBCA
+      544FD693C618514DDF3BD3F8693D5FCAA7783AE317BFCFE6E3E1279E19703D5C
+      229C511F627F139F47D02FDD0BF14AB654FB39018D2BC61F17BE3156B11BFCBB
+      EE2C3DCF30B2F877CDD7EF397F52B066C4A772A97CAA47EDCDFE71477EFCE5F7
+      CD71ACBED6F79C85DA456962FBE9BB70912FB63FB1E1BBEDBFEEDAB5EB8642A1
+      00732072A597AFAFAFAC38B19C07E5539A397858F55BE4B7C8FFA8E47F50FB7D
+      E46710154500B9B1E681B857A2014214026E87EC024DC86EF00F0F147EE95EF0
+      5DCFFF17FDD83DE8CF7A34F8B4E4DB5E3C0850900490138369BB0142DD4113E6
+      096B927260736609AC51E78226D2BBC11F8E3E8C3EF551804B3E0DFE75FCAF20
+      F8DAC5190085C90D69E83B07C645C296EC72585900B0E54A0504265D02500741
+      85FA38BCE2D71F7AF97483D8787780F40B0019E10065F900D7B2005282012E9F
+      054DEA055893760D36E756E26F296832B16DD9D1302D780C58A9ACC0DAAB0974
+      F2B183E40CACBF2005A0B204A0BC10DB80F5E4C6C1EDDC44D0E425837F561E68
+      0A52E176611A9C4EFD19DAFB74025BDF2E60E7DB153AFA768321412F437931F2
+      35B8FCDC2CC376644351D125F04CDE09A557D500A5F902AA4AB2C1F1CCBFA057
+      C020783EE045E813E800F64143A05FD050F82CF273A8D7540865A4E687C1C890
+      7760D0A957E0DD0B1321B73056E02BD4DBE1E5B36FC3B090D1303C640CBC7AEE
+      5D78EDDC38703C3F1E469EFF00A2AE45424565118C0F9F0E6F22EF9FA193E0AD
+      B0A930F1A2336C566F85B1E19FC0D8884FE1DD0827188771E32367C3FB917360
+      62D43C9814ED02470B03C1BF2858B89F1CBD00A6442F840F6316C347B15FC2C7
+      B15FC1F44B5FC3A7712BC0297E15CC8C5F03B312D6C2EC04579893B801E6266D
+      8280E270387135143E4FDC08F392BE85F9EA1F60817A0B2C4CDE0A8B527E8425
+      293BE0CBCB0AF8EAB21B7C9DBA1B96A7ED8515691EB03AFD00AC49F784F3A589
+      90A3B90A17CA9220B44C2D20AC3C5936F234D72CEF02C980F479A029E0FF2953
+      13A5626DCC7C576105EE93E2653DF7229F49F29F32789F88FBAF653CBC4AF0A5
+      A4CF1D5136613F4FCF0DB59EC988FF87837BCE5E7CCFEFCEF36C17DBC39F6F15
+      F2FFF819694C76CAC39F711612D7105F5B767D7C7DF24B65D727BFBEFED325BB
+      BEFED3F38CEB3ED9E542680FEA0CB5E151E8EC63FB5ED121D60FF5EB2CF94F3A
+      C6F33AA591BF69E4FDAD526D9F53CB163EE6CF86C30DF0C92FDA6B209DFCE12A
+      23EF7F2A0CBCDBB653DFFB6BE4F3F267CF1B0DFC57D846CA43FF65A5E3993BFD
+      0756ADA1E7E4E83F8F129E8DAB58948EB2A3043EE631F4DC99F2D03B720F5BFE
+      07EDBF87347EF4FF61A5D887D375F4EF74A3FA83FACBCF882A74945D416986F4
+      F751E07F61171AE9
     }
   end
   object color_dialog: TColorDialog
@@ -777,12 +1055,12 @@ object form_main: Tform_main
       'ColorS=F0FBFF'
       'ColorT=A4A0A0'
     )
-    Left = 1016
-    Top = 193
+    Left = 813
+    Top = 154
   end
   object menu_note: TPopupMenu
-    Left = 584
-    Top = 544
+    Left = 467
+    Top = 435
     object mn_note_open: TMenuItem
       Caption = '在新标签打开笔记'
       OnClick = mn_note_openClick
@@ -798,5 +1076,111 @@ object form_main: Tform_main
       Caption = '删除笔记'
       OnClick = mn_note_deleteClick
     end
+  end
+  object menu_font_size: TPopupMenu
+    Left = 582
+    Top = 472
+    object MenuItem5: TMenuItem
+      Caption = '8'
+    end
+    object MenuItem6: TMenuItem
+      Caption = '9'
+    end
+    object MenuItem7: TMenuItem
+      Caption = '10'
+    end
+    object MenuItem8: TMenuItem
+      Caption = '11'
+    end
+    object MenuItem9: TMenuItem
+      Caption = '12'
+    end
+    object MenuItem10: TMenuItem
+      Caption = '14'
+    end
+    object MenuItem11: TMenuItem
+      Caption = '16'
+    end
+    object MenuItem12: TMenuItem
+      Caption = '18'
+    end
+    object MenuItem13: TMenuItem
+      Caption = '20'
+    end
+    object MenuItem14: TMenuItem
+      Caption = '22'
+    end
+    object MenuItem15: TMenuItem
+      Caption = '24'
+    end
+    object MenuItem16: TMenuItem
+      Caption = '28'
+    end
+    object MenuItem17: TMenuItem
+      Caption = '36'
+    end
+    object MenuItem18: TMenuItem
+      Caption = '48'
+    end
+    object MenuItem19: TMenuItem
+      Caption = '72'
+    end
+  end
+  object menu_head: TPopupMenu
+    Left = 685
+    Top = 370
+    object mn_md_head1: TMenuItem
+      Caption = 'H1'
+      OnClick = mn_md_head1Click
+    end
+    object mn_md_head2: TMenuItem
+      Caption = 'H2'
+      OnClick = mn_md_head2Click
+    end
+    object mn_md_head3: TMenuItem
+      Caption = 'H3'
+      OnClick = mn_md_head3Click
+    end
+    object mn_md_head4: TMenuItem
+      Caption = 'H4'
+      OnClick = mn_md_head4Click
+    end
+    object mn_md_head5: TMenuItem
+      Caption = 'H5'
+      OnClick = mn_md_head5Click
+    end
+    object mn_md_head6: TMenuItem
+      Caption = 'H6'
+      OnClick = mn_md_head6Click
+    end
+  end
+  object nav_panel_style_manager: TJvNavPaneStyleManager
+    Colors.ButtonColorFrom = clSilver
+    Colors.ButtonColorTo = clSilver
+    Colors.ButtonHotColorFrom = 13009540
+    Colors.ButtonHotColorTo = 13009540
+    Colors.ButtonSelectedColorFrom = 14602190
+    Colors.ButtonSelectedColorTo = 14602190
+    Colors.SplitterColorFrom = 13026246
+    Colors.SplitterColorTo = 9211532
+    Colors.DividerColorFrom = 15725551
+    Colors.DividerColorTo = 13026246
+    Colors.HeaderColorFrom = 8684164
+    Colors.HeaderColorTo = 8684164
+    Colors.FrameColor = 8684676
+    Colors.ToolPanelHeaderColorFrom = clWhite
+    Colors.ToolPanelHeaderColorTo = 12435133
+    Fonts.NavPanelFont.Color = clWindowText
+    Fonts.NavPanelFont.Style = [fsBold]
+    Fonts.NavPanelHotTrackFont.Color = clWindow
+    Fonts.NavPanelHotTrackFont.Style = [fsBold]
+    Fonts.DividerFont.Color = clWindowText
+    Fonts.HeaderFont.Color = clWindow
+    Fonts.HeaderFont.Height = -16
+    Fonts.HeaderFont.Name = 'Arial'
+    Fonts.HeaderFont.Style = [fsBold]
+    Theme = nptCustom
+    Left = 808
+    Top = 264
   end
 end
