@@ -1,27 +1,28 @@
 object form_main: Tform_main
   Left = 368
-  Height = 576
+  Height = 720
   Top = 32
-  Width = 931
+  Width = 1164
   Caption = '布尔笔记Lite'
-  ClientHeight = 576
-  ClientWidth = 931
+  ClientHeight = 720
+  ClientWidth = 1164
+  DesignTimePPI = 120
   OnClick = FormClick
   OnCreate = FormCreate
   OnShow = FormShow
   Position = poDesktopCenter
   object pnl_notebook: TJvPanel
     Left = 0
-    Height = 439
-    Top = 112
-    Width = 192
+    Height = 550
+    Top = 139
+    Width = 240
     Align = alLeft
     TabOrder = 0
     object tv_notebook: TTreeView
       Left = 1
-      Height = 437
+      Height = 548
       Top = 1
-      Width = 190
+      Width = 238
       Align = alClient
       Images = image_list
       PopupMenu = menu_notebook
@@ -30,23 +31,23 @@ object form_main: Tform_main
     end
   end
   object Splitter1: TSplitter
-    Left = 192
-    Height = 439
-    Top = 112
-    Width = 6
+    Left = 240
+    Height = 550
+    Top = 139
+    Width = 8
   end
   object JvPanel1: TJvPanel
-    Left = 198
-    Height = 439
-    Top = 112
-    Width = 214
+    Left = 248
+    Height = 550
+    Top = 139
+    Width = 268
     Align = alLeft
     TabOrder = 2
     object btn_new_note: TJvNavPanelButton
       Left = 1
-      Height = 31
+      Height = 39
       Top = 1
-      Width = 212
+      Width = 266
       Align = alTop
       Caption = '新建笔记'
       DropDownMenu = menu_new_note
@@ -61,15 +62,16 @@ object form_main: Tform_main
     end
     object lb_notes: TListBox
       Left = 1
-      Height = 381
-      Top = 57
-      Width = 212
+      Height = 481
+      Top = 68
+      Width = 266
       Align = alClient
       Color = 15790320
       DoubleBuffered = True
-      ItemHeight = 96
+      ItemHeight = 120
       Options = []
       ParentDoubleBuffered = False
+      PopupMenu = menu_note
       Style = lbOwnerDrawFixed
       TabOrder = 0
       OnClick = lb_notesClick
@@ -78,36 +80,37 @@ object form_main: Tform_main
     end
     object edit_search: TEdit
       Left = 1
-      Height = 25
-      Top = 32
-      Width = 212
+      Height = 28
+      Top = 40
+      Width = 266
       Align = alTop
       TabOrder = 1
       OnKeyPress = edit_searchKeyPress
     end
   end
   object Splitter2: TSplitter
-    Left = 412
-    Height = 439
-    Top = 112
-    Width = 5
+    Left = 516
+    Height = 550
+    Top = 139
+    Width = 6
   end
   object JvPanel2: TJvPanel
-    Left = 417
-    Height = 439
-    Top = 112
-    Width = 514
+    Left = 522
+    Height = 550
+    Top = 139
+    Width = 642
     Align = alClient
     TabOrder = 4
     object nav_tab_bar: TJvTabBar
       Left = 1
-      Height = 25
+      Height = 31
       Top = 1
-      Width = 512
+      Width = 640
       AutoSize = False
       ParentShowHint = False
       PopupMenu = mn_tab_ops
       ShowHint = True
+      Margin = 8
       PageListTabLink = True
       PageList = nav_page_list
       Tabs = <>
@@ -116,26 +119,26 @@ object form_main: Tform_main
     end
     object nav_page_list: TJvPageList
       Left = 1
-      Height = 412
-      Top = 26
-      Width = 512
+      Height = 517
+      Top = 32
+      Width = 640
       PropagateEnable = False
       Align = alClient
     end
   end
   object status_bar: TStatusBar
     Left = 0
-    Height = 25
-    Top = 551
-    Width = 931
+    Height = 31
+    Top = 689
+    Width = 1164
     AutoSize = False
     Panels = <>
   end
   object spk_toolbar: TSpkToolbar
     Left = 0
-    Height = 112
+    Height = 139
     Top = 0
-    Width = 931
+    Width = 1164
     Appearance.Tab.TabHeaderFont.Color = 9126421
     Appearance.Tab.BorderColor = 14922381
     Appearance.Tab.CornerRadius = 4
@@ -480,8 +483,8 @@ object form_main: Tform_main
     end
   end
   object menu_new_note: TPopupMenu
-    Left = 467
-    Top = 147
+    Left = 584
+    Top = 184
     object mn_new_text_note: TMenuItem
       Caption = '新建文本笔记'
       OnClick = mn_new_text_noteClick
@@ -499,67 +502,14 @@ object form_main: Tform_main
       OnClick = mn_new_rich_noteClick
     end
   end
-  object RVStyle1: TRVStyle
-    TextStyles = <    
-      item
-        CharSet = DEFAULT_CHARSET
-        FontName = 'Arial'
-        Size = 10
-        Color = clWindowText
-        Style = []
-      end    
-      item
-        CharSet = DEFAULT_CHARSET
-        FontName = 'Arial'
-        Size = 10
-        Color = clBlue
-        Style = [fsBold]
-      end    
-      item
-        CharSet = DEFAULT_CHARSET
-        FontName = 'Arial'
-        Size = 10
-        Color = clNavy
-        Style = [fsBold]
-      end    
-      item
-        CharSet = DEFAULT_CHARSET
-        FontName = 'Arial'
-        Size = 10
-        Color = clMaroon
-        Style = [fsItalic]
-      end    
-      item
-        CharSet = DEFAULT_CHARSET
-        FontName = 'Arial'
-        Size = 10
-        Color = clGreen
-        Style = [fsUnderline]
-      end    
-      item
-        CharSet = DEFAULT_CHARSET
-        FontName = 'Arial'
-        Size = 10
-        Color = clGreen
-        Style = [fsUnderline]
-      end>
-    JumpCursor = 101
-    Color = clWindow
-    HoverColor = clNone
-    FullRedraw = False
-    SelColor = clHighlight
-    SelTextColor = clHighlightText
-    Left = 800
-    Top = 376
-  end
   object sql_query_notebook: TSQLQuery
     FieldDefs = <>
     Database = sqlite3_connection
     Transaction = sql_transaction
     Params = <>
     Macros = <>
-    Left = 691
-    Top = 218
+    Left = 864
+    Top = 273
   end
   object sqlite3_connection: TSQLite3Connection
     Connected = False
@@ -567,18 +517,18 @@ object form_main: Tform_main
     KeepConnection = False
     Transaction = sql_transaction
     AlwaysUseBigint = False
-    Left = 691
-    Top = 147
+    Left = 864
+    Top = 184
   end
   object sql_transaction: TSQLTransaction
     Active = False
     Database = sqlite3_connection
-    Left = 691
-    Top = 301
+    Left = 864
+    Top = 368
   end
   object image_list: TImageList
-    Left = 582
-    Top = 147
+    Left = 728
+    Top = 193
     Bitmap = {
       4C7A050000001000000010000000950200000000000078DAED97BF4FDB4014C7
       2DC198A2B6034255C6D23A121B652243A53214B3344E3C8354A65244C6A86441
@@ -605,8 +555,8 @@ object form_main: Tform_main
     }
   end
   object menu_notebook: TPopupMenu
-    Left = 467
-    Top = 352
+    Left = 584
+    Top = 440
     object mn_notebook_new: TMenuItem
       Caption = '新建笔记本'
       OnClick = mn_notebook_newClick
@@ -631,8 +581,8 @@ object form_main: Tform_main
     end
   end
   object menu_main: TPopupMenu
-    Left = 467
-    Top = 218
+    Left = 584
+    Top = 273
     object MenuItem1: TMenuItem
       Caption = '选项'
     end
@@ -659,8 +609,8 @@ object form_main: Tform_main
   object image_list_toolbar: TImageList
     Height = 32
     Width = 32
-    Left = 582
-    Top = 218
+    Left = 728
+    Top = 273
     Bitmap = {
       4C7A040000002000000020000000D90500000000000078DAEDDADF6F14551407
       709EF4953FC1771EA8894685A05B0C1A929290F803F141AA8607A310311841BA
@@ -714,12 +664,12 @@ object form_main: Tform_main
   end
   object menu_font_name: TPopupMenu
     OnPopup = menu_font_namePopup
-    Left = 467
-    Top = 429
+    Left = 736
+    Top = 488
   end
   object mn_tab_ops: TPopupMenu
-    Left = 467
-    Top = 288
+    Left = 584
+    Top = 360
     object mn_tab_close_current: TMenuItem
       Caption = '关闭当前标签'
       OnClick = mn_tab_close_currentClick
@@ -737,8 +687,8 @@ object form_main: Tform_main
     end
   end
   object image_list_rich: TImageList
-    Left = 576
-    Top = 307
+    Left = 720
+    Top = 384
     Bitmap = {
       4C7A0D00000010000000100000008A0700000000000078DAED5A6B6C5445149E
       96CAA382AD411E420885184479CA1F8258480CF2435149345A058C010C143058
@@ -827,7 +777,26 @@ object form_main: Tform_main
       'ColorS=F0FBFF'
       'ColorT=A4A0A0'
     )
-    Left = 813
-    Top = 154
+    Left = 1016
+    Top = 193
+  end
+  object menu_note: TPopupMenu
+    Left = 584
+    Top = 544
+    object mn_note_open: TMenuItem
+      Caption = '在新标签打开笔记'
+      OnClick = mn_note_openClick
+    end
+    object Separator6: TMenuItem
+      Caption = '-'
+    end
+    object mn_note_rename: TMenuItem
+      Caption = '重命名笔记'
+      OnClick = mn_note_renameClick
+    end
+    object mn_note_delete: TMenuItem
+      Caption = '删除笔记'
+      OnClick = mn_note_deleteClick
+    end
   end
 end

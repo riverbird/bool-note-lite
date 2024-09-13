@@ -12,7 +12,7 @@ uses
   JvXPCore, JvXPBar, JvXPButtons, JvPageList, JvTabBar, JvTabBarXPPainter,
   JvNavigationPane, JvMarkupViewer, JvStrToHtml, JvHtmlParser, Types,
   fpjsondataset, SQLDB, ServiceManager, SQLite3Conn, LCLType, ColorBox,
-  HtmlView, uWVBrowser, SpkToolbar, spkt_Tab, spkt_Pane, spkt_Buttons,
+  HtmlView, SpkToolbar, spkt_Tab, spkt_Pane, spkt_Buttons,
   MarkdownProcessor;
 
 type
@@ -21,6 +21,9 @@ type
     ParentID: integer;
     Text: string;
   end;
+
+type
+  TNoteType = (ntText, ntMarkdown, ntCode, ntRich);
 
 type
 
@@ -37,9 +40,14 @@ type
     MenuItem2: TMenuItem;
     MenuItem3: TMenuItem;
     MenuItem4: TMenuItem;
+    mn_note_open: TMenuItem;
+    mn_note_rename: TMenuItem;
+    mn_note_delete: TMenuItem;
+    Separator6: TMenuItem;
     mn_tab_close_current: TMenuItem;
     mn_tab_close_other: TMenuItem;
     mn_tab_close_all: TMenuItem;
+    menu_note: TPopupMenu;
     Separator5: TMenuItem;
     mn_exit: TMenuItem;
     menu_font_name: TPopupMenu;
@@ -118,6 +126,9 @@ type
     procedure mn_notebook_newClick(Sender: TObject);
     procedure mn_notebook_refreshClick(Sender: TObject);
     procedure mn_notebook_renameClick(Sender: TObject);
+    procedure mn_note_deleteClick(Sender: TObject);
+    procedure mn_note_openClick(Sender: TObject);
+    procedure mn_note_renameClick(Sender: TObject);
     procedure mn_tab_close_allClick(Sender: TObject);
     procedure mn_tab_close_currentClick(Sender: TObject);
     procedure mn_tab_close_otherClick(Sender: TObject);
@@ -155,14 +166,19 @@ type
     procedure DeleteNotebook;
 
     procedure CreateTextNote;
+    procedure CreateMarkdownNote;
     procedure CreateCodeNote;
     procedure CreateRichNote;
-    procedure CreateMarkdownNote;
+
+    procedure RenameNote(note_id: integer; new_note_title: string);
+    procedure DeleteNote(note_id: integer);
 
     procedure BuildRichFormatToolbar(parent_control: TWinControl);
 
     procedure OpenNote(note_id: integer);
     procedure OpenTextEditor(str_title, str_content: string;
+      parent_control: TWinControl);
+    procedure OpenMarkdownEditor(str_title, str_content: string;
       parent_control: TWinControl);
     procedure OpenCodeEditor(str_title, str_content: string;
       parent_control: TWinControl);
@@ -170,9 +186,10 @@ type
       parent_control: TWinControl);
     function GetActiveEditor(): TComponent;
 
-    procedure SaveNote(note_id, notebook_id, note_type: integer;
+    procedure SaveNote(note_id, notebook_id: integer; note_type: TNoteType;
       note_title, note_content: string);
-    procedure AddNote(notebook_id, note_type: integer; note_title, note_content: string);
+    procedure AddNote(notebook_id: integer; note_type: TNoteType;
+      note_title, note_content: string);
     procedure UpdateNote(note_id: integer; note_title, note_content: string);
 
     procedure SetRichEditorFontStyle(edit_text: TRichMemo;
@@ -180,6 +197,14 @@ type
     procedure SetRichEditorAlignment(edit_text: TRichMemo; alignment: TParaAlignment);
     procedure SetRichEditorParaNumbering(edit_text: TRichMemo;
       list_style: TParaNumStyle);
+
+    procedure RenderMarkdown(edit_text: TMemo);
+
+    procedure ActionOpenNote;
+    procedure ActionRenameNote;
+    procedure ActionDeleteNote;
+
+    function FindTabByNoteId(note_id: Integer) :TJvTabBarItem;
   public
 
   end;
@@ -360,7 +385,7 @@ var
   item_summary: string;
 
   item_data: TStringList;
-  note_type: integer;
+  note_type: TNoteType;
 
   rect_summary: TRect;
   style: TTextStyle;
@@ -392,19 +417,19 @@ begin
     if item_data <> nil then
     begin
       if item_data.Count > 0 then
-        note_type := StrToInt(item_data[2])
+        note_type := TNoteType(StrToInt(item_data[2]))
       else
-        note_type := 0;
+        note_type := ntText;
     end
     else
-      note_type := 0;
+      note_type := ntText;
 
     note_icon := TBitmap.Create;
     case note_type of
-      0: self.image_list.GetBitmap(1, note_icon);
-      1: self.image_list.GetBitmap(2, note_icon);
-      2: self.image_list.GetBitmap(3, note_icon);
-      3: self.image_list.GetBitmap(4, note_icon);
+      ntText: self.image_list.GetBitmap(1, note_icon);
+      ntMarkdown: self.image_list.GetBitmap(2, note_icon);
+      ntCode: self.image_list.GetBitmap(3, note_icon);
+      ntRich: self.image_list.GetBitmap(4, note_icon);
       else
         self.image_list.GetBitmap(1, note_icon);
     end;
@@ -476,7 +501,7 @@ begin
   self.RefreshNoteList;
 end;
 
-procedure Tform_main.lb_notesClick(Sender: TObject);
+procedure Tform_main.ActionOpenNote;
 var
   item_data: TStringList;
   nav_data: TStringList;
@@ -514,6 +539,89 @@ begin
   end
   else
     spec_tab_item.Selected := True;
+end;
+
+function Tform_main.FindTabByNoteId(note_id: Integer) :TJvTabBarItem;
+var
+    spec_tab_item: TJvTabBarItem;
+begin
+  spec_tab_item := nil;
+
+  for i := 0 to self.nav_tab_bar.Tabs.Count - 1 do
+  begin
+    nav_data := TStringList(self.nav_tab_bar.Tabs[i].Data);
+    if nav_data.Count > 0 then
+    begin
+      if nav_data[0] = IntToStr(note_id) then
+      begin
+        spec_tab_item := self.nav_tab_bar.Tabs[i];
+        break;
+      end;
+    end;
+  end;
+  Result :=  spec_tab_item;
+end;
+
+procedure Tform_main.ActionRenameNote;
+var
+  item_data: TStringList;
+  nav_data: TStringList;
+  note_id: integer;
+  spec_tab_item: TJvTabBarItem;
+
+  old_note_title: string;
+  new_note_title: string;
+  idx: integer;
+begin
+  spec_tab_item := nil;
+  item_data := TStringList(lb_notes.Items.Objects[lb_notes.ItemIndex]);
+  if item_data = nil then
+    exit;
+  if item_data.Count <= 0 then
+    exit;
+  note_id := StrToInt(item_data[0]);
+  old_note_title := lb_notes.Items[lb_notes.ItemIndex];
+  idx := Pos('$', old_note_title);
+  old_note_title := old_note_title.Substring(0, idx - 1);
+  new_note_title := InputBox('重命名笔记',
+    '请输入新的笔记标题：', old_note_title);
+  if new_note_title = '' then
+    exit;
+
+  self.RenameNote(note_id, new_note_title);
+  self.RefreshNoteList;
+end;
+
+procedure Tform_main.ActionDeleteNote;
+var
+  item_data: TStringList;
+  nav_data: TStringList;
+  note_id: integer;
+  spec_tab_item: TJvTabBarItem;
+
+  old_note_title: string;
+  new_note_title: string;
+  idx: integer;
+begin
+  spec_tab_item := nil;
+  item_data := TStringList(lb_notes.Items.Objects[lb_notes.ItemIndex]);
+  if item_data = nil then
+    exit;
+  if item_data.Count <= 0 then
+    exit;
+  note_id := StrToInt(item_data[0]);
+  old_note_title := lb_notes.Items[lb_notes.ItemIndex];
+  idx := Pos('$', old_note_title);
+  old_note_title := old_note_title.Substring(0, idx - 1);
+  if MessageDlg('确认', Format('您是否要删除标题为(%s)的笔记?',
+    [old_note_title]), mtConfirmation, [mbYes, mbNo], 0) = mrYes then
+    self.DeleteNote(note_id);
+  self.RefreshNoteList;
+end;
+
+procedure Tform_main.lb_notesClick(Sender: TObject);
+begin
+  self.ActionOpenNote;
 end;
 
 procedure Tform_main.FormClick(Sender: TObject);
@@ -654,6 +762,8 @@ begin
       case sql_query_note.FieldByName('note_type').AsInteger of
         0: self.OpenTextEditor(sql_query_note.FieldByName('title').AsString,
             sql_query_note.FieldByName('content').AsString, new_page);
+        1: self.OpenMarkdownEditor(sql_query_note.FieldByName('title').AsString,
+            sql_query_note.FieldByName('content').AsString, new_page);
         2: self.OpenCodeEditor(sql_query_note.FieldByName('title').AsString,
             sql_query_note.FieldByName('content').AsString, new_page);
         3: self.OpenRichEditor(sql_query_note.FieldByName('title').AsString,
@@ -666,7 +776,7 @@ begin
     on E: Exception do
     begin
       sql_transaction.Rollback;
-      ShowMessage(Format('查询笔记发生错误:%s', [E.Message]));
+      ShowMessage(Format('打开笔记发生错误:%s', [E.Message]));
     end;
   end;
 
@@ -693,6 +803,46 @@ begin
   edit_text.ScrollBars := ssBoth;
   edit_text.TabStop := False;
   edit_text.Lines.Text := str_content;
+end;
+
+procedure Tform_main.OpenMarkdownEditor(str_title, str_content: string;
+  parent_control: TWinControl);
+var
+  edit_title: TEdit;
+  edit_text: TMemo;
+
+  splitter: TSplitter;
+  html_viewer: THtmlViewer;
+begin
+  edit_title := TEdit.Create(parent_control);
+  edit_title.Name := 'edit_title';
+  edit_title.Parent := parent_control;
+  edit_title.Align := alTop;
+  edit_title.Text := str_title;
+
+  edit_text := TMemo.Create(parent_control);
+  edit_text.Name := 'edit_text';
+  edit_text.Parent := parent_control;
+  edit_text.Align := alClient;
+  edit_text.ScrollBars := ssBoth;
+  edit_text.TabStop := False;
+  edit_text.Lines.Text := str_content;
+  edit_text.OnChange := @OnMarkdownEditorChange;
+
+  splitter := TSplitter.Create(parent_control);
+  splitter.Name := 'markdown_splitter';
+  splitter.Parent := parent_control;
+  splitter.Width := 2;
+  splitter.Align := alRight;
+
+  html_viewer := THtmlViewer.Create(parent_control);
+  html_viewer.Name := 'html_viewer';
+  html_viewer.Parent := parent_control;
+  html_viewer.Align := alRight;
+  html_viewer.Width := 350;
+  html_viewer.DefBackground := clWhite;
+
+  self.RenderMarkdown(edit_text);
 end;
 
 procedure Tform_main.OpenCodeEditor(str_title, str_content: string;
@@ -736,6 +886,9 @@ begin
   edit_text.TabStop := False;
   edit_text.OnSelectionChange := @OnRichMemoSelectionChange;
   edit_text.Rtf := str_content;
+
+  spk_tab_rich.Visible := True;
+  spk_toolbar.TabIndex := 1;
 end;
 
 procedure Tform_main.CreateRichNote;
@@ -792,6 +945,7 @@ begin
   new_tabbar.Data := note_data;
 
   spk_tab_rich.Visible := True;
+  spk_toolbar.TabIndex := 1;
 end;
 
 procedure Tform_main.CreateMarkdownNote;
@@ -802,8 +956,8 @@ var
   edit_title: TEdit;
   edit_text: TMemo;
   //html_viewer :TJvMarkupViewer;
-  splitter :TSplitter;
-  html_viewer :THtmlViewer;
+  splitter: TSplitter;
+  html_viewer: THtmlViewer;
 
   notebook_id: integer;
   note_list_text: string;
@@ -817,7 +971,7 @@ begin
     ShowMessage('请先选择要保存的笔记本。');
     exit;
   end;
-  notebook_id := Integer(selected_node.Data);
+  notebook_id := integer(selected_node.Data);
 
   new_tabbar := self.nav_tab_bar.AddTab('新建Markdown笔记');
   new_page := self.nav_page_list.Pages[new_tabbar.Index];
@@ -839,17 +993,17 @@ begin
   edit_text.OnChange := @OnMarkdownEditorChange;
 
   splitter := TSplitter.Create(new_page);
-  splitter.Name:= 'markdown_splitter';
+  splitter.Name := 'markdown_splitter';
   splitter.Parent := new_page;
-  splitter.Width:= 2;
-  splitter.Align:= alRight;
+  splitter.Width := 2;
+  splitter.Align := alRight;
 
   html_viewer := THtmlViewer.Create(new_page);
-  html_viewer.Name:= 'html_viewer';
+  html_viewer.Name := 'html_viewer';
   html_viewer.Parent := new_page;
-  html_viewer.Align:= alRight;
-  html_viewer.Width:= 350;
-  html_viewer.DefBackground:= clWhite;
+  html_viewer.Align := alRight;
+  html_viewer.Width := 350;
+  html_viewer.DefBackground := clWhite;
 
   self.nav_page_list.ActivePageIndex := new_page.PageIndex;
   note_list_text := Format('新建Markdown笔记$%s$%s',
@@ -857,33 +1011,41 @@ begin
   lb_notes.Items.Insert(0, note_list_text);
 
   note_data := TStringList.Create;
-  TStringList(note_data).Add('1');
+  TStringList(note_data).Add('0');
   TStringList(note_data).Add(IntToStr(notebook_id));
-  TStringList(note_data).Add('3');
+  TStringList(note_data).Add('1');
   new_tabbar.Data := note_data;
 
   spk_tab_rich.Visible := False;
 end;
 
-procedure Tform_main.OnMarkdownEditorChange(Sender: TObject);
+procedure Tform_main.RenderMarkdown(edit_text: TMemo);
 var
   md: TMarkdownProcessor;
-  html_viewer :TComponent;
+  html_viewer: TComponent;
 
   md_str: string;
   html: string;
 begin
-  html_viewer := nav_page_list.Pages[self.nav_tab_bar.SelectedTab.Index].findcomponent('html_viewer') as THtmlViewer;
+  html_viewer := nav_page_list.Pages[self.nav_tab_bar.SelectedTab.Index].findcomponent(
+    'html_viewer') as THtmlViewer;
+  if html_viewer = nil then
+    exit;
 
   md := TMarkdownProcessor.createDialect(mdDaringFireball);
   md.AllowUnsafe := True;
-  md_str := TMemo(Sender).Lines.Text;
+  md_str := edit_text.Lines.Text;
   try
     html := md.process(md_str);
     THtmlViewer(html_viewer).LoadFromString(html);
   finally
     md.Free;
   end;
+end;
+
+procedure Tform_main.OnMarkdownEditorChange(Sender: TObject);
+begin
+  self.RenderMarkdown(TMemo(Sender));
 end;
 
 procedure Tform_main.BuildRichFormatToolbar(parent_control: TWinControl);
@@ -962,7 +1124,7 @@ begin
   note_data := TStringList.Create;
   TStringList(note_data).Add('0');
   TStringList(note_data).Add(IntToStr(notebook_id));
-  TStringList(note_data).Add('0');
+  TStringList(note_data).Add(IntToStr(integer(ntText)));
   new_tabbar.Data := note_data;
 end;
 
@@ -997,6 +1159,22 @@ begin
     sql_query.Free;
   end;
   self.RefreshNotebook;
+end;
+
+procedure Tform_main.DeleteNote(note_id: integer);
+var
+  sql_query: TSQLQuery;
+begin
+  sql_query := TSQLQuery.Create(nil);
+  try
+    sql_query.SQLConnection := sqlite3_connection;
+    sql_query.SQL.Text := Format('delete from note where id = %d;', [note_id]);
+    sql_query.ExecSQL;
+    sql_transaction.Commit;
+  finally
+    sql_query.Close;
+    sql_query.Free;
+  end;
 end;
 
 procedure Tform_main.mn_notebook_newClick(Sender: TObject);
@@ -1052,8 +1230,8 @@ begin
 end;
 
 
-procedure Tform_main.SaveNote(note_id, notebook_id, note_type: integer;
-  note_title, note_content: string);
+procedure Tform_main.SaveNote(note_id, notebook_id: integer;
+  note_type: TNoteType; note_title, note_content: string);
 begin
   if note_id = 0 then
     self.AddNote(notebook_id, note_type, note_title, note_content)
@@ -1061,7 +1239,7 @@ begin
     self.UpdateNote(note_id, note_title, note_content);
 end;
 
-procedure Tform_main.AddNote(notebook_id, note_type: integer;
+procedure Tform_main.AddNote(notebook_id: integer; note_type: TNoteType;
   note_title, note_content: string);
 var
   sql: string;
@@ -1076,7 +1254,7 @@ begin
       ' :title, :content, :create_time, :update_time);';
     sql_query_insert.SQL.Text := sql;
     sql_query_insert.ParamByName('notebook_id').AsInteger := notebook_id;
-    sql_query_insert.ParamByName('note_type').AsInteger := note_type;
+    sql_query_insert.ParamByName('note_type').AsInteger := integer(note_type);
     sql_query_insert.ParamByName('title').AsString := note_title;
     sql_query_insert.ParamByName('content').AsString := note_content;
     sql_query_insert.ParamByName('create_time').AsString :=
@@ -1144,6 +1322,21 @@ begin
   self.RenameNotebook;
 end;
 
+procedure Tform_main.mn_note_deleteClick(Sender: TObject);
+begin
+  self.ActionDeleteNote;
+end;
+
+procedure Tform_main.mn_note_openClick(Sender: TObject);
+begin
+  self.ActionOpenNote;
+end;
+
+procedure Tform_main.mn_note_renameClick(Sender: TObject);
+begin
+  self.ActionRenameNote;
+end;
+
 procedure Tform_main.mn_tab_close_allClick(Sender: TObject);
 var
   i: integer;
@@ -1167,6 +1360,25 @@ begin
   begin
     if self.nav_tab_bar.Tabs[i] <> self.nav_tab_bar.SelectedTab then
       self.nav_tab_bar.CloseTab(self.nav_tab_bar.Tabs[i]);
+  end;
+end;
+
+procedure Tform_main.RenameNote(note_id: integer; new_note_title: string);
+var
+  sql_query: TSQLQuery;
+  sql: string;
+begin
+  sql_query := TSQLQuery.Create(nil);
+  try
+    sql_query.SQLConnection := sqlite3_connection;
+    sql := Format('update note set title = "%s" where id = %d;',
+      [new_note_title, note_id]);
+    sql_query.SQL.Text := sql;
+    sql_query.ExecSQL;
+    sql_transaction.Commit;
+  finally
+    sql_query.Close;
+    sql_query.Free;
   end;
 end;
 
@@ -1210,7 +1422,8 @@ var
   selected_node: TTreeNode;
 
   nav_data: TObject;
-  note_id, notebook_id, note_type: integer;
+  note_id, notebook_id: integer;
+  note_type: TNoteType;
 begin
   nav_data := self.nav_tab_bar.SelectedTab.Data;
   if TStringList(nav_data).Count = 0 then
@@ -1220,24 +1433,28 @@ begin
   end;
   note_id := StrToInt(TStringList(nav_data)[0]);
   notebook_id := StrToInt(TStringList(nav_data)[1]);
-  note_type := StrToInt(TStringList(nav_data)[2]);
+  note_type := TNoteType(StrToInt(TStringList(nav_data)[2]));
 
   edit_title := nav_page_list.Pages[Item.Index].findcomponent('edit_title') as TEdit;
   str_title := edit_title.Text;
 
   case note_type of
-    0:
+    ntText:
     begin
       edit_text := nav_page_list.Pages[Item.Index].findcomponent('edit_text');
       str_content := TMemo(edit_text).Lines.Text;
     end;
-    2:
+    ntMarkdown:
+    begin
+      edit_text := nav_page_list.Pages[Item.Index].findcomponent('edit_text');
+      str_content := TMemo(edit_text).Lines.Text;
+    end;
+    ntCode:
     begin
       edit_text := nav_page_list.Pages[Item.Index].findcomponent('edit_text');
       str_content := TSynEdit(edit_text).Lines.Text;
-      spk_tab_rich.Visible := False;
     end;
-    3:
+    ntRich:
     begin
       edit_text := nav_page_list.Pages[Item.Index].findcomponent('edit_text');
       //str_content := TRichMemo(edit_text).Lines.Text;
@@ -1258,7 +1475,7 @@ begin
     if nav_data <> nil then
     begin
       note_type := StrToInt(TStringList(nav_data)[2]);
-      if note_type = 3 then
+      if note_type = integer(ntRich) then
       begin
         spk_tab_rich.Visible := True;
         spk_toolbar.TabIndex := 1;
