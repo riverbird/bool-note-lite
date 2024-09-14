@@ -1,52 +1,55 @@
 object form_main: Tform_main
   Left = 368
-  Height = 576
+  Height = 720
   Top = 32
-  Width = 931
+  Width = 1164
   Caption = '布尔笔记Lite'
-  ClientHeight = 576
-  ClientWidth = 931
+  ClientHeight = 720
+  ClientWidth = 1164
+  DesignTimePPI = 120
   OnClick = FormClick
+  OnClose = FormClose
   OnCreate = FormCreate
   OnShow = FormShow
   Position = poDesktopCenter
   object pnl_notebook: TJvPanel
     Left = 0
-    Height = 455
-    Top = 96
-    Width = 192
+    Height = 550
+    Top = 139
+    Width = 240
     Align = alLeft
     TabOrder = 0
     object tv_notebook: TTreeView
       Left = 1
-      Height = 453
+      Height = 548
       Top = 1
-      Width = 190
+      Width = 238
       Align = alClient
       Images = image_list
       PopupMenu = menu_notebook
       TabOrder = 0
+      OnChange = tv_notebookChange
       OnCustomDraw = tv_notebookCustomDraw
     end
   end
   object Splitter1: TSplitter
-    Left = 192
-    Height = 455
-    Top = 96
-    Width = 6
+    Left = 240
+    Height = 550
+    Top = 139
+    Width = 8
   end
   object JvPanel1: TJvPanel
-    Left = 198
-    Height = 455
-    Top = 96
-    Width = 214
+    Left = 248
+    Height = 550
+    Top = 139
+    Width = 268
     Align = alLeft
     TabOrder = 2
     object btn_new_note: TJvNavPanelButton
       Left = 1
-      Height = 31
+      Height = 39
       Top = 1
-      Width = 212
+      Width = 266
       Align = alTop
       Caption = '新建笔记'
       DropDownMenu = menu_new_note
@@ -77,13 +80,13 @@ object form_main: Tform_main
     end
     object lb_notes: TListBox
       Left = 1
-      Height = 397
-      Top = 57
-      Width = 212
+      Height = 481
+      Top = 68
+      Width = 266
       Align = alClient
       Color = 15790320
       DoubleBuffered = True
-      ItemHeight = 96
+      ItemHeight = 120
       Options = []
       ParentDoubleBuffered = False
       PopupMenu = menu_note
@@ -95,64 +98,67 @@ object form_main: Tform_main
     end
     object edit_search: TEdit
       Left = 1
-      Height = 25
-      Top = 32
-      Width = 212
+      Height = 28
+      Top = 40
+      Width = 266
       Align = alTop
       TabOrder = 1
       OnKeyPress = edit_searchKeyPress
     end
   end
   object Splitter2: TSplitter
-    Left = 412
-    Height = 455
-    Top = 96
-    Width = 5
+    Left = 516
+    Height = 550
+    Top = 139
+    Width = 6
   end
   object JvPanel2: TJvPanel
-    Left = 417
-    Height = 455
-    Top = 96
-    Width = 514
+    Left = 522
+    Height = 550
+    Top = 139
+    Width = 642
     Align = alClient
     TabOrder = 4
     object nav_tab_bar: TJvTabBar
       Left = 1
-      Height = 25
+      Height = 31
       Top = 1
-      Width = 512
+      Width = 640
       AutoSize = False
       ParentShowHint = False
       PopupMenu = mn_tab_ops
       ShowHint = True
+      Margin = 8
       PageListTabLink = True
       PageList = nav_page_list
+      Images = image_list
       Tabs = <>
       OnTabClosing = nav_tab_barTabClosing
+      OnTabClosed = nav_tab_barTabClosed
       OnTabSelected = nav_tab_barTabSelected
     end
     object nav_page_list: TJvPageList
       Left = 1
-      Height = 428
-      Top = 26
-      Width = 512
+      Height = 517
+      Top = 32
+      Width = 640
       PropagateEnable = False
       Align = alClient
     end
   end
   object status_bar: TStatusBar
     Left = 0
-    Height = 25
-    Top = 551
-    Width = 931
+    Height = 31
+    Top = 689
+    Width = 1164
     AutoSize = False
     Panels = <>
   end
   object spk_toolbar: TSpkToolbar
     Left = 0
-    Height = 96
+    Height = 139
     Top = 0
-    Width = 931
+    Width = 1164
     Color = clWhite
     Style = spkMetroLight
     Appearance.Tab.TabHeaderFont.Color = 9787178
@@ -638,52 +644,60 @@ object form_main: Tform_main
       object SpkPane5: TSpkPane
         Caption = '插入元素'
         Items = (
-          'SpkSmallButton5'
-          'SpkSmallButton6'
-          'SpkSmallButton7'
-          'SpkSmallButton8'
-          'SpkSmallButton9'
-          'SpkSmallButton10'
-          'SpkSmallButton11'
-          'SpkSmallButton12'
+          'spk_btn_md_todo'
+          'spk_btn_md_line'
+          'spk_btn_md_quote'
+          'spk_btn_md_hyperlink'
+          'spk_btn_md_table'
+          'spk_btn_md_image'
+          'spk_btn_md_code_line'
+          'spk_btn_md_code_block'
         )
-        object SpkSmallButton5: TSpkSmallButton
-          Caption = 'Button'
+        object spk_btn_md_todo: TSpkSmallButton
+          Caption = '待办事项'
+          OnClick = spk_btn_md_todoClick
           ImageIndex = 15
           ShowCaption = False
         end
-        object SpkSmallButton6: TSpkSmallButton
-          Caption = 'Button'
+        object spk_btn_md_line: TSpkSmallButton
+          Caption = '横线'
+          OnClick = spk_btn_md_lineClick
           ImageIndex = 16
           ShowCaption = False
         end
-        object SpkSmallButton7: TSpkSmallButton
-          Caption = 'Button'
+        object spk_btn_md_quote: TSpkSmallButton
+          Caption = '引用'
+          OnClick = spk_btn_md_quoteClick
           ImageIndex = 17
           ShowCaption = False
         end
-        object SpkSmallButton8: TSpkSmallButton
-          Caption = 'Button'
+        object spk_btn_md_hyperlink: TSpkSmallButton
+          Caption = '超级链接'
+          OnClick = spk_btn_md_hyperlinkClick
           ImageIndex = 18
           ShowCaption = False
         end
-        object SpkSmallButton9: TSpkSmallButton
-          Caption = 'Button'
+        object spk_btn_md_table: TSpkSmallButton
+          Caption = '表格'
+          OnClick = spk_btn_md_tableClick
           ImageIndex = 19
           ShowCaption = False
         end
-        object SpkSmallButton10: TSpkSmallButton
-          Caption = 'Button'
+        object spk_btn_md_image: TSpkSmallButton
+          Caption = '图片'
+          OnClick = spk_btn_md_imageClick
           ImageIndex = 20
           ShowCaption = False
         end
-        object SpkSmallButton11: TSpkSmallButton
-          Caption = 'Button'
+        object spk_btn_md_code_line: TSpkSmallButton
+          Caption = '代码'
+          OnClick = spk_btn_md_code_lineClick
           ImageIndex = 21
           ShowCaption = False
         end
-        object SpkSmallButton12: TSpkSmallButton
-          Caption = 'Button'
+        object spk_btn_md_code_block: TSpkSmallButton
+          Caption = '代码块'
+          OnClick = spk_btn_md_code_blockClick
           ImageIndex = 22
           ShowCaption = False
         end
@@ -691,8 +705,8 @@ object form_main: Tform_main
     end
   end
   object menu_new_note: TPopupMenu
-    Left = 467
-    Top = 147
+    Left = 584
+    Top = 184
     object mn_new_text_note: TMenuItem
       Caption = '新建文本笔记'
       OnClick = mn_new_text_noteClick
@@ -716,8 +730,8 @@ object form_main: Tform_main
     Transaction = sql_transaction
     Params = <>
     Macros = <>
-    Left = 691
-    Top = 218
+    Left = 864
+    Top = 273
   end
   object sqlite3_connection: TSQLite3Connection
     Connected = False
@@ -725,51 +739,69 @@ object form_main: Tform_main
     KeepConnection = False
     Transaction = sql_transaction
     AlwaysUseBigint = False
-    Left = 691
-    Top = 147
+    Left = 864
+    Top = 184
   end
   object sql_transaction: TSQLTransaction
     Active = False
     Database = sqlite3_connection
-    Left = 691
-    Top = 294
+    Left = 864
+    Top = 368
   end
   object image_list: TImageList
-    Left = 582
-    Top = 154
+    Left = 728
+    Top = 193
     Bitmap = {
-      4C7A060000001000000010000000320300000000000078DAED974D68134114C7
-      03ED318A7A90223D5A4DC19BD68AC941D083DD5E6CDA9C2B28D26A4B730C3697
-      62DB8884A864238285963659939083202A2AC596464AFDC08A8888DE2CD86BB1
-      A7227DBE97CCA493757732D9FA514216FE6476E6FDDEBECCBC373BEB72ED806B
-      5F7383AB2DA0A10225ED6DDEADCC5FC98EBAA600CA14FBB6A8EAC31DCA660F2D
-      01785EA9096D7FEEB91CEBE5FC81F16C5695E522A6C4471CF0913AFFC7F8F1EC
-      98037E8CF38DFB9B1B769D0E68A880A234641A5D3574A567F4A891BA3369A791
-      D0A057C61BC90418493D7F3FA94F9985635F513F643E88EFEED2CE5B8D311F20
-      F321F2DD7ECD8BEA6DF5B41C34F1B63E449EDB9BEF451FD5C42F5E6443B6323E
-      3313BF609E7FEA53E6A7E317CD6B407DAAFC76E3B7982FA03E551ED7CE47ED32
-      61DFDF8EDF48251664355014DA58F0E99978D42AF7AD44B6B5B477606E46CDEB
-      5D4919610E8AF9A2E77F5B731BF17D46E4C5FB4A97D99EDFB37DA3BB942B7EED
-      2CF5519BF612DA53643CCFFBF070F0262A6897F715F855619ED6ABE549F4ECF0
-      F0D02DE17F7978DEE26F1C7F7332DE6A9ED8FF591F090DF824F3E7E3755AAA63
-      E13E70AEA34916FF76D60F63CBD3FAA8886C453EED207F6BAD866BB5FE035D1D
-      4771CD7B54EABF50E7AD2D6E5493F05E58C6B3D104F5D1988CA7F114E6163273
-      C5FCEF3C52782FF93B4F511F8D918D75FEEA39C6AEA28DA7587343D7F17E85C5
-      E5A1B1A28D9EB3E28D22FF1D6D0FB3D857D0C7A8C81B363C8F9FF998F3FBB533
-      2C760FF3356748E237CF1FD607D5E41B6EA3327FA6F7740FEE17C7EAF5BF33CE
-      FFA8385FBF6ACFFFFCBDC8F3BFDAF3FF967F7B1FAA3CF751E9FCCDCFDBA5F338
-      DB9FC25783132AE75FBBFC563D3F93E83B85E484A77D8BBE5398961DF0C0F682
-      7CB5E7F7C2F7472AA1B3BDC04DED7FF9FD513FFFFFFFCBE83FB196BAD4B649A2
-      76B53C71F0250FF0791EA8ED88FF340BF0F19973FEC36380F70F9578F1FF9232
-      83BE0D78F700E06D0E3203DE0D71CCE86F5F933D8F73F03A03B09402589C0678
-      3909B0700F60FEAE653C05BE02072F7480D9DB963CC554163FC6CCB9CCC0C9F2
-      F8FBDAD794E64FF23C25FE790CE0E90DE7FC9308C0A36B8E78A3EFF856FE627B
-      A7D6D92FE0CAD6FC
+      4C7A070000001000000010000000890500000000000078DAED977F4C535714C7
+      89F08746865207330BD1442794608C648064343ADC12674D0C14FAB74BB62CBA
+      6184B13F10F00F446510025B28CB0C2625403BDAB0858CE9E6D0881135ED2895
+      214C2C480593F16B0945B2F555E8D93DAFEFD6C7F3F5F15AF783106EF2CDBBEF
+      BEFB39EFDC73CFBDEFBEB0B015501471E161A95A3591D6AFE8B828D9FC27E673
+      618D004B54337E57AE8DC822B339DE02A0B4CA13E9BBB0F9E39A63947FFD82D9
+      2C97A542C6CF5784C057ACF1FF187FC17C3E04FE3CE52362E3C25F7947AB26D2
+      CA949A301161ABA8B436EBAA8D86AFF48154567432438A37B6D483B145D7FD4D
+      8BAE5128F26C98E8A9940DE473B2D5EF8B3DE36C80940D3E9FA35167101D4B54
+      EE7A43C007B4C1E7697FE13DDF4630FEF30BF6C1BE52BCA9B9EE0361FCB14D36
+      DF54F7A1700EB04D2EFFB2FE8BC40BB04D2E4FE64E85F525226DFFB6FF4643FD
+      2DA935E013E923C2B736D7558BE5BE98B0EF6ADA3B486E560BE77B39997831F0
+      E58BAEFB85390F20BACFF079FEFD7245D89FDE73FB468E3F5734EAF7B00DEBB8
+      97E09E22C5D3BC2F2DC9AF25CA0F94F7CBF013BC38CD07CBA3F0DDA525A7BEE0
+      8D4B49F3965CEBC8B54D8A178B13379EF9B2A23C9544FC54749DFAD731EF5E9B
+      7578AB94FF2F337FC4B76E9C1F39C2BE7CBE3584FC5D6D6B78B5AE7F6DF6E137
+      C99CE7CA59FFEC3A4FDC1549B495F75DB847CE4697B00D9F49F1F8DC40728B30
+      5DBEFC3FB29BFD2E698EBC8D6DF80CFB88E7AFAE8D6327481FA56FCD9DFA9CDC
+      3FE1FC52E2335F1F5D9B186FF4F1BF93BE099CEF4F888D737CDE1880A7FE7336
+      BA341AF5BB9CEF4ACE569751C27F61FCC8FAC035D943FBC8899FE03B9D4BF68B
+      94B5F5BF32CEFF447574FE823DFFD3EF22CDFF60CFFFCFED07B62197A736963B
+      7FD3F3B6FF3CCEED4FA5C5F997E49C7F03E5B7DCF3330AFF5350A1F0B86FE17F
+      0AA77B21F0C0ED05DDC19EDFD9FF0F43BD8EDB0B22B1FE5FFE7FAC9DFFFFFF62
+      3C91EE327C94EA45613D581E397074030CDD04AC87C4FF761D60E0E7D0F9FE2B
+      007D1DB278FE7851A6932A0FD8DB016C6D60CACBF0F09F194FEC7349BD8F72F0
+      8B09C06200B8DB04705B0F70AB01E0E6D7A2FEB0FC321CDCD0015CFF5294479F
+      96F84F7CA69C29EFADA5FE1FDFE792153F89F7C9E23B6B00AE5685CEFF580170
+      B93C24DE783CED79FE92FA4A5D6700F082EC76D87CFF3EE4101570CAC136B1BE
+      7CF5F7C36B36DB62B3DDEE759B4CF3B35555339ECACA298FC1303B6BB72FBA2D
+      164F535F1FC48AB18383B0BBB7D73B5D53E3623233C72135751492931D909434
+      003B76F4407CBC05CACAC6989E9E8529EC2B7C2FB205057F780F1C9884830767
+      00AFE9E963AC0DA5F257D8BEDD02B1B15D909BDBE7451B0E07C450DE665B68AE
+      AD9D6390D16A9FC2C58B0CB9CEC1FEFD13AC1F2AD503387B760C12126E4354D4
+      4F505A3ACC58AD0B8D3456385EF43933731A1A1A3C80C5E95C84ACAC19387468
+      1C1C0E37DB76E6CC086CDA7415148A0EE8ED5D708F905B8C2D89952B2DCD09BE
+      F7CFB12C96C78F9FC1E8A8CFDED0D09F641C77D8F747447C077AFDA48BC4217B
+      60003EABAC9CF6E03871BC6803DFEB743E035A9C4E0652527A2126E6066CDC78
+      19D6AD6B83D3A71F3284FD94A8B0A26292C138A30D1C2FFAFCE811C3E3DDB077
+      AF15A2A33B61C3860EF2ED324371F143067383C45E43E6D7B573A78D8D7346C6
+      03FF784746DC303CFC175B1F1C9C876DDB3A213CFC5B96A7FEFBE2B7E8C6F9C5
+      392A2F1FF38F3739D9067BF65858164B61613FCB4645B5FBE38773807985B981
+      E3C318619C1313EFB0E35528AE11BBD75856A168E77C77B8C9FCE9E9FC634E62
+      4E68B57D5E8C2F5564E41558BFFE7BBFCFA8A3472D983F934343F0AA307FD146
+      49C930B365CB0F2C8371A61CFA4C9EB99125314F125B03989398573836BD7E6A
+      96CC910785756CB35A3D7AE17BC58471C1D8D2F58B751A2BA1FE067CA9A0B3
     }
   end
   object menu_notebook: TPopupMenu
-    Left = 467
-    Top = 352
+    Left = 576
+    Top = 464
     object mn_notebook_new: TMenuItem
       Caption = '新建笔记本'
       OnClick = mn_notebook_newClick
@@ -788,28 +820,40 @@ object form_main: Tform_main
     object Separator4: TMenuItem
       Caption = '-'
     end
+    object mn_notebook_set_default: TMenuItem
+      Caption = '设为默认'
+      OnClick = mn_notebook_set_defaultClick
+    end
+    object Separator7: TMenuItem
+      Caption = '-'
+    end
     object mn_notebook_refresh: TMenuItem
       Caption = '刷新'
       OnClick = mn_notebook_refreshClick
     end
   end
   object menu_main: TPopupMenu
-    Left = 467
-    Top = 218
-    object MenuItem1: TMenuItem
+    Left = 584
+    Top = 273
+    object mn_file_option: TMenuItem
       Caption = '选项'
+      Visible = False
     end
     object Separator1: TMenuItem
       Caption = '-'
+      Visible = False
     end
-    object MenuItem2: TMenuItem
+    object mn_about: TMenuItem
       Caption = '关于布尔笔记Lite'
+      OnClick = mn_aboutClick
     end
-    object MenuItem3: TMenuItem
+    object mn_visit_website: TMenuItem
       Caption = '访问官网'
+      OnClick = mn_visit_websiteClick
     end
-    object MenuItem4: TMenuItem
+    object mn_visit_boolnote: TMenuItem
       Caption = '访问布尔笔记'
+      OnClick = mn_visit_boolnoteClick
     end
     object Separator2: TMenuItem
       Caption = '-'
@@ -822,8 +866,8 @@ object form_main: Tform_main
   object image_list_toolbar: TImageList
     Height = 32
     Width = 32
-    Left = 582
-    Top = 218
+    Left = 728
+    Top = 273
     Bitmap = {
       4C7A040000002000000020000000D90500000000000078DAEDDADF6F14551407
       709EF4953FC1771EA8894685A05B0C1A929290F803F141AA8607A310311841BA
@@ -878,12 +922,12 @@ object form_main: Tform_main
   object menu_font_name: TPopupMenu
     OnPopup = menu_font_namePopup
     OnClose = menu_font_nameClose
-    Left = 582
-    Top = 390
+    Left = 720
+    Top = 464
   end
   object mn_tab_ops: TPopupMenu
-    Left = 467
-    Top = 288
+    Left = 584
+    Top = 360
     object mn_tab_close_current: TMenuItem
       Caption = '关闭当前标签'
       OnClick = mn_tab_close_currentClick
@@ -901,8 +945,8 @@ object form_main: Tform_main
     end
   end
   object image_list_rich: TImageList
-    Left = 576
-    Top = 307
+    Left = 720
+    Top = 368
     Bitmap = {
       4C7A170000001000000010000000720F00000000000078DAED5C097C4DC71A9F
       C456A9A20F89E5E759DE7B6D15B1B5BF14459768DF6B297DAAB5F6B5B4225409
@@ -1055,12 +1099,12 @@ object form_main: Tform_main
       'ColorS=F0FBFF'
       'ColorT=A4A0A0'
     )
-    Left = 813
-    Top = 154
+    Left = 1016
+    Top = 184
   end
   object menu_note: TPopupMenu
-    Left = 467
-    Top = 435
+    Left = 576
+    Top = 552
     object mn_note_open: TMenuItem
       Caption = '在新标签打开笔记'
       OnClick = mn_note_openClick
@@ -1078,8 +1122,8 @@ object form_main: Tform_main
     end
   end
   object menu_font_size: TPopupMenu
-    Left = 582
-    Top = 472
+    Left = 720
+    Top = 544
     object MenuItem5: TMenuItem
       Caption = '8'
     end
@@ -1127,8 +1171,8 @@ object form_main: Tform_main
     end
   end
   object menu_head: TPopupMenu
-    Left = 685
-    Top = 370
+    Left = 856
+    Top = 463
     object mn_md_head1: TMenuItem
       Caption = 'H1'
       OnClick = mn_md_head1Click
@@ -1180,7 +1224,7 @@ object form_main: Tform_main
     Fonts.HeaderFont.Name = 'Arial'
     Fonts.HeaderFont.Style = [fsBold]
     Theme = nptCustom
-    Left = 808
-    Top = 264
+    Left = 856
+    Top = 544
   end
 end

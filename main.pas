@@ -8,12 +8,12 @@ uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, Menus, ComCtrls,
   ExtCtrls, StdCtrls, RTTICtrls, SynEdit, IpHtml, BCListBox,
   BGRACustomDrawn, BGRATheme,
-   RichMemo, JvPanel, DB,
+  RichMemo, JvPanel, DB,
   JvPageList, JvTabBar,
   JvNavigationPane, JvStrToHtml, Types,
   SQLDB, SQLite3Conn, LCLType,
   HtmlView, SpkToolbar, spkt_Tab, spkt_Pane, spkt_Buttons,
-  MarkdownProcessor;
+  MarkdownProcessor, lclintf, inifiles, about;
 
 type
   TDataRecord = record
@@ -36,8 +36,10 @@ type
     image_list_toolbar: TImageList;
     image_list: TImageList;
     btn_new_note: TJvNavPanelButton;
+    mn_notebook_set_default: TMenuItem;
+    Separator7: TMenuItem;
     nav_panel_style_manager: TJvNavPaneStyleManager;
-    MenuItem1: TMenuItem;
+    mn_file_option: TMenuItem;
     MenuItem10: TMenuItem;
     MenuItem11: TMenuItem;
     MenuItem12: TMenuItem;
@@ -48,15 +50,15 @@ type
     MenuItem17: TMenuItem;
     MenuItem18: TMenuItem;
     MenuItem19: TMenuItem;
-    MenuItem2: TMenuItem;
+    mn_about: TMenuItem;
     mn_md_head1: TMenuItem;
     mn_md_head2: TMenuItem;
     mn_md_head3: TMenuItem;
     mn_md_head4: TMenuItem;
     mn_md_head5: TMenuItem;
     mn_md_head6: TMenuItem;
-    MenuItem3: TMenuItem;
-    MenuItem4: TMenuItem;
+    mn_visit_website: TMenuItem;
+    mn_visit_boolnote: TMenuItem;
     MenuItem5: TMenuItem;
     MenuItem6: TMenuItem;
     MenuItem7: TMenuItem;
@@ -106,17 +108,17 @@ type
     SpkPane4: TSpkPane;
     SpkPane5: TSpkPane;
     spk_btn_md_superscript: TSpkSmallButton;
-    SpkSmallButton10: TSpkSmallButton;
-    SpkSmallButton11: TSpkSmallButton;
-    SpkSmallButton12: TSpkSmallButton;
+    spk_btn_md_image: TSpkSmallButton;
+    spk_btn_md_code_line: TSpkSmallButton;
+    spk_btn_md_code_block: TSpkSmallButton;
     spk_btn_md_subscript: TSpkSmallButton;
     spk_btn_md_unorderedlist: TSpkSmallButton;
     spk_btn_md_orderedlist: TSpkSmallButton;
-    SpkSmallButton5: TSpkSmallButton;
-    SpkSmallButton6: TSpkSmallButton;
-    SpkSmallButton7: TSpkSmallButton;
-    SpkSmallButton8: TSpkSmallButton;
-    SpkSmallButton9: TSpkSmallButton;
+    spk_btn_md_todo: TSpkSmallButton;
+    spk_btn_md_line: TSpkSmallButton;
+    spk_btn_md_quote: TSpkSmallButton;
+    spk_btn_md_hyperlink: TSpkSmallButton;
+    spk_btn_md_table: TSpkSmallButton;
     spk_btn_md_head: TSpkSmallButton;
     spk_btn_md_bold: TSpkSmallButton;
     spk_btn_md_italic: TSpkSmallButton;
@@ -154,6 +156,7 @@ type
     procedure BCDEdit1Change(Sender: TObject);
     procedure edit_searchKeyPress(Sender: TObject; var Key: char);
     procedure FormClick(Sender: TObject);
+    procedure FormClose(Sender: TObject; var CloseAction: TCloseAction);
     procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
     procedure lb_notesClick(Sender: TObject);
@@ -162,6 +165,7 @@ type
     procedure lb_notesSelectionChange(Sender: TObject; User: boolean);
     procedure menu_font_nameClose(Sender: TObject);
     procedure menu_font_namePopup(Sender: TObject);
+    procedure mn_aboutClick(Sender: TObject);
     procedure mn_exitClick(Sender: TObject);
     procedure mn_md_head1Click(Sender: TObject);
     procedure mn_md_head2Click(Sender: TObject);
@@ -177,12 +181,16 @@ type
     procedure mn_notebook_newClick(Sender: TObject);
     procedure mn_notebook_refreshClick(Sender: TObject);
     procedure mn_notebook_renameClick(Sender: TObject);
+    procedure mn_notebook_set_defaultClick(Sender: TObject);
     procedure mn_note_deleteClick(Sender: TObject);
     procedure mn_note_openClick(Sender: TObject);
     procedure mn_note_renameClick(Sender: TObject);
     procedure mn_tab_close_allClick(Sender: TObject);
     procedure mn_tab_close_currentClick(Sender: TObject);
     procedure mn_tab_close_otherClick(Sender: TObject);
+    procedure mn_visit_boolnoteClick(Sender: TObject);
+    procedure mn_visit_websiteClick(Sender: TObject);
+    procedure nav_tab_barTabClosed(Sender: TObject; Item: TJvTabBarItem);
     procedure nav_tab_barTabClosing(Sender: TObject; Item: TJvTabBarItem;
       var AllowClose: boolean);
     procedure nav_tab_barTabSelected(Sender: TObject; Item: TJvTabBarItem);
@@ -192,10 +200,18 @@ type
     procedure spk_btn_file_create_richClick(Sender: TObject);
     procedure spk_btn_file_create_textClick(Sender: TObject);
     procedure spk_btn_md_boldClick(Sender: TObject);
+    procedure spk_btn_md_code_blockClick(Sender: TObject);
+    procedure spk_btn_md_code_lineClick(Sender: TObject);
+    procedure spk_btn_md_hyperlinkClick(Sender: TObject);
+    procedure spk_btn_md_imageClick(Sender: TObject);
     procedure spk_btn_md_italicClick(Sender: TObject);
+    procedure spk_btn_md_lineClick(Sender: TObject);
+    procedure spk_btn_md_quoteClick(Sender: TObject);
     procedure spk_btn_md_strikeoutClick(Sender: TObject);
     procedure spk_btn_md_subscriptClick(Sender: TObject);
     procedure spk_btn_md_superscriptClick(Sender: TObject);
+    procedure spk_btn_md_tableClick(Sender: TObject);
+    procedure spk_btn_md_todoClick(Sender: TObject);
     procedure spk_btn_md_unorderedlistClick(Sender: TObject);
     procedure spk_btn_rich_align_centerClick(Sender: TObject);
     procedure spk_btn_rich_align_justifyClick(Sender: TObject);
@@ -210,6 +226,7 @@ type
     procedure spk_btn_rich_numering_numberClick(Sender: TObject);
     procedure spk_btn_rich_strikeoutClick(Sender: TObject);
     procedure spk_btn_rich_underlineClick(Sender: TObject);
+    procedure tv_notebookChange(Sender: TObject; Node: TTreeNode);
     procedure tv_notebookCustomDraw(Sender: TCustomTreeView;
       const ARect: TRect; var DefaultDraw: boolean);
 
@@ -273,6 +290,10 @@ type
     procedure ActionRenameNote;
     procedure ActionDeleteNote;
 
+    // 其它
+    procedure SelectDefaultNotebook;
+    function FindNotebookNodeByNotebookId(notebook_id: integer): TTreeNode;
+    function FindAllChildNodes(ANode: TTreeNode; notebook_id: integer): TTreeNode;
     function FindTabByNoteId(note_id: integer): TJvTabBarItem;
   public
 
@@ -627,6 +648,14 @@ begin
   selected_item := menu_font_name.Items;
 end;
 
+procedure Tform_main.mn_aboutClick(Sender: TObject);
+var
+  dlg_about: TForm_about;
+begin
+  dlg_about := TForm_about.Create(nil);
+  dlg_about.ShowModal;
+end;
+
 procedure Tform_main.FormShow(Sender: TObject);
 var
   app_path: string;
@@ -643,6 +672,8 @@ begin
 
   self.RefreshNotebook;
   self.RefreshNoteList;
+
+  self.SelectDefaultNotebook;
 end;
 
 procedure Tform_main.ActionOpenNote;
@@ -654,6 +685,8 @@ var
   i: integer;
 begin
   spec_tab_item := nil;
+  if lb_notes.SelCount = 0 then
+    exit;
   item_data := TStringList(lb_notes.Items.Objects[lb_notes.ItemIndex]);
   if item_data.Count <= 0 then
     exit;
@@ -721,6 +754,8 @@ var
 
   edit_title: TEdit;
 begin
+  if lb_notes.SelCount = 0 then
+    exit;
   item_data := TStringList(lb_notes.Items.Objects[lb_notes.ItemIndex]);
   if item_data = nil then
     exit;
@@ -763,6 +798,8 @@ var
   new_note_title: string;
   idx: integer;
 begin
+  if lb_notes.SelCount = 0 then
+    exit;
   item_data := TStringList(lb_notes.Items.Objects[lb_notes.ItemIndex]);
   if item_data = nil then
     exit;
@@ -796,6 +833,21 @@ end;
 procedure Tform_main.FormClick(Sender: TObject);
 begin
   sqlite3_connection.Connected := False;
+end;
+
+procedure Tform_main.FormClose(Sender: TObject; var CloseAction: TCloseAction);
+var
+  i: integer;
+begin
+  // 关闭各个tab，以便确保笔记得以保存。
+  for i := self.nav_tab_bar.Tabs.Count - 1 downto 0 do
+  begin
+    if self.nav_tab_bar.Tabs[i] <> nil then
+    begin
+      //self.nav_tab_bar.Tabs[i].Closing;
+      self.nav_tab_bar.CloseTab(self.nav_tab_bar.Tabs[i]);
+    end;
+  end;
 end;
 
 procedure Tform_main.BCDEdit1Change(Sender: TObject);
@@ -865,6 +917,7 @@ begin
   notebook_id := integer(selected_node.Data);
 
   new_tabbar := self.nav_tab_bar.AddTab('新建代码笔记');
+  new_tabbar.ImageIndex := 3;
   new_page := self.nav_page_list.Pages[new_tabbar.Index];
   new_tabbar.Selected := True;
 
@@ -928,6 +981,15 @@ begin
     begin
       new_tabbar := self.nav_tab_bar.AddTab(
         sql_query_note.FieldByName('title').AsString.Substring(0, 30));
+
+      case TNoteType(sql_query_note.FieldByName('note_type').AsInteger) of
+        ntText: new_tabbar.ImageIndex := 1;
+        ntMarkdown: new_tabbar.ImageIndex := 2;
+        ntCode: new_tabbar.ImageIndex := 3;
+        ntRich: new_tabbar.ImageIndex := 4;
+        else
+          new_tabbar.ImageIndex := 1;
+      end;
       new_tabbar.Hint := sql_query_note.FieldByName('title').AsString;
       TStringList(new_tabbar_data).Add(sql_query_note.FieldByName('id').AsString);
       TStringList(new_tabbar_data).Add(sql_query_note.FieldByName('notebook').AsString);
@@ -1096,6 +1158,7 @@ begin
   notebook_id := integer(selected_node.Data);
 
   new_tabbar := self.nav_tab_bar.AddTab('新建富文本笔记');
+  new_tabbar.ImageIndex := 4;
   new_page := self.nav_page_list.Pages[new_tabbar.Index];
   new_tabbar.Selected := True;
 
@@ -1157,6 +1220,7 @@ begin
   notebook_id := integer(selected_node.Data);
 
   new_tabbar := self.nav_tab_bar.AddTab('新建Markdown笔记');
+  new_tabbar.ImageIndex := 2;
   new_page := self.nav_page_list.Pages[new_tabbar.Index];
   new_tabbar.Selected := True;
 
@@ -1261,6 +1325,7 @@ begin
   notebook_id := integer(selected_node.Data);
 
   new_tabbar := self.nav_tab_bar.AddTab('新建文本笔记');
+  new_tabbar.ImageIndex := 1;
   new_page := self.nav_page_list.Pages[new_tabbar.Index];
   new_tabbar.Selected := True;
 
@@ -1484,6 +1549,26 @@ begin
   self.RenameNotebook;
 end;
 
+procedure Tform_main.mn_notebook_set_defaultClick(Sender: TObject);
+var
+  selected_node: TTreeNode;
+  notebook_id: integer;
+  ini: TInifile;
+begin
+  selected_node := tv_notebook.Selected;
+  if selected_node = nil then
+    exit;
+  notebook_id := integer(selected_node.Data);
+  if notebook_id <= 0 then
+    exit;
+  ini := TInifile.Create(ExtractFilePath(ParamStr(0)) + 'config.ini');
+  try
+    ini.WriteString('notebook', 'default_notebook', IntToStr(notebook_id));
+  finally
+    ini.Free;
+  end;
+end;
+
 procedure Tform_main.mn_note_deleteClick(Sender: TObject);
 begin
   self.ActionDeleteNote;
@@ -1523,6 +1608,21 @@ begin
     if self.nav_tab_bar.Tabs[i] <> self.nav_tab_bar.SelectedTab then
       self.nav_tab_bar.CloseTab(self.nav_tab_bar.Tabs[i]);
   end;
+end;
+
+procedure Tform_main.mn_visit_boolnoteClick(Sender: TObject);
+begin
+  OpenURL('http://www.zjsbt.cn/#/service/derivatives');
+end;
+
+procedure Tform_main.mn_visit_websiteClick(Sender: TObject);
+begin
+  OpenURL('http://www.zjsbt.cn');
+end;
+
+procedure Tform_main.nav_tab_barTabClosed(Sender: TObject; Item: TJvTabBarItem);
+begin
+
 end;
 
 procedure Tform_main.RenameNote(note_id: integer; new_note_title: string);
@@ -1669,28 +1769,28 @@ end;
 
 procedure Tform_main.spk_btn_file_create_codeClick(Sender: TObject);
 begin
-    self.CreateCodeNote;
+  self.CreateCodeNote;
 end;
 
 procedure Tform_main.spk_btn_file_create_markdownClick(Sender: TObject);
 begin
-    self.CreateMarkdownNote;
+  self.CreateMarkdownNote;
 end;
 
 procedure Tform_main.spk_btn_file_create_richClick(Sender: TObject);
 begin
-   self.CreateRichNote;
+  self.CreateRichNote;
 end;
 
 procedure Tform_main.spk_btn_file_create_textClick(Sender: TObject);
 begin
-    self.CreateTextNote;
+  self.CreateTextNote;
 end;
 
 procedure Tform_main.spk_btn_md_boldClick(Sender: TObject);
 var
   edit_text: TMemo;
-  pos_start, pos_end: Integer;
+  pos_start, pos_end: integer;
 begin
   edit_text := self.GetActiveEditor() as TMemo;
   if edit_text = nil then
@@ -1698,16 +1798,70 @@ begin
 
   pos_start := edit_text.SelStart;
   pos_end := edit_text.SelStart + edit_text.SelLength + 2;
-  edit_text.SelStart:= pos_start;
-  edit_text.SelText:= '**';
-  edit_text.SelStart:= pos_end;
-  edit_text.SelText:= '**';
+  edit_text.SelStart := pos_start;
+  edit_text.SelText := '**';
+  edit_text.SelStart := pos_end;
+  edit_text.SelText := '**';
+end;
+
+procedure Tform_main.spk_btn_md_code_blockClick(Sender: TObject);
+var
+  edit_text: TMemo;
+  code_str: string;
+begin
+  edit_text := self.GetActiveEditor() as TMemo;
+  if edit_text = nil then
+    exit;
+
+  code_str := '```' + '\r\n' + '```';
+  self.InsertMarkdownElement(edit_text, code_str);
+end;
+
+procedure Tform_main.spk_btn_md_code_lineClick(Sender: TObject);
+var
+  edit_text: TMemo;
+  pos_start, pos_end: integer;
+begin
+  edit_text := self.GetActiveEditor() as TMemo;
+  if edit_text = nil then
+    exit;
+
+  pos_start := edit_text.SelStart;
+  pos_end := edit_text.SelStart + edit_text.SelLength + 1;
+  edit_text.SelStart := pos_start;
+  edit_text.SelText := '`';
+  edit_text.SelStart := pos_end;
+  edit_text.SelText := '`';
+end;
+
+procedure Tform_main.spk_btn_md_hyperlinkClick(Sender: TObject);
+var
+  edit_text: TMemo;
+  pos_start, pos_end: integer;
+begin
+  edit_text := self.GetActiveEditor() as TMemo;
+  if edit_text = nil then
+    exit;
+
+  self.InsertMarkdownElement(edit_text, '[]()');
+end;
+
+procedure Tform_main.spk_btn_md_imageClick(Sender: TObject);
+var
+  edit_text: TMemo;
+  pos_start, pos_end: integer;
+begin
+  edit_text := self.GetActiveEditor() as TMemo;
+  if edit_text = nil then
+    exit;
+
+  self.InsertMarkdownElement(edit_text, '![图片alt](图片链接 "图片title")');
 end;
 
 procedure Tform_main.spk_btn_md_italicClick(Sender: TObject);
 var
   edit_text: TMemo;
-  pos_start, pos_end: Integer;
+  pos_start, pos_end: integer;
 begin
   edit_text := self.GetActiveEditor() as TMemo;
   if edit_text = nil then
@@ -1715,16 +1869,40 @@ begin
 
   pos_start := edit_text.SelStart;
   pos_end := edit_text.SelStart + edit_text.SelLength + 1;
-  edit_text.SelStart:= pos_start;
-  edit_text.SelText:= '*';
-  edit_text.SelStart:= pos_end;
-  edit_text.SelText:= '*';
+  edit_text.SelStart := pos_start;
+  edit_text.SelText := '*';
+  edit_text.SelStart := pos_end;
+  edit_text.SelText := '*';
+end;
+
+procedure Tform_main.spk_btn_md_lineClick(Sender: TObject);
+var
+  edit_text: TMemo;
+  pos_start, pos_end: integer;
+begin
+  edit_text := self.GetActiveEditor() as TMemo;
+  if edit_text = nil then
+    exit;
+
+  self.InsertMarkdownElement(edit_text, '---');
+end;
+
+procedure Tform_main.spk_btn_md_quoteClick(Sender: TObject);
+var
+  edit_text: TMemo;
+  pos_start, pos_end: integer;
+begin
+  edit_text := self.GetActiveEditor() as TMemo;
+  if edit_text = nil then
+    exit;
+
+  self.InsertMarkdownElement(edit_text, '> ');
 end;
 
 procedure Tform_main.spk_btn_md_strikeoutClick(Sender: TObject);
 var
   edit_text: TMemo;
-  pos_start, pos_end: Integer;
+  pos_start, pos_end: integer;
 begin
   edit_text := self.GetActiveEditor() as TMemo;
   if edit_text = nil then
@@ -1732,16 +1910,16 @@ begin
 
   pos_start := edit_text.SelStart;
   pos_end := edit_text.SelStart + edit_text.SelLength + 2;
-  edit_text.SelStart:= pos_start;
-  edit_text.SelText:= '~~';
-  edit_text.SelStart:= pos_end;
-  edit_text.SelText:= '~~';
+  edit_text.SelStart := pos_start;
+  edit_text.SelText := '~~';
+  edit_text.SelStart := pos_end;
+  edit_text.SelText := '~~';
 end;
 
 procedure Tform_main.spk_btn_md_subscriptClick(Sender: TObject);
 var
   edit_text: TMemo;
-  pos_start, pos_end: Integer;
+  pos_start, pos_end: integer;
 begin
   edit_text := self.GetActiveEditor() as TMemo;
   if edit_text = nil then
@@ -1749,16 +1927,16 @@ begin
 
   pos_start := edit_text.SelStart;
   pos_end := edit_text.SelStart + edit_text.SelLength + 1;
-  edit_text.SelStart:= pos_start;
-  edit_text.SelText:= '^';
-  edit_text.SelStart:= pos_end;
-  edit_text.SelText:= '^';
+  edit_text.SelStart := pos_start;
+  edit_text.SelText := '^';
+  edit_text.SelStart := pos_end;
+  edit_text.SelText := '^';
 end;
 
 procedure Tform_main.spk_btn_md_superscriptClick(Sender: TObject);
 var
   edit_text: TMemo;
-  pos_start, pos_end: Integer;
+  pos_start, pos_end: integer;
 begin
   edit_text := self.GetActiveEditor() as TMemo;
   if edit_text = nil then
@@ -1766,23 +1944,50 @@ begin
 
   pos_start := edit_text.SelStart;
   pos_end := edit_text.SelStart + edit_text.SelLength + 1;
-  edit_text.SelStart:= pos_start;
-  edit_text.SelText:= '~';
-  edit_text.SelStart:= pos_end;
-  edit_text.SelText:= '~';
+  edit_text.SelStart := pos_start;
+  edit_text.SelText := '~';
+  edit_text.SelStart := pos_end;
+  edit_text.SelText := '~';
+end;
+
+procedure Tform_main.spk_btn_md_tableClick(Sender: TObject);
+var
+  edit_text: TMemo;
+  pos_start, pos_end: integer;
+  table_str: string;
+begin
+  edit_text := self.GetActiveEditor() as TMemo;
+  if edit_text = nil then
+    exit;
+
+  table_str := '| Syntax      | Description |' + '| ----------- | ----------- |' +
+    '| Header      | Title       |' + '| Paragraph   | Text        |';
+  self.InsertMarkdownElement(edit_text, table_str);
+end;
+
+procedure Tform_main.spk_btn_md_todoClick(Sender: TObject);
+var
+  edit_text: TMemo;
+  pos_start, pos_end: integer;
+begin
+  edit_text := self.GetActiveEditor() as TMemo;
+  if edit_text = nil then
+    exit;
+
+  self.InsertMarkdownElement(edit_text, '- [] ');
 end;
 
 procedure Tform_main.spk_btn_md_unorderedlistClick(Sender: TObject);
 var
   edit_text: TMemo;
-  I, StartLine, EndLine, StartSel, EndSel: Integer;
+  I, StartLine, EndLine, StartSel, EndSel: integer;
   Lines: TStringList;
 begin
   edit_text := self.GetActiveEditor() as TMemo;
   if edit_text = nil then
     exit;
 
-    // 确定选中的文本的起始和结束位置
+  // 确定选中的文本的起始和结束位置
   StartSel := edit_text.SelStart;
   EndSel := edit_text.SelStart + edit_text.SelLength;
 
@@ -1894,7 +2099,8 @@ end;
 procedure Tform_main.spk_btn_rich_back_colorClick(Sender: TObject);
 var
   edit_text: TRichMemo;
-  font_params: TFontParams;
+  font_params: TFontParams = (Name: '宋体'; Size: 9; Color: clBlack;
+  Style: []; HasBkClr: True; BkColor: clWhite; VScriptPos: vpNormal);
 begin
   edit_text := self.GetActiveEditor() as TRichMemo;
   if edit_text = nil then
@@ -1914,7 +2120,8 @@ end;
 
 procedure Tform_main.SetRichEditorFontName(edit_text: TRichMemo; font_name: string);
 var
-  font_params: TFontParams;
+  font_params: TFontParams = (Name: '宋体'; Size: 9; Color: clBlack;
+  Style: []; HasBkClr: True; BkColor: clWhite; VScriptPos: vpNormal);
 begin
   if edit_text = nil then
     exit;
@@ -1930,7 +2137,8 @@ end;
 
 procedure Tform_main.SetRichEditorFontSize(edit_text: TRichMemo; font_size: integer);
 var
-  font_params: TFontParams;
+  font_params: TFontParams = (Name: '宋体'; Size: 9; Color: clBlack;
+  Style: []; HasBkClr: True; BkColor: clWhite; VScriptPos: vpNormal);
 begin
   if edit_text = nil then
     exit;
@@ -1947,7 +2155,8 @@ end;
 procedure Tform_main.SetRichEditorFontStyle(edit_text: TRichMemo;
   related_control: TComponent; font_style: TFontStyle);
 var
-  font_params: TFontParams;
+  font_params: TFontParams = (Name: '宋体'; Size: 9; Color: clBlack;
+  Style: []; HasBkClr: True; BkColor: clWhite; VScriptPos: vpNormal);
 begin
   if edit_text = nil then
     exit;
@@ -2036,6 +2245,11 @@ begin
   self.SetRichEditorFontStyle(edit_text, spk_btn_rich_underline, fsUnderline);
 end;
 
+procedure Tform_main.tv_notebookChange(Sender: TObject; Node: TTreeNode);
+begin
+  self.RefreshNoteList;
+end;
+
 procedure Tform_main.spk_btn_rich_strikeoutClick(Sender: TObject);
 var
   edit_text: TRichMemo;
@@ -2087,7 +2301,8 @@ end;
 procedure Tform_main.OnRichMemoSelectionChange(Sender: TObject);
 var
   edit_text: TRichMemo;
-  text_params: TFontParams;
+  text_params: TFontParams = (Name: '宋体'; Size: 9; Color: clBlack;
+  Style: []; HasBkClr: True; BkColor: clWhite; VScriptPos: vpNormal);
   alignment: TParaAlignment;
 begin
   edit_text := TRichMemo(Sender);
@@ -2135,7 +2350,102 @@ end;
 
 procedure Tform_main.InsertMarkdownElement(edit_text: TMemo; str_element: string);
 begin
-  edit_text.SelText:= str_element;
+  edit_text.SelText := str_element;
+end;
+
+procedure Tform_main.SelectDefaultNotebook;
+var
+  notebook_id: integer;
+  ini: TInifile;
+  sql_query: TSQLQuery;
+  vnode: TTreeNode;
+begin
+  notebook_id := 0;
+  // 先读取配置文件是否有默认笔记本
+  ini := TInifile.Create(ExtractFilePath(ParamStr(0)) + 'config.ini');
+  try
+    notebook_id := StrToInt(ini.ReadString('notebook', 'default_notebook', '0'));
+  finally
+    ini.Free;
+  end;
+
+  // 再读取数据库看看是首条记录；
+  if notebook_id = 0 then
+  begin
+    sql_query := TSQLQuery.Create(nil);
+    try
+      sql_query.SQLConnection := self.sqlite3_connection;
+      sql_query.SQL.Text := 'select id from notebook limit 1;';
+      sql_query.Open;
+
+      sql_query.First;
+      while not sql_query.EOF do
+      begin
+        notebook_id := sql_query.FieldByName('id').AsInteger;
+        break;
+      end;
+    finally
+      sql_query.Close;
+      sql_query.Free;
+    end;
+  end;
+
+  // 查找notetook_id对应的节点
+  vnode := self.FindNotebookNodeByNotebookId(notebook_id);
+  if vnode <> nil then
+  begin
+    vnode.Selected := True;
+  end;
+end;
+
+function Tform_main.FindNotebookNodeByNotebookId(notebook_id: integer): TTreeNode;
+var
+  vnode: TTreeNode;
+  sub_node: TTreeNode;
+  node_id: integer;
+begin
+  vnode := nil;
+  vnode := tv_notebook.Items.GetFirstNode;
+  if notebook_id = integer(vnode.Data) then
+  begin
+    Result := vnode;
+    exit;
+  end;
+  while vnode <> nil do
+  begin
+    node_id := integer(vnode.Data);
+    if node_id = notebook_id then
+    begin
+      Result := vnode;
+      exit;
+    end;
+    sub_node := self.FindAllChildNodes(vnode, notebook_id);
+    if sub_node <> nil then
+    begin
+      Result := sub_node;
+      exit;
+    end;
+    vnode := vnode.GetNextSibling;
+  end;
+  Result := nil;
+end;
+
+function Tform_main.FindAllChildNodes(ANode: TTreeNode; notebook_id: integer): TTreeNode;
+var
+  vnode: TTreeNode;
+begin
+  vnode := ANode.GetFirstChild;
+  while vnode <> nil do
+  begin
+    if notebook_id = integer(vnode.Data) then
+    begin
+      Result := vnode;
+      exit;
+    end;
+    self.FindAllChildNodes(vnode, notebook_id);
+    vnode := ANode.GetNextChild(vnode);
+  end;
+  Result := nil;
 end;
 
 end.
