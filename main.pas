@@ -13,7 +13,7 @@ uses
   JvNavigationPane, JvStrToHtml, Types,
   SQLDB, SQLite3Conn, LCLType,
   HtmlView, SpkToolbar, spkt_Tab, spkt_Pane, spkt_Buttons,
-  MarkdownProcessor, lclintf, inifiles, about;
+  MarkdownProcessor, lclintf, inifiles, about, notebook;
 
 type
   TDataRecord = record
@@ -36,7 +36,11 @@ type
     image_list_toolbar: TImageList;
     image_list: TImageList;
     btn_new_note: TJvNavPanelButton;
+    mn_note_move: TMenuItem;
+    mn_note_copy: TMenuItem;
+    Separator8: TMenuItem;
     mn_notebook_set_default: TMenuItem;
+    import_dialog: TOpenDialog;
     Separator7: TMenuItem;
     nav_panel_style_manager: TJvNavPaneStyleManager;
     mn_file_option: TMenuItem;
@@ -99,6 +103,7 @@ type
     pnl_notebook: TJvPanel;
     menu_new_note: TPopupMenu;
     menu_notebook: TPopupMenu;
+    spk_btn_file_import: TSpkLargeButton;
     spk_btn_file_create_markdown: TSpkLargeButton;
     spk_btn_file_create_code: TSpkLargeButton;
     spk_btn_file_create_rich: TSpkLargeButton;
@@ -157,6 +162,7 @@ type
     procedure edit_searchKeyPress(Sender: TObject; var Key: char);
     procedure FormClick(Sender: TObject);
     procedure FormClose(Sender: TObject; var CloseAction: TCloseAction);
+    procedure FormCloseQuery(Sender: TObject; var CanClose: boolean);
     procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
     procedure lb_notesClick(Sender: TObject);
@@ -183,6 +189,7 @@ type
     procedure mn_notebook_renameClick(Sender: TObject);
     procedure mn_notebook_set_defaultClick(Sender: TObject);
     procedure mn_note_deleteClick(Sender: TObject);
+    procedure mn_note_moveClick(Sender: TObject);
     procedure mn_note_openClick(Sender: TObject);
     procedure mn_note_renameClick(Sender: TObject);
     procedure mn_tab_close_allClick(Sender: TObject);
@@ -191,6 +198,8 @@ type
     procedure mn_visit_boolnoteClick(Sender: TObject);
     procedure mn_visit_websiteClick(Sender: TObject);
     procedure nav_tab_barTabClosed(Sender: TObject; Item: TJvTabBarItem);
+    procedure nav_tab_barTabCloseQuery(Sender: TObject; Item: TJvTabBarItem;
+      var CanClose: boolean);
     procedure nav_tab_barTabClosing(Sender: TObject; Item: TJvTabBarItem;
       var AllowClose: boolean);
     procedure nav_tab_barTabSelected(Sender: TObject; Item: TJvTabBarItem);
@@ -199,6 +208,7 @@ type
     procedure spk_btn_file_create_markdownClick(Sender: TObject);
     procedure spk_btn_file_create_richClick(Sender: TObject);
     procedure spk_btn_file_create_textClick(Sender: TObject);
+    procedure spk_btn_file_importClick(Sender: TObject);
     procedure spk_btn_md_boldClick(Sender: TObject);
     procedure spk_btn_md_code_blockClick(Sender: TObject);
     procedure spk_btn_md_code_lineClick(Sender: TObject);
@@ -261,16 +271,23 @@ type
     procedure OpenRichEditor(str_title, str_content: string;
       parent_control: TWinControl);
 
+    function GetActiveTitleEdit(): TEdit;
     function GetActiveEditor(): TComponent;
 
     procedure RenameNote(note_id: integer; new_note_title: string);
     procedure DeleteNote(note_id: integer);
+
+    procedure MoveNote(note_id, new_notebook_id :Integer);
+    procedure CopyNote(note_id, new_notebook_id :Integer);
 
     procedure SaveNote(note_id, notebook_id: integer; note_type: TNoteType;
       note_title, note_content: string);
     procedure AddNote(notebook_id: integer; note_type: TNoteType;
       note_title, note_content: string);
     procedure UpdateNote(note_id: integer; note_title, note_content: string);
+
+    // 导入操作
+    procedure ImportFile(filename: string);
 
     //富文本笔记相关操作
     procedure SetRichEditorFontName(edit_text: TRichMemo; font_name: string);
@@ -836,6 +853,11 @@ begin
 end;
 
 procedure Tform_main.FormClose(Sender: TObject; var CloseAction: TCloseAction);
+begin
+  application.Terminate;
+end;
+
+procedure Tform_main.FormCloseQuery(Sender: TObject; var CanClose: boolean);
 var
   i: integer;
 begin
@@ -1302,6 +1324,39 @@ begin
   self.CreateRichNote;
 end;
 
+procedure Tform_main.ImportFile(filename: string);
+var
+  str_file_ext: string;
+  str_file_name: string;
+
+  edit_title: TEdit;
+  edit_text: TComponent;
+begin
+  str_file_ext := ExtractFileExt(filename);
+  case str_file_ext of
+    '.txt':
+    begin
+      self.CreateTextNote;
+      edit_title := self.GetActiveTitleEdit();
+      edit_text := self.GetActiveEditor();
+      str_file_name := ExtractFilename(filename);
+      str_file_name := ChangeFileExt(str_file_name, '');
+      edit_title.Text := str_file_name;
+      TMemo(edit_text).Lines.LoadFromFile(filename);
+    end;
+    '.md':
+    begin
+      self.CreateMarkdownNote;
+      edit_title := self.GetActiveTitleEdit();
+      edit_text := self.GetActiveEditor();
+      str_file_name := ExtractFilename(filename);
+      str_file_name := ChangeFileExt(str_file_name, '');
+      edit_title.Text := str_file_name;
+      TMemo(edit_text).Lines.LoadFromFile(filename);
+    end;
+  end;
+end;
+
 procedure Tform_main.CreateTextNote;
 var
   edit_title: TEdit;
@@ -1505,6 +1560,44 @@ begin
   self.RefreshNoteList;
 end;
 
+procedure Tform_main.CopyNote(note_id, new_notebook_id :Integer);
+var
+  sql: string;
+  sql_query_insert: TSQLQuery;
+begin
+  try
+    sql_query_insert := TSQLQuery.Create(nil);
+    sql_query_insert.SQLConnection := sqlite3_connection;
+
+    sql := 'insert into note (notebook, note_type, title, content, ' +
+      ' create_time, update_time) values (:notebook_id, :note_type, ' +
+      ' :title, :content, :create_time, :update_time);';
+    sql_query_insert.SQL.Text := sql;
+    sql_query_insert.ParamByName('notebook_id').AsInteger := notebook_id;
+    sql_query_insert.ParamByName('note_type').AsInteger := integer(note_type);
+    sql_query_insert.ParamByName('title').AsString := note_title;
+    sql_query_insert.ParamByName('content').AsString := note_content;
+    sql_query_insert.ParamByName('create_time').AsString :=
+      FormatDateTime('yyyy-mm-dd hh:nn:ss', Now);
+    sql_query_insert.ParamByName('update_time').AsString :=
+      FormatDateTime('yyyy-mm-dd hh:nn:ss', Now);
+
+    sql_query_insert.ExecSQL;
+    sql_transaction.Commit;
+  except
+    on E: Exception do
+    begin
+      sql_transaction.Rollback;
+      ShowMessage(Format('创建笔记发生错误:%s', [E.Message]));
+    end;
+  end;
+
+  sql_query_insert.Close;
+  sql_query_insert.Free;
+
+  self.RefreshNoteList;
+end;
+
 procedure Tform_main.UpdateNote(note_id: integer; note_title, note_content: string);
 var
   sql: string;
@@ -1574,6 +1667,39 @@ begin
   self.ActionDeleteNote;
 end;
 
+procedure Tform_main.mn_note_moveClick(Sender: TObject);
+var
+  form_notebook: Tform_notebook;
+  item_data: TStringList;
+  note_id :Integer;
+  new_notebook_id :Integer;
+  spec_tab_item: TJvTabBarItem;
+begin
+  if lb_notes.SelCount = 0 then
+    exit;
+  item_data := TStringList(lb_notes.Items.Objects[lb_notes.ItemIndex]);
+  if item_data = nil then
+    exit;
+  if item_data.Count <= 0 then
+    exit;
+
+  note_id := StrToInt(item_data[0]);
+  form_notebook := Tform_notebook.Create(self);
+  if form_notebook.ShowModal = mrOK then
+  begin
+    // 若对应tab打开的话，先关闭。
+    spec_tab_item := self.FindTabByNoteId(note_id);
+    if spec_tab_item <> nil then
+    begin
+      self.nav_tab_bar.CloseTab(spec_tab_item);
+    end;
+    // 执行移动操作
+    new_notebook_id := form_notebook.dest_notebook_id;
+    self.MoveNote(note_id, new_notebook_id);
+    self.RefreshNoteList;
+  end;
+end;
+
 procedure Tform_main.mn_note_openClick(Sender: TObject);
 begin
   self.ActionOpenNote;
@@ -1625,58 +1751,8 @@ begin
 
 end;
 
-procedure Tform_main.RenameNote(note_id: integer; new_note_title: string);
-var
-  sql_query: TSQLQuery;
-  sql: string;
-begin
-  sql_query := TSQLQuery.Create(nil);
-  try
-    sql_query.SQLConnection := sqlite3_connection;
-    sql := Format('update note set title = "%s" where id = %d;',
-      [new_note_title, note_id]);
-    sql_query.SQL.Text := sql;
-    sql_query.ExecSQL;
-    sql_transaction.Commit;
-  finally
-    sql_query.Close;
-    sql_query.Free;
-  end;
-end;
-
-procedure Tform_main.RenameNotebook;
-var
-  selected_node: TTreeNode;
-  node_id: integer;
-  sql_query: TSQLQuery;
-  sql: string;
-  new_name: string;
-begin
-  selected_node := tv_notebook.Selected;
-  if selected_node = nil then
-    exit;
-  node_id := integer(selected_node.Data);
-  new_name := InputBox('笔记本重命名：', '请输入新的笔记本名称：',
-    selected_node.Text);
-  if new_name = '' then
-    exit;
-  sql_query := TSQLQuery.Create(nil);
-  try
-    sql_query.SQLConnection := sqlite3_connection;
-    sql := Format('update notebook set name = "%s" where id = %d;',
-      [new_name, node_id]);
-    sql_query.SQL.Text := sql;
-    sql_query.ExecSQL;
-    sql_transaction.Commit;
-  finally
-    sql_query.Close;
-    sql_query.Free;
-  end;
-  self.RefreshNotebook;
-end;
-
-procedure Tform_main.nav_tab_barTabClosing(Sender: TObject;
-  Item: TJvTabBarItem; var AllowClose: boolean);
+procedure Tform_main.nav_tab_barTabCloseQuery(Sender: TObject;
+  Item: TJvTabBarItem; var CanClose: boolean);
 var
   edit_title: TEdit;
   edit_text: TComponent;
@@ -1728,6 +1804,130 @@ begin
     end;
   end;
   self.SaveNote(note_id, notebook_id, note_type, str_title, str_content);
+end;
+
+procedure Tform_main.RenameNote(note_id: integer; new_note_title: string);
+var
+  sql_query: TSQLQuery;
+  sql: string;
+begin
+  sql_query := TSQLQuery.Create(nil);
+  try
+    sql_query.SQLConnection := sqlite3_connection;
+    sql := Format('update note set title = "%s" where id = %d;',
+      [new_note_title, note_id]);
+    sql_query.SQL.Text := sql;
+    sql_query.ExecSQL;
+    sql_transaction.Commit;
+  finally
+    sql_query.Close;
+    sql_query.Free;
+  end;
+end;
+
+procedure Tform_main.MoveNote(note_id, new_notebook_id :Integer);
+var
+  sql_query: TSQLQuery;
+  sql: string;
+begin
+  sql_query := TSQLQuery.Create(nil);
+  try
+    sql_query.SQLConnection := sqlite3_connection;
+    sql := Format('update note set notebook = "%d" where id = %d;',
+      [new_notebook_id, note_id]);
+    sql_query.SQL.Text := sql;
+    sql_query.ExecSQL;
+    sql_transaction.Commit;
+  finally
+    sql_query.Close;
+    sql_query.Free;
+  end;
+end;
+
+procedure Tform_main.RenameNotebook;
+var
+  selected_node: TTreeNode;
+  node_id: integer;
+  sql_query: TSQLQuery;
+  sql: string;
+  new_name: string;
+begin
+  selected_node := tv_notebook.Selected;
+  if selected_node = nil then
+    exit;
+  node_id := integer(selected_node.Data);
+  new_name := InputBox('笔记本重命名：', '请输入新的笔记本名称：',
+    selected_node.Text);
+  if new_name = '' then
+    exit;
+  sql_query := TSQLQuery.Create(nil);
+  try
+    sql_query.SQLConnection := sqlite3_connection;
+    sql := Format('update notebook set name = "%s" where id = %d;',
+      [new_name, node_id]);
+    sql_query.SQL.Text := sql;
+    sql_query.ExecSQL;
+    sql_transaction.Commit;
+  finally
+    sql_query.Close;
+    sql_query.Free;
+  end;
+  self.RefreshNotebook;
+end;
+
+procedure Tform_main.nav_tab_barTabClosing(Sender: TObject;
+  Item: TJvTabBarItem; var AllowClose: boolean);
+//var
+//  edit_title: TEdit;
+//  edit_text: TComponent;
+//  str_title, str_content: string;
+//  selected_node: TTreeNode;
+
+//  nav_data: TObject;
+//  note_id, notebook_id: integer;
+//  note_type: TNoteType;
+begin
+  //nav_data := self.nav_tab_bar.SelectedTab.Data;
+  //if TStringList(nav_data).Count = 0 then
+  //begin
+  //  ShowMessage('未获取到笔记信息。');
+  //  exit;
+  //end;
+  //note_id := StrToInt(TStringList(nav_data)[0]);
+  //notebook_id := StrToInt(TStringList(nav_data)[1]);
+  //note_type := TNoteType(StrToInt(TStringList(nav_data)[2]));
+
+  //edit_title := nav_page_list.Pages[Item.Index].findcomponent('edit_title') as TEdit;
+  //str_title := edit_title.Text;
+
+  //case note_type of
+  //  ntText:
+  //  begin
+  //    edit_text := nav_page_list.Pages[Item.Index].findcomponent('edit_text');
+  //    str_content := TMemo(edit_text).Lines.Text;
+  //  end;
+  //  ntMarkdown:
+  //  begin
+  //    edit_text := nav_page_list.Pages[Item.Index].findcomponent('edit_text');
+  //    str_content := TMemo(edit_text).Lines.Text;
+  //    spk_tab_markdown.Visible := False;
+  //    spk_toolbar.TabIndex := 0;
+  //  end;
+  //  ntCode:
+  //  begin
+  //    edit_text := nav_page_list.Pages[Item.Index].findcomponent('edit_text');
+  //    str_content := TSynEdit(edit_text).Lines.Text;
+  //  end;
+  //  ntRich:
+  //  begin
+  //    edit_text := nav_page_list.Pages[Item.Index].findcomponent('edit_text');
+  //    //str_content := TRichMemo(edit_text).Lines.Text;
+  //    str_content := TRichMemo(edit_text).Rtf;
+  //    spk_tab_rich.Visible := False;
+  //    spk_toolbar.TabIndex := 0;
+  //  end;
+  //end;
+  //self.SaveNote(note_id, notebook_id, note_type, str_title, str_content);
 end;
 
 procedure Tform_main.nav_tab_barTabSelected(Sender: TObject; Item: TJvTabBarItem);
@@ -1785,6 +1985,18 @@ end;
 procedure Tform_main.spk_btn_file_create_textClick(Sender: TObject);
 begin
   self.CreateTextNote;
+end;
+
+procedure Tform_main.spk_btn_file_importClick(Sender: TObject);
+var
+  import_file_name: string;
+begin
+  self.import_dialog.Filter := '文本文件(*.txt)|*.txt|Markdown文件(*.md)|*.md';
+  if import_dialog.Execute then
+  begin
+    import_file_name := import_dialog.FileName;
+    self.ImportFile(import_file_name);
+  end;
 end;
 
 procedure Tform_main.spk_btn_md_boldClick(Sender: TObject);
@@ -2015,6 +2227,17 @@ begin
   edit_text.SelStart := StartSel;
   edit_text.SelLength := EndSel - StartSel;
 end;
+
+function Tform_main.GetActiveTitleEdit(): TEdit;
+var
+  edit_title: TEdit;
+  page_index: integer;
+begin
+  page_index := self.nav_tab_bar.SelectedTab.Index;
+  edit_title := nav_page_list.Pages[page_index].findcomponent('edit_title') as TEdit;
+  Result := edit_title;
+end;
+
 
 function Tform_main.GetActiveEditor(): TComponent;
 var

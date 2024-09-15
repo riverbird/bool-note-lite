@@ -40,7 +40,10 @@ implementation
 procedure Tform_about.FormShow(Sender: TObject);
 var
   file_ver_info: TFileVersionInfo;
+  app_path: string;
 begin
+
+  // 版本信息
   file_ver_info := TFileVersionInfo.Create(nil);
   try
   file_ver_info.ReadFileInfo;
@@ -61,6 +64,10 @@ begin
   finally
     file_ver_info.Free;
   end;
+
+  // Release note
+  app_path := ExtractFilePath(ParamStr(0));
+  memo_release_note.Lines.LoadFromFile(Format('%s/releasenote.txt', [app_path]));
 end;
 
 procedure Tform_about.OKButtonClick(Sender: TObject);

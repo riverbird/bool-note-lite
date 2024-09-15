@@ -10,7 +10,8 @@ uses
   athreads,
   {$ENDIF}
   Interfaces, // this includes the LCL widgetset
-  Forms, main, FrameViewer09, lazrichview, runtimetypeinfocontrols, about
+  Forms, main, FrameViewer09, lazrichview, runtimetypeinfocontrols, about,
+notebook
   { you can add units after this };
 
 {$R *.res}
@@ -21,6 +22,7 @@ begin
   Application.Initialize;
   Application.CreateForm(Tform_main, form_main);
   Application.CreateForm(Tform_about, form_about);
+  Application.CreateForm(Tform_notebook, form_notebook);
   Application.Run;
 end.
 
