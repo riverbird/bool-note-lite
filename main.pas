@@ -11,9 +11,10 @@ uses
   RichMemo, JvPanel, DB,
   JvPageList, JvTabBar,
   JvNavigationPane, JvStrToHtml, Types,
-  SQLDB, SQLite3Conn, LCLType,
+  SQLDB, SQLite3Conn, LCLType, lazfileutils,
   HtmlView, SpkToolbar, spkt_Tab, spkt_Pane, spkt_Buttons,
-  MarkdownProcessor, lclintf, inifiles, about, notebook;
+  MarkdownProcessor, lclintf, inifiles, about, notebook,
+  code_note, options;
 
 type
   TDataRecord = record
@@ -158,7 +159,6 @@ type
     sql_query_notebook: TSQLQuery;
     status_bar: TStatusBar;
     tv_notebook: TTreeView;
-    procedure BCDEdit1Change(Sender: TObject);
     procedure edit_searchKeyPress(Sender: TObject; var Key: char);
     procedure FormClick(Sender: TObject);
     procedure FormClose(Sender: TObject; var CloseAction: TCloseAction);
@@ -170,11 +170,9 @@ type
       var Handled: boolean);
     procedure lb_notesDrawItem(Control: TWinControl; Index: integer;
       ARect: TRect; State: TOwnerDrawState);
-    procedure lb_notesSelectionChange(Sender: TObject; User: boolean);
-    procedure menu_font_nameClose(Sender: TObject);
-    procedure menu_font_namePopup(Sender: TObject);
     procedure mn_aboutClick(Sender: TObject);
     procedure mn_exitClick(Sender: TObject);
+    procedure mn_file_optionClick(Sender: TObject);
     procedure mn_md_head1Click(Sender: TObject);
     procedure mn_md_head2Click(Sender: TObject);
     procedure mn_md_head3Click(Sender: TObject);
@@ -200,13 +198,9 @@ type
     procedure mn_tab_close_otherClick(Sender: TObject);
     procedure mn_visit_boolnoteClick(Sender: TObject);
     procedure mn_visit_websiteClick(Sender: TObject);
-    procedure nav_tab_barTabClosed(Sender: TObject; Item: TJvTabBarItem);
     procedure nav_tab_barTabCloseQuery(Sender: TObject; Item: TJvTabBarItem;
       var CanClose: boolean);
-    procedure nav_tab_barTabClosing(Sender: TObject; Item: TJvTabBarItem;
-      var AllowClose: boolean);
     procedure nav_tab_barTabSelected(Sender: TObject; Item: TJvTabBarItem);
-    procedure RichMemo1SelectionChange(Sender: TObject);
     procedure spk_btn_file_create_codeClick(Sender: TObject);
     procedure spk_btn_file_create_markdownClick(Sender: TObject);
     procedure spk_btn_file_create_richClick(Sender: TObject);
@@ -314,9 +308,13 @@ type
 
     // 其它
     procedure SelectDefaultNotebook;
+    procedure ReleaseNoteListObjects;
     function FindNotebookNodeByNotebookId(notebook_id: integer): TTreeNode;
     function FindAllChildNodes(ANode: TTreeNode; notebook_id: integer): TTreeNode;
     function FindTabByNoteId(note_id: integer): TJvTabBarItem;
+    function GetItemIndexByCursorForListBox(list_box: TListBox): integer;
+    function ReadNoteFontConfig(note_type: TNoteType): TFontInfo;
+    function CalcDataFileSize(): string;
   public
 
   end;
@@ -329,6 +327,62 @@ implementation
 {$R *.lfm}
 
 { Tform_main }
+
+function Tform_main.ReadNoteFontConfig(note_type: TNoteType): TFontInfo;
+var
+  ini: TIniFile;
+  note_type_array: array [0..3] of string = ('text', 'markdown', 'code', 'rich');
+  font_name: string;
+  font_size: integer;
+  font_info: TFontInfo;
+begin
+  ini := TIniFile.Create(ExtractFilePath(ParamStr(0)) + 'config.ini');
+  try
+    font_name := ini.ReadString('editor', Format('%s_font_name',
+      [note_type_array[integer(note_type)]]), '宋体');
+    font_size := ini.ReadInteger('editor', Format('%s_font_size',
+      [note_type_array[integer(note_type)]]), 9);
+    font_info.FontName := font_name;
+    font_info.FontSize := font_size;
+  finally
+    ini.Free;
+  end;
+  Result := font_info;
+end;
+
+function Tform_main.CalcDataFileSize(): string;
+const
+  KB = 1024;
+  MB = 1024 * KB;
+  GB = 1024 * MB;
+var
+  data_file_path: string;
+  file_size: int64;
+  Size: double;
+begin
+  data_file_path := ExtractFilePath(ParamStr(0)) + '/data/note.db';
+  file_size := FileSizeUtf8(data_file_path);
+
+  if file_size < KB then
+  begin
+    Result := Format('%d bytes', [file_size]);
+  end
+  else if file_size < MB then
+  begin
+    Size := file_size / KB;
+    Result := Format('%.2f KB', [Size]);
+  end
+  else if file_size < GB then
+  begin
+    Size := file_size / MB;
+    Result := Format('%.2f MB', [Size]);
+  end
+  else
+  begin
+    Size := file_size / GB;
+    Result := Format('%.2f GB', [Size]);
+  end;
+end;
 
 procedure Tform_main.RefreshNotebook;
 var
@@ -429,6 +483,18 @@ begin
   end;
 end;
 
+procedure Tform_main.ReleaseNoteListObjects;
+var
+  i: integer;
+begin
+  //SetLength(lb_notes.Items.objects, lb_notes.Items.Count);
+  for i := 0 to lb_notes.Items.Count - 1 do
+  begin
+    lb_notes.Items.Objects[i].Free;
+  end;
+  //SetLength(lb_notes.Items.Objects, 0);
+end;
+
 procedure Tform_main.SearchNote(str_keyword: string);
 var
   sql: string;
@@ -482,6 +548,14 @@ end;
 procedure Tform_main.mn_exitClick(Sender: TObject);
 begin
   Application.Terminate;
+end;
+
+procedure Tform_main.mn_file_optionClick(Sender: TObject);
+var
+  dlg_options: Tform_options;
+begin
+  dlg_options := Tform_options.Create(self);
+  dlg_options.ShowModal;
 end;
 
 procedure Tform_main.mn_md_head1Click(Sender: TObject);
@@ -593,6 +667,14 @@ begin
     RoundRect(round_rect, 5, 5);
 
     // 绘制图标
+    if Control = nil then
+       exit;
+    if Index < 0 then
+       exit;
+    if (Control as TListBox).Items.Count = 0 then
+       exit;
+    if (Control as TListBox).Items.Objects[Index] = nil then
+       exit;
     item_data := TStringList((Control as TListBox).Items.Objects[Index]);
     if item_data <> nil then
     begin
@@ -651,23 +733,6 @@ begin
   end;
 end;
 
-procedure Tform_main.lb_notesSelectionChange(Sender: TObject; User: boolean);
-begin
-
-end;
-
-procedure Tform_main.menu_font_nameClose(Sender: TObject);
-begin
-
-end;
-
-procedure Tform_main.menu_font_namePopup(Sender: TObject);
-var
-  selected_item: TMenuItem;
-begin
-  selected_item := menu_font_name.Items;
-end;
-
 procedure Tform_main.mn_aboutClick(Sender: TObject);
 var
   dlg_about: TForm_about;
@@ -679,6 +744,7 @@ end;
 procedure Tform_main.FormShow(Sender: TObject);
 var
   app_path: string;
+  data_file_size: string;
 begin
   self.Width := Round(Screen.Width * 3 / 4);
   self.Height := Round(Screen.Height * 3 / 4);
@@ -694,6 +760,22 @@ begin
   self.RefreshNoteList;
 
   self.SelectDefaultNotebook;
+
+  data_file_size := self.CalcDataFileSize();
+  status_bar.Panels[1].Text := Format('数据文件大小:%s', [data_file_size]);
+end;
+
+function Tform_main.GetItemIndexByCursorForListBox(list_box: TListBox): integer;
+var
+  P: TPoint;
+  item_index: integer;
+begin
+  P := Mouse.CursorPos;
+  P := list_box.ScreenToClient(P);
+  item_index := lb_notes.ItemAtPos(P, True);
+  if (item_index < 0) or (item_index > lb_notes.Items.Count - 1) then
+    Result := -1;
+  Result := item_index;
 end;
 
 procedure Tform_main.ActionOpenNote;
@@ -703,16 +785,11 @@ var
   note_id: integer;
   spec_tab_item: TJvTabBarItem;
   i: integer;
-
-  P: TPoint;
   item_index: integer;
 begin
-  P := Mouse.CursorPos;
-  P := lb_notes.ScreenToClient(P);
-  item_index := lb_notes.ItemAtPos(P, True);
-  if (item_index < 0) or (item_index > lb_notes.Items.Count - 1) then
+  item_index := self.GetItemIndexByCursorForListBox(lb_notes);
+  if item_index < 0 then
     exit;
-
   spec_tab_item := nil;
   item_data := TStringList(lb_notes.Items.Objects[item_index]);
   if item_data.Count <= 0 then
@@ -771,7 +848,6 @@ end;
 procedure Tform_main.ActionRenameNote;
 var
   item_data: TStringList;
-  nav_data: TStringList;
   note_id: integer;
   spec_tab_item: TJvTabBarItem;
 
@@ -780,14 +856,10 @@ var
   idx: integer;
 
   edit_title: TEdit;
-
-  P: TPoint;
   item_index: integer;
 begin
-  P := Mouse.CursorPos;
-  P := lb_notes.ScreenToClient(P);
-  item_index := lb_notes.ItemAtPos(P, True) - 1;
-  if (item_index < 0) or (item_index > lb_notes.Items.Count - 1) then
+  item_index := self.GetItemIndexByCursorForListBox(lb_notes);
+  if item_index < 0 then
     exit;
 
   item_data := TStringList(lb_notes.Items.Objects[item_index]);
@@ -824,21 +896,16 @@ end;
 procedure Tform_main.ActionDeleteNote;
 var
   item_data: TStringList;
-  nav_data: TStringList;
   note_id: integer;
   spec_tab_item: TJvTabBarItem;
 
   old_note_title: string;
-  new_note_title: string;
   idx: integer;
 
-  P: TPoint;
   item_index: integer;
 begin
-  P := Mouse.CursorPos;
-  P := lb_notes.ScreenToClient(P);
-  item_index := lb_notes.ItemAtPos(P, True) - 1;
-  if (item_index < 0) or (item_index > lb_notes.Items.Count - 1) then
+  item_index := self.GetItemIndexByCursorForListBox(lb_notes);
+  if item_index < 0 then
     exit;
 
   item_data := TStringList(lb_notes.Items.Objects[item_index]);
@@ -909,11 +976,7 @@ begin
       self.nav_tab_bar.CloseTab(self.nav_tab_bar.Tabs[i]);
     end;
   end;
-end;
-
-procedure Tform_main.BCDEdit1Change(Sender: TObject);
-begin
-
+  self.ReleaseNoteListObjects;
 end;
 
 procedure Tform_main.edit_searchKeyPress(Sender: TObject; var Key: char);
@@ -962,12 +1025,14 @@ var
 
   edit_title: TEdit;
   edit_text: TSynEdit;
+  frm_code_note: Tfrm_code_note;
 
   notebook_id: integer;
   note_list_text: string;
   note_data: TObject;
 
   selected_node: TTreeNode;
+  font_info: TFontInfo;
 begin
   selected_node := tv_notebook.Selected;
   if selected_node = nil then
@@ -982,17 +1047,14 @@ begin
   new_page := self.nav_page_list.Pages[new_tabbar.Index];
   new_tabbar.Selected := True;
 
-  edit_title := TEdit.Create(new_page);
-  edit_title.Name := 'edit_title';
-  edit_title.Parent := new_page;
-  edit_title.Align := alTop;
+  frm_code_note := Tfrm_code_note.Create(new_page);
+  frm_code_note.Parent := new_page;
+  frm_code_note.Align := alClient;
+  frm_code_note.SetTitle('新建代码笔记');
+  frm_code_note.SetContent('');
 
-  edit_text := TSynEdit.Create(new_page);
-  edit_text.Name := 'edit_text';
-  edit_text.Parent := new_page;
-  edit_text.Align := alClient;
-  edit_text.ScrollBars := ssBoth;
-  edit_text.TabStop := False;
+  font_info := self.ReadNoteFontConfig(ntCode);
+  frm_code_note.SetDefaultFont(font_info.FontName, font_info.FontSize);
 
   self.nav_page_list.ActivePageIndex := new_page.PageIndex;
   note_list_text := Format('新建代码笔记$%s$%s',
@@ -1059,14 +1121,17 @@ begin
 
       new_page := self.nav_page_list.Pages[new_tabbar.Index];
 
-      case sql_query_note.FieldByName('note_type').AsInteger of
-        0: self.OpenTextEditor(sql_query_note.FieldByName('title').AsString,
+      case TNoteType(sql_query_note.FieldByName('note_type').AsInteger) of
+        ntText: self.OpenTextEditor(sql_query_note.FieldByName('title').AsString,
             sql_query_note.FieldByName('content').AsString, new_page);
-        1: self.OpenMarkdownEditor(sql_query_note.FieldByName('title').AsString,
+        ntMarkdown: self.OpenMarkdownEditor(sql_query_note.FieldByName('title').AsString,
             sql_query_note.FieldByName('content').AsString, new_page);
-        2: self.OpenCodeEditor(sql_query_note.FieldByName('title').AsString,
+        ntCode: self.OpenCodeEditor(sql_query_note.FieldByName('title').AsString,
             sql_query_note.FieldByName('content').AsString, new_page);
-        3: self.OpenRichEditor(sql_query_note.FieldByName('title').AsString,
+        ntRich: self.OpenRichEditor(sql_query_note.FieldByName('title').AsString,
+            sql_query_note.FieldByName('content').AsString, new_page);
+        else
+          self.OpenTextEditor(sql_query_note.FieldByName('title').AsString,
             sql_query_note.FieldByName('content').AsString, new_page);
       end;
 
@@ -1089,6 +1154,7 @@ procedure Tform_main.OpenTextEditor(str_title, str_content: string;
 var
   edit_title: TEdit;
   edit_text: TMemo;
+  font_info: TFontInfo;
 begin
   edit_title := TEdit.Create(parent_control);
   edit_title.Name := 'edit_title';
@@ -1103,6 +1169,10 @@ begin
   edit_text.ScrollBars := ssBoth;
   edit_text.TabStop := False;
   edit_text.Lines.Text := str_content;
+
+  font_info := self.ReadNoteFontConfig(ntText);
+  edit_text.Font.Name := font_info.FontName;
+  edit_text.Font.Size := font_info.FontSize;
 end;
 
 procedure Tform_main.OpenMarkdownEditor(str_title, str_content: string;
@@ -1113,6 +1183,7 @@ var
 
   splitter: TSplitter;
   html_viewer: THtmlViewer;
+  font_info: TFontInfo;
 begin
   edit_title := TEdit.Create(parent_control);
   edit_title.Name := 'edit_title';
@@ -1144,6 +1215,10 @@ begin
 
   self.RenderMarkdown(edit_text);
 
+  font_info := self.ReadNoteFontConfig(ntMarkdown);
+  edit_text.Font.Name := font_info.FontName;
+  edit_text.Font.Size := font_info.FontSize;
+
   spk_tab_rich.Visible := False;
   spk_tab_markdown.Visible := True;
   spk_toolbar.TabIndex := 2;
@@ -1152,22 +1227,17 @@ end;
 procedure Tform_main.OpenCodeEditor(str_title, str_content: string;
   parent_control: TWinControl);
 var
-  edit_title: TEdit;
-  edit_text: TSynEdit;
+  frm_code_note: Tfrm_code_note;
+  font_info: TFontInfo;
 begin
-  edit_title := TEdit.Create(parent_control);
-  edit_title.Name := 'edit_title';
-  edit_title.Parent := parent_control;
-  edit_title.Align := alTop;
-  edit_title.Text := str_title;
+  frm_code_note := Tfrm_code_note.Create(parent_control);
+  frm_code_note.Parent := parent_control;
+  frm_code_note.Align := alClient;
+  frm_code_note.SetTitle(str_title);
+  frm_code_note.SetContent(str_content);
 
-  edit_text := TSynEdit.Create(parent_control);
-  edit_text.Name := 'edit_text';
-  edit_text.Parent := parent_control;
-  edit_text.Align := alClient;
-  edit_text.ScrollBars := ssBoth;
-  edit_text.TabStop := False;
-  edit_text.Lines.Text := str_content;
+  font_info := self.ReadNoteFontConfig(ntCode);
+  frm_code_note.SetDefaultFont(font_info.FontName, font_info.FontSize);
 end;
 
 procedure Tform_main.OpenRichEditor(str_title, str_content: string;
@@ -1175,6 +1245,7 @@ procedure Tform_main.OpenRichEditor(str_title, str_content: string;
 var
   edit_title: TEdit;
   edit_text: TRichMemo;
+  font_info: TFontInfo;
 begin
   edit_title := TEdit.Create(parent_control);
   edit_title.Name := 'edit_title';
@@ -1194,6 +1265,10 @@ begin
   spk_tab_rich.Visible := True;
   spk_tab_markdown.Visible := False;
   spk_toolbar.TabIndex := 1;
+
+  font_info := self.ReadNoteFontConfig(ntRich);
+  edit_text.Font.Name := font_info.FontName;
+  edit_text.Font.Size := font_info.FontSize;
 end;
 
 procedure Tform_main.CreateRichNote;
@@ -1209,6 +1284,7 @@ var
   note_data: TObject;
 
   selected_node: TTreeNode;
+  font_info: TFontInfo;
 begin
   selected_node := tv_notebook.Selected;
   if selected_node = nil then
@@ -1238,6 +1314,10 @@ begin
   edit_text.Align := alClient;
   edit_text.ScrollBars := ssBoth;
   edit_text.TabStop := False;
+
+  font_info := self.ReadNoteFontConfig(ntRich);
+  edit_text.Font.Name := font_info.FontName;
+  edit_text.Font.Size := font_info.FontSize;
 
   self.nav_page_list.ActivePageIndex := new_page.PageIndex;
   note_list_text := Format('新建富文本笔记$%s$%s',
@@ -1271,6 +1351,7 @@ var
   note_data: TObject;
 
   selected_node: TTreeNode;
+  font_info: TFontInfo;
 begin
   selected_node := tv_notebook.Selected;
   if selected_node = nil then
@@ -1312,6 +1393,10 @@ begin
   html_viewer.Align := alRight;
   html_viewer.Width := 350;
   html_viewer.DefBackground := clWhite;
+
+  font_info := self.ReadNoteFontConfig(ntMarkdown);
+  edit_text.Font.Name := font_info.FontName;
+  edit_text.Font.Size := font_info.FontSize;
 
   self.nav_page_list.ActivePageIndex := new_page.PageIndex;
   note_list_text := Format('新建Markdown笔记$%s$%s',
@@ -1393,6 +1478,11 @@ begin
       edit_title.Text := str_file_name;
       TMemo(edit_text).Lines.LoadFromFile(filename);
     end;
+    else
+    begin
+      ShowMessage(Format('(%s)该格式暂不支持导入，敬请期待。',
+        [str_file_ext]));
+    end;
   end;
 end;
 
@@ -1409,6 +1499,7 @@ var
   note_data: TObject;
 
   selected_node: TTreeNode;
+  font_info: TFontInfo;
 begin
   selected_node := tv_notebook.Selected;
   if selected_node = nil then
@@ -1436,6 +1527,10 @@ begin
   edit_text.Align := alClient;
   edit_text.ScrollBars := ssBoth;
   edit_text.TabStop := False;
+
+  font_info := self.ReadNoteFontConfig(ntText);
+  edit_text.Font.Name := font_info.FontName;
+  edit_text.Font.Size := font_info.FontSize;
 
   self.nav_page_list.ActivePageIndex := new_page.PageIndex;
   note_list_text := Format('新建文本笔记$%s$%s',
@@ -1711,14 +1806,11 @@ var
   new_notebook_id: integer;
   spec_tab_item: TJvTabBarItem;
 
-  P: TPoint;
-  item_index :Integer;
+  item_index: integer;
 begin
-  P := Mouse.CursorPos;
-  P := lb_notes.ScreenToClient(P);
-  item_index := lb_notes.ItemAtPos(P, True);
-  if (item_index < 0) or  (item_index > lb_notes.Items.Count - 1) then
-     exit;
+  item_index := self.GetItemIndexByCursorForListBox(lb_notes);
+  if item_index < 0 then
+    exit;
 
   item_data := TStringList(lb_notes.Items.Objects[item_index]);
   if item_data = nil then
@@ -1761,13 +1853,10 @@ var
   new_notebook_id: integer;
   spec_tab_item: TJvTabBarItem;
 
-  P: TPoint;
   item_index: integer;
 begin
-  P := Mouse.CursorPos;
-  P := lb_notes.ScreenToClient(P);
-  item_index := lb_notes.ItemAtPos(P, True);
-  if (item_index < 0) or (item_index > lb_notes.Items.Count - 1) then
+  item_index := self.GetItemIndexByCursorForListBox(lb_notes);
+  if item_index < 0 then
     exit;
 
   item_data := TStringList(lb_notes.Items.Objects[item_index]);
@@ -1844,64 +1933,84 @@ begin
   OpenURL('http://www.zjsbt.cn');
 end;
 
-procedure Tform_main.nav_tab_barTabClosed(Sender: TObject; Item: TJvTabBarItem);
-begin
-
-end;
-
 procedure Tform_main.nav_tab_barTabCloseQuery(Sender: TObject;
   Item: TJvTabBarItem; var CanClose: boolean);
 var
   edit_title: TEdit;
   edit_text: TComponent;
   str_title, str_content: string;
-  selected_node: TTreeNode;
+  frm_code_note: Tfrm_code_note;
 
   nav_data: TObject;
   note_id, notebook_id: integer;
   note_type: TNoteType;
 begin
   nav_data := self.nav_tab_bar.SelectedTab.Data;
-  if TStringList(nav_data).Count = 0 then
-  begin
-    ShowMessage('未获取到笔记信息。');
-    exit;
-  end;
-  note_id := StrToInt(TStringList(nav_data)[0]);
-  notebook_id := StrToInt(TStringList(nav_data)[1]);
-  note_type := TNoteType(StrToInt(TStringList(nav_data)[2]));
+  try
 
-  edit_title := nav_page_list.Pages[Item.Index].findcomponent('edit_title') as TEdit;
-  str_title := edit_title.Text;
+    if TStringList(nav_data).Count = 0 then
+    begin
+      ShowMessage('未获取到笔记信息。');
+      exit;
+    end;
+    note_id := StrToInt(TStringList(nav_data)[0]);
+    notebook_id := StrToInt(TStringList(nav_data)[1]);
+    note_type := TNoteType(StrToInt(TStringList(nav_data)[2]));
 
-  case note_type of
-    ntText:
-    begin
-      edit_text := nav_page_list.Pages[Item.Index].findcomponent('edit_text');
-      str_content := TMemo(edit_text).Lines.Text;
+    case note_type of
+      ntText:
+      begin
+        edit_title := nav_page_list.Pages[Item.Index].findcomponent(
+          'edit_title') as TEdit;
+        str_title := edit_title.Text;
+        edit_text := nav_page_list.Pages[Item.Index].findcomponent('edit_text');
+        str_content := TMemo(edit_text).Lines.Text;
+      end;
+      ntMarkdown:
+      begin
+        edit_title := nav_page_list.Pages[Item.Index].findcomponent(
+          'edit_title') as TEdit;
+        str_title := edit_title.Text;
+        edit_text := nav_page_list.Pages[Item.Index].findcomponent('edit_text');
+        str_content := TMemo(edit_text).Lines.Text;
+        spk_tab_markdown.Visible := False;
+        spk_toolbar.TabIndex := 0;
+      end;
+      ntCode:
+      begin
+        //edit_title := nav_page_list.Pages[Item.Index].findcomponent('edit_title') as TEdit;
+        //str_title := edit_title.Text;
+        //edit_text := nav_page_list.Pages[Item.Index].findcomponent('edit_text');
+        //str_content := TSynEdit(edit_text).Lines.Text;
+        frm_code_note := nav_page_list.Pages[Item.Index].findcomponent(
+          'frm_code_note') as Tfrm_code_note;
+        str_title := frm_code_note.GetTitle();
+        str_content := frm_code_note.GetContent();
+      end;
+      ntRich:
+      begin
+        edit_title := nav_page_list.Pages[Item.Index].findcomponent(
+          'edit_title') as TEdit;
+        str_title := edit_title.Text;
+        edit_text := nav_page_list.Pages[Item.Index].findcomponent('edit_text') as TRichMemo;
+        //str_content := TRichMemo(edit_text).Lines.Text;
+        str_content := TRichMemo(edit_text).Rtf;
+        spk_tab_rich.Visible := False;
+        spk_toolbar.TabIndex := 0;
+      end;
+      else
+      begin
+        edit_title := nav_page_list.Pages[Item.Index].findcomponent(
+          'edit_title') as TEdit;
+        str_title := edit_title.Text;
+        edit_text := nav_page_list.Pages[Item.Index].findcomponent('edit_text');
+        str_content := TMemo(edit_text).Lines.Text;
+      end;
     end;
-    ntMarkdown:
-    begin
-      edit_text := nav_page_list.Pages[Item.Index].findcomponent('edit_text');
-      str_content := TMemo(edit_text).Lines.Text;
-      spk_tab_markdown.Visible := False;
-      spk_toolbar.TabIndex := 0;
-    end;
-    ntCode:
-    begin
-      edit_text := nav_page_list.Pages[Item.Index].findcomponent('edit_text');
-      str_content := TSynEdit(edit_text).Lines.Text;
-    end;
-    ntRich:
-    begin
-      edit_text := nav_page_list.Pages[Item.Index].findcomponent('edit_text');
-      //str_content := TRichMemo(edit_text).Lines.Text;
-      str_content := TRichMemo(edit_text).Rtf;
-      spk_tab_rich.Visible := False;
-      spk_toolbar.TabIndex := 0;
-    end;
+    self.SaveNote(note_id, notebook_id, note_type, str_title, str_content);
+  finally
+    nav_data.Free;
   end;
-  self.SaveNote(note_id, notebook_id, note_type, str_title, str_content);
 end;
 
 procedure Tform_main.RenameNote(note_id: integer; new_note_title: string);
@@ -1973,61 +2082,6 @@ begin
   self.RefreshNotebook;
 end;
 
-procedure Tform_main.nav_tab_barTabClosing(Sender: TObject;
-  Item: TJvTabBarItem; var AllowClose: boolean);
-//var
-//  edit_title: TEdit;
-//  edit_text: TComponent;
-//  str_title, str_content: string;
-//  selected_node: TTreeNode;
-
-//  nav_data: TObject;
-//  note_id, notebook_id: integer;
-//  note_type: TNoteType;
-begin
-  //nav_data := self.nav_tab_bar.SelectedTab.Data;
-  //if TStringList(nav_data).Count = 0 then
-  //begin
-  //  ShowMessage('未获取到笔记信息。');
-  //  exit;
-  //end;
-  //note_id := StrToInt(TStringList(nav_data)[0]);
-  //notebook_id := StrToInt(TStringList(nav_data)[1]);
-  //note_type := TNoteType(StrToInt(TStringList(nav_data)[2]));
-
-  //edit_title := nav_page_list.Pages[Item.Index].findcomponent('edit_title') as TEdit;
-  //str_title := edit_title.Text;
-
-  //case note_type of
-  //  ntText:
-  //  begin
-  //    edit_text := nav_page_list.Pages[Item.Index].findcomponent('edit_text');
-  //    str_content := TMemo(edit_text).Lines.Text;
-  //  end;
-  //  ntMarkdown:
-  //  begin
-  //    edit_text := nav_page_list.Pages[Item.Index].findcomponent('edit_text');
-  //    str_content := TMemo(edit_text).Lines.Text;
-  //    spk_tab_markdown.Visible := False;
-  //    spk_toolbar.TabIndex := 0;
-  //  end;
-  //  ntCode:
-  //  begin
-  //    edit_text := nav_page_list.Pages[Item.Index].findcomponent('edit_text');
-  //    str_content := TSynEdit(edit_text).Lines.Text;
-  //  end;
-  //  ntRich:
-  //  begin
-  //    edit_text := nav_page_list.Pages[Item.Index].findcomponent('edit_text');
-  //    //str_content := TRichMemo(edit_text).Lines.Text;
-  //    str_content := TRichMemo(edit_text).Rtf;
-  //    spk_tab_rich.Visible := False;
-  //    spk_toolbar.TabIndex := 0;
-  //  end;
-  //end;
-  //self.SaveNote(note_id, notebook_id, note_type, str_title, str_content);
-end;
-
 procedure Tform_main.nav_tab_barTabSelected(Sender: TObject; Item: TJvTabBarItem);
 var
   nav_data: TObject;
@@ -2058,11 +2112,6 @@ begin
       end;
     end;
   end;
-end;
-
-procedure Tform_main.RichMemo1SelectionChange(Sender: TObject);
-begin
-
 end;
 
 procedure Tform_main.spk_btn_file_create_codeClick(Sender: TObject);
@@ -2284,7 +2333,7 @@ begin
   if edit_text = nil then
     exit;
 
-  self.InsertMarkdownElement(edit_text, '- [] ');
+  self.InsertMarkdownElement(edit_text, '- [ ] ');
 end;
 
 procedure Tform_main.spk_btn_md_unorderedlistClick(Sender: TObject);
@@ -2568,6 +2617,7 @@ end;
 
 procedure Tform_main.tv_notebookChange(Sender: TObject; Node: TTreeNode);
 begin
+  self.ReleaseNoteListObjects;
   self.RefreshNoteList;
 end;
 

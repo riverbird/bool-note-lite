@@ -8,10 +8,10 @@
       <Unit>
         <Filename Value="boolnote_lite.lpr"/>
         <IsPartOfProject Value="True"/>
-        <EditorIndex Value="8"/>
+        <EditorIndex Value="7"/>
         <TopLine Value="6"/>
         <CursorPos Y="18"/>
-        <UsageCount Value="121"/>
+        <UsageCount Value="133"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
@@ -21,9 +21,9 @@
         <HasResources Value="True"/>
         <ResourceBaseClass Value="Form"/>
         <IsVisibleTab Value="True"/>
-        <TopLine Value="1720"/>
-        <CursorPos Y="1730"/>
-        <UsageCount Value="121"/>
+        <TopLine Value="670"/>
+        <CursorPos Y="678"/>
+        <UsageCount Value="133"/>
         <Loaded Value="True"/>
         <LoadedDesigner Value="True"/>
       </Unit>
@@ -33,10 +33,10 @@
         <ComponentName Value="form_about"/>
         <HasResources Value="True"/>
         <ResourceBaseClass Value="Form"/>
-        <EditorIndex Value="6"/>
-        <TopLine Value="58"/>
+        <EditorIndex Value="5"/>
+        <TopLine Value="56"/>
         <CursorPos X="82" Y="70"/>
-        <UsageCount Value="41"/>
+        <UsageCount Value="53"/>
         <Loaded Value="True"/>
         <LoadedDesigner Value="True"/>
       </Unit>
@@ -46,10 +46,10 @@
         <ComponentName Value="form_notebook"/>
         <HasResources Value="True"/>
         <ResourceBaseClass Value="Form"/>
-        <EditorIndex Value="2"/>
-        <TopLine Value="101"/>
+        <EditorIndex Value="4"/>
+        <TopLine Value="98"/>
         <CursorPos X="5" Y="118"/>
-        <UsageCount Value="26"/>
+        <UsageCount Value="38"/>
         <Loaded Value="True"/>
         <LoadedDesigner Value="True"/>
       </Unit>
@@ -59,7 +59,7 @@
         <EditorIndex Value="-1"/>
         <TopLine Value="41"/>
         <CursorPos X="36" Y="45"/>
-        <UsageCount Value="5"/>
+        <UsageCount Value="4"/>
       </Unit>
       <Unit>
         <Filename Value="C:\Users\river\AppData\Local\lazarus\onlinepackagemanager\packages\jvcllaz\run\JvPageComps\jvtabbar.pas"/>
@@ -67,7 +67,7 @@
         <EditorIndex Value="-1"/>
         <TopLine Value="364"/>
         <CursorPos X="34" Y="376"/>
-        <UsageCount Value="5"/>
+        <UsageCount Value="4"/>
       </Unit>
       <Unit>
         <Filename Value="C:\Users\river\AppData\Local\lazarus\onlinepackagemanager\packages\jvcllaz\run\JvPageComps\jvnotebookpagelist.pas"/>
@@ -75,16 +75,15 @@
         <EditorIndex Value="-1"/>
         <TopLine Value="19"/>
         <CursorPos X="9" Y="42"/>
-        <UsageCount Value="4"/>
+        <UsageCount Value="3"/>
       </Unit>
       <Unit>
         <Filename Value="E:\lazarus\lcl\graphics.pp"/>
         <UnitName Value="Graphics"/>
-        <EditorIndex Value="4"/>
+        <EditorIndex Value="-1"/>
         <TopLine Value="78"/>
         <CursorPos X="3" Y="88"/>
-        <UsageCount Value="28"/>
-        <Loaded Value="True"/>
+        <UsageCount Value="27"/>
       </Unit>
       <Unit>
         <Filename Value="E:\lazarus\lcl\stdctrls.pp"/>
@@ -92,7 +91,7 @@
         <EditorIndex Value="-1"/>
         <TopLine Value="268"/>
         <CursorPos X="3" Y="280"/>
-        <UsageCount Value="22"/>
+        <UsageCount Value="21"/>
       </Unit>
       <Unit>
         <Filename Value="E:\lazarus\lcl\lcltype.pp"/>
@@ -100,53 +99,51 @@
         <EditorIndex Value="-1"/>
         <TopLine Value="1143"/>
         <CursorPos X="37" Y="1159"/>
-        <UsageCount Value="22"/>
+        <UsageCount Value="21"/>
       </Unit>
       <Unit>
         <Filename Value="E:\lazarus\lcl\include\treeview.inc"/>
         <EditorIndex Value="-1"/>
         <TopLine Value="1542"/>
         <CursorPos Y="1552"/>
-        <UsageCount Value="21"/>
+        <UsageCount Value="20"/>
       </Unit>
       <Unit>
         <Filename Value="E:\lazarus\lcl\include\fpimagebitmap.inc"/>
         <EditorIndex Value="-1"/>
         <TopLine Value="130"/>
         <CursorPos Y="141"/>
-        <UsageCount Value="11"/>
+        <UsageCount Value="10"/>
       </Unit>
       <Unit>
         <Filename Value="E:\lazarus\fpc\3.2.2\source\rtl\objpas\classes\stringl.inc"/>
         <EditorIndex Value="-1"/>
         <TopLine Value="961"/>
         <CursorPos X="3" Y="978"/>
-        <UsageCount Value="12"/>
+        <UsageCount Value="11"/>
       </Unit>
       <Unit>
         <Filename Value="E:\lazarus\lcl\include\control.inc"/>
         <EditorIndex Value="-1"/>
         <TopLine Value="3998"/>
         <CursorPos Y="4009"/>
-        <UsageCount Value="9"/>
+        <UsageCount Value="8"/>
       </Unit>
       <Unit>
         <Filename Value="C:\Users\Administrator\AppData\Local\lazarus\onlinepackagemanager\packages\jvcllaz\run\JvPageComps\jvtabbar.pas"/>
         <UnitName Value="JvTabBar"/>
-        <EditorIndex Value="5"/>
+        <EditorIndex Value="-1"/>
         <TopLine Value="2146"/>
         <CursorPos Y="2156"/>
-        <UsageCount Value="16"/>
-        <Loaded Value="True"/>
+        <UsageCount Value="15"/>
       </Unit>
       <Unit>
         <Filename Value="C:\Users\Administrator\AppData\Local\lazarus\onlinepackagemanager\packages\richmemo\richmemo.pas"/>
         <UnitName Value="RichMemo"/>
-        <EditorIndex Value="3"/>
+        <EditorIndex Value="-1"/>
         <TopLine Value="35"/>
         <CursorPos X="36" Y="44"/>
-        <UsageCount Value="15"/>
-        <Loaded Value="True"/>
+        <UsageCount Value="14"/>
       </Unit>
       <Unit>
         <Filename Value="C:\Users\river\AppData\Local\lazarus\onlinepackagemanager\packages\richmemo\richmemo.pas"/>
@@ -154,7 +151,7 @@
         <EditorIndex Value="-1"/>
         <TopLine Value="214"/>
         <CursorPos X="14" Y="223"/>
-        <UsageCount Value="15"/>
+        <UsageCount Value="14"/>
       </Unit>
       <Unit>
         <Filename Value="D:\lazarus\lcl\graphics.pp"/>
@@ -162,23 +159,23 @@
         <EditorIndex Value="-1"/>
         <TopLine Value="77"/>
         <CursorPos X="41" Y="87"/>
-        <UsageCount Value="11"/>
+        <UsageCount Value="10"/>
       </Unit>
       <Unit>
         <Filename Value="delphi-markdown\source\MarkdownProcessor.pas"/>
         <EditorIndex Value="-1"/>
         <TopLine Value="54"/>
         <CursorPos X="32" Y="65"/>
-        <UsageCount Value="12"/>
+        <UsageCount Value="11"/>
         <DefaultSyntaxHighlighter Value="Delphi"/>
       </Unit>
       <Unit>
         <Filename Value="HtmlViewer-11.10\source\htmlview.pas"/>
         <UnitName Value="HtmlView"/>
-        <EditorIndex Value="7"/>
+        <EditorIndex Value="6"/>
         <TopLine Value="1143"/>
         <CursorPos X="6" Y="1148"/>
-        <UsageCount Value="28"/>
+        <UsageCount Value="34"/>
         <Loaded Value="True"/>
         <DefaultSyntaxHighlighter Value="Delphi"/>
       </Unit>
@@ -188,144 +185,174 @@
         <EditorIndex Value="-1"/>
         <TopLine Value="49"/>
         <CursorPos X="27" Y="72"/>
-        <UsageCount Value="26"/>
+        <UsageCount Value="25"/>
       </Unit>
       <Unit>
         <Filename Value="C:\Users\river\AppData\Local\lazarus\onlinepackagemanager\packages\spktoolbar\SpkToolbar\spkt_Buttons.pas"/>
         <EditorIndex Value="-1"/>
         <TopLine Value="25"/>
         <CursorPos X="59" Y="25"/>
-        <UsageCount Value="12"/>
+        <UsageCount Value="11"/>
       </Unit>
       <Unit>
         <Filename Value="E:\lazarus\lcl\interfaces\win32\win32listsl.inc"/>
-        <EditorIndex Value="1"/>
+        <EditorIndex Value="-1"/>
         <TopLine Value="143"/>
         <CursorPos Y="153"/>
-        <UsageCount Value="10"/>
+        <UsageCount Value="9"/>
+      </Unit>
+      <Unit>
+        <Filename Value="code_note.pas"/>
+        <IsPartOfProject Value="True"/>
+        <ComponentName Value="frm_code_note"/>
+        <ResourceBaseClass Value="Frame"/>
+        <EditorIndex Value="2"/>
+        <TopLine Value="107"/>
+        <CursorPos X="19" Y="113"/>
+        <UsageCount Value="32"/>
         <Loaded Value="True"/>
+        <LoadedDesigner Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="D:\lazarus\lcl\include\control.inc"/>
+        <EditorIndex Value="3"/>
+        <TopLine Value="3600"/>
+        <CursorPos Y="3612"/>
+        <UsageCount Value="15"/>
+        <Loaded Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="options.pas"/>
+        <IsPartOfProject Value="True"/>
+        <ComponentName Value="form_options"/>
+        <ResourceBaseClass Value="Form"/>
+        <EditorIndex Value="1"/>
+        <TopLine Value="78"/>
+        <CursorPos X="6" Y="88"/>
+        <UsageCount Value="28"/>
+        <Loaded Value="True"/>
+        <LoadedDesigner Value="True"/>
       </Unit>
     </Units>
     <JumpHistory HistoryIndex="29">
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="309" Column="15" TopLine="301"/>
+        <Caret Line="258" Column="25" TopLine="255"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="710" Column="3" TopLine="697"/>
+        <Caret Line="500" Column="40" TopLine="482"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1752" Column="3" TopLine="1744"/>
+        <Caret Line="993" Column="31" TopLine="980"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="312" Column="30" TopLine="304"/>
+        <Caret Line="2625" Column="31" TopLine="2617"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1756" Column="53" TopLine="1747"/>
+        <Caret Line="495" Column="7" TopLine="483"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="313" Column="34" TopLine="304"/>
+        <Caret Line="493" Column="5" TopLine="485"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1686" Column="43" TopLine="1680"/>
+        <Caret Line="745" Column="28" TopLine="733"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="713" Column="37" TopLine="705"/>
+        <Caret Line="746" Column="28" TopLine="734"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="714" TopLine="705"/>
+        <Caret Line="745" Column="28" TopLine="733"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="2573" Column="3" TopLine="2570"/>
+        <Caret Line="743" Column="59" TopLine="733"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="429" Column="20" TopLine="411"/>
+        <Caret Line="1151" Column="71" TopLine="1135"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="597" TopLine="588"/>
+        <Caret Line="1499" Column="78" TopLine="1481"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="2572" Column="3" TopLine="2569"/>
+        <Caret Line="2018" Column="10" TopLine="2010"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="428" Column="36" TopLine="414"/>
+        <Caret Line="2024" Column="11" TopLine="2015"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="2639" Column="62" TopLine="2621"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="2630" Column="23" TopLine="2621"/>
+        <Caret Line="2131" Column="5" TopLine="2124"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="2731" Column="20" TopLine="2721"/>
+        <Caret Line="207" Column="76" TopLine="197"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="2762" Column="22" TopLine="2752"/>
+        <Caret Line="730" Column="5" TopLine="729"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="2761" Column="45" TopLine="2752"/>
+        <Caret Line="173" Column="45" TopLine="163"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="2577" Column="28" TopLine="2569"/>
+        <Caret Line="973" Column="5" TopLine="966"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="871" Column="3" TopLine="869"/>
+        <Caret Line="161" Column="28" TopLine="151"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="709" Column="32" TopLine="699"/>
+        <Caret Line="688" Column="33" TopLine="686"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="312" Column="24" TopLine="301"/>
+        <Caret Line="2327" TopLine="2318"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1769" Column="44" TopLine="1754"/>
+        <Caret Line="1989" Column="20" TopLine="1979"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="313" Column="21" TopLine="304"/>
+        <Caret Line="1987" Column="93" TopLine="1982"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1720" Column="29" TopLine="1704"/>
+        <Caret Line="670" Column="36" TopLine="662"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1723" TopLine="1708"/>
+        <Caret Line="671" Column="13" TopLine="664"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1724" TopLine="1714"/>
+        <Caret Line="673" Column="13" TopLine="658"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1726" TopLine="1714"/>
+        <Caret Line="675" Column="13" TopLine="667"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1729" TopLine="1714"/>
+        <Caret Line="677" Column="13" TopLine="670"/>
       </Position>
     </JumpHistory>
     <RunParams>
@@ -333,15 +360,4 @@
       <Modes ActiveMode=""/>
     </RunParams>
   </ProjectSession>
-  <Debugging>
-    <BreakPoints>
-      <Item>
-        <Kind Value="bpkSource"/>
-        <WatchScope Value="wpsLocal"/>
-        <WatchKind Value="wpkWrite"/>
-        <Source Value="main.pas"/>
-        <Line Value="1720"/>
-      </Item>
-    </BreakPoints>
-  </Debugging>
 </CONFIG>

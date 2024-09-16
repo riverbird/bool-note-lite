@@ -1,0 +1,338 @@
+object form_options: Tform_options
+  Left = 524
+  Height = 374
+  Top = 250
+  Width = 472
+  BorderStyle = bsDialog
+  Caption = '选项'
+  ClientHeight = 374
+  ClientWidth = 472
+  OnShow = FormShow
+  Position = poMainFormCenter
+  object PageControl1: TPageControl
+    Left = 15
+    Height = 284
+    Top = 19
+    Width = 430
+    ActivePage = TabSheet1
+    TabIndex = 0
+    TabOrder = 0
+    object TabSheet1: TTabSheet
+      Caption = '字体设置'
+      ClientHeight = 254
+      ClientWidth = 422
+      object lb_note_type: TBCListBox
+        Left = 0
+        Height = 254
+        Top = 0
+        Width = 112
+        Align = alLeft
+        Items.Strings = (
+          '文本笔记'
+          'Mardown'
+          '代码笔记'
+          '富文本笔记'
+        )
+        ItemHeight = 48
+        Style = lbOwnerDrawFixed
+        TabOrder = 0
+        OnClick = lb_note_typeClick
+      end
+      object BCPanel1: TBCPanel
+        Left = 112
+        Height = 254
+        Top = 0
+        Width = 310
+        Align = alClient
+        Background.Color = clBtnFace
+        Background.Gradient1.StartColor = clWhite
+        Background.Gradient1.EndColor = clBlack
+        Background.Gradient1.GradientType = gtLinear
+        Background.Gradient1.Point1XPercent = 0
+        Background.Gradient1.Point1YPercent = 0
+        Background.Gradient1.Point2XPercent = 0
+        Background.Gradient1.Point2YPercent = 100
+        Background.Gradient2.StartColor = clWhite
+        Background.Gradient2.EndColor = clBlack
+        Background.Gradient2.GradientType = gtLinear
+        Background.Gradient2.Point1XPercent = 0
+        Background.Gradient2.Point1YPercent = 0
+        Background.Gradient2.Point2XPercent = 0
+        Background.Gradient2.Point2YPercent = 100
+        Background.Gradient1EndPercent = 35
+        Background.Style = bbsColor
+        BevelInner = bvNone
+        BevelOuter = bvRaised
+        BevelWidth = 1
+        Border.Style = bboNone
+        FontEx.Color = clDefault
+        FontEx.FontQuality = fqSystemClearType
+        FontEx.Shadow = False
+        FontEx.ShadowRadius = 5
+        FontEx.ShadowOffsetX = 5
+        FontEx.ShadowOffsetY = 5
+        FontEx.Style = []
+        ParentBackground = False
+        Rounding.RoundX = 1
+        Rounding.RoundY = 1
+        TabOrder = 1
+        object BCPanel2: TBCPanel
+          Left = 1
+          Height = 41
+          Top = 1
+          Width = 308
+          Align = alTop
+          Background.Color = clBtnFace
+          Background.Gradient1.StartColor = clWhite
+          Background.Gradient1.EndColor = clBlack
+          Background.Gradient1.GradientType = gtLinear
+          Background.Gradient1.Point1XPercent = 0
+          Background.Gradient1.Point1YPercent = 0
+          Background.Gradient1.Point2XPercent = 0
+          Background.Gradient1.Point2YPercent = 100
+          Background.Gradient2.StartColor = clWhite
+          Background.Gradient2.EndColor = clBlack
+          Background.Gradient2.GradientType = gtLinear
+          Background.Gradient2.Point1XPercent = 0
+          Background.Gradient2.Point1YPercent = 0
+          Background.Gradient2.Point2XPercent = 0
+          Background.Gradient2.Point2YPercent = 100
+          Background.Gradient1EndPercent = 35
+          Background.Style = bbsColor
+          BevelInner = bvNone
+          BevelOuter = bvRaised
+          BevelWidth = 1
+          Border.Style = bboNone
+          FontEx.Color = clDefault
+          FontEx.FontQuality = fqSystemClearType
+          FontEx.Shadow = False
+          FontEx.ShadowRadius = 5
+          FontEx.ShadowOffsetX = 5
+          FontEx.ShadowOffsetY = 5
+          FontEx.Style = []
+          ParentBackground = False
+          Rounding.RoundX = 1
+          Rounding.RoundY = 1
+          TabOrder = 0
+          object cb_font_name: TComboBox
+            Left = 8
+            Height = 25
+            Top = 8
+            Width = 146
+            ItemHeight = 17
+            TabOrder = 0
+            OnSelect = cb_font_nameSelect
+          end
+          object cb_font_size: TComboBox
+            Left = 160
+            Height = 25
+            Top = 8
+            Width = 136
+            ItemHeight = 17
+            TabOrder = 1
+            OnSelect = cb_font_sizeSelect
+          end
+        end
+        object memo_preview: TMemo
+          Left = 1
+          Height = 211
+          Top = 42
+          Width = 308
+          Align = alClient
+          Lines.Strings = (
+            '将进酒'
+            '李白'
+            '君不见，黄河之水天上来，奔流到海不复回。'
+            '君不见，高堂明镜悲白发，朝如青丝暮成雪。'
+            '人生得意须尽欢，莫使金樽空对月。'
+            '天生我材必有用，千金散尽还复来。'
+            '烹羊宰牛且为乐，会须一饮三百杯。'
+            '岑夫子，丹丘生，将进酒，杯莫停。'
+            '与君歌一曲，请君为我倾耳听。'
+            '钟鼓馔玉不足贵，但愿长醉不愿醒。'
+            '古来圣贤皆寂寞，惟有饮者留其名。'
+            '陈王昔时宴平乐，斗酒十千恣欢谑。'
+            '主人何为言少钱，径须沽取对君酌。'
+            '五花马，千金裘，呼儿将出换美酒，与尔同销万古愁。'
+            ''
+            'Drinking You a Toast'
+            'Can’t you see Yellow River’s water comes from the sky,'
+            'Rushes into the sea and never returns to the eye?'
+            'Can’t you see in the hall high,'
+            'You look into the mirror, bright,'
+            'Finding to your surprise,'
+            'In the morning your hair is silk black,'
+            'But in the evening it turns snow-white?'
+            'So, when in life you are successful,'
+            'You should enjoy yourself to the full,'
+            'And don’t let your golden goblet empty under moonlight.'
+            'God has given me talent, I should use it to my heart’s content.'
+            'More money will come to me when it is spent.'
+            'Cook a sheep, kill a cow, let us have a good time right now.'
+            'We should drink three hundred goblets without making a row.'
+            'Cen Fuzi, Dan Qiusheng,'
+            'Dear friends of mine, I drink you a toast,'
+            'Please drink to your utmost.'
+            'Let me sing you a song,'
+            'Please listen to me along:'
+            'Wealth and honours are nothing but junk,'
+            'I only wish to get drunk and never to be awake.'
+            'Since ancient times saints and sages have been obscure,'
+            'Only good drinkers remain famous, to be sure.'
+            'Once, Prince Chen gave a banquet at Temple Ping Le,'
+            'Spent ten thousand golden coins for a cask of liqueur'
+            'Just for happiness and joy.'
+            'Why should the host say money is too tight.'
+            'Call out the boy, with my gaudy steed and dear fur coat,'
+            'To buy some good wine,'
+            'And drink together with you to quench eternal grief and'
+            'To relieve a long-suppressed sigh.'
+          )
+          ScrollBars = ssAutoBoth
+          TabOrder = 1
+        end
+      end
+    end
+  end
+  object Bevel1: TBevel
+    Left = 6
+    Height = 3
+    Top = 323
+    Width = 460
+  end
+  object btn_apply: TBitBtn
+    Left = 200
+    Height = 26
+    Top = 336
+    Width = 83
+    Caption = '应用(&A)'
+    Glyph.Data = {
+      36040000424D3604000000000000360000002800000010000000100000000100
+      2000000000000004000064000000640000000000000000000000FFFFFF00FFFF
+      FF00FFFFFF00FFFFFF00FFFFFF00FF80240EFF802B4EFF7D2B6CFF7D2B6CFF80
+      2B4EFF80240EFFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+      FF00FFFFFF00FF792813FF7E2B90FE802DF2FE812EFAFE8130FCFE8130FCFE81
+      2EFAFE802DF2FD7E2B90FF802B12FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+      FF00FF7C2C29FE802EDAFE8433FAFEAF7BFFFED5B9FFFFE9D8FFFFE9D8FFFED5
+      B9FFFEAF7AFFFE8433FAFF802ED9FF802D28FFFFFF00FFFFFF00FFFFFF00FF80
+      2614FE802EDAFE8B42FBFFD9C0FFFFEDE0FFFFEDE0FFFFEDE0FFFFEDE0FFFFED
+      E0FFFFEDE0FFFFD8BFFFFE8C41FBFF802ED9FF802B12FFFFFF00FFFFFF00FF7E
+      2A92FE8434FAFFD9BFFFFFEDE0FFFFEDE0FFFFEDE0FFFFDBC2FFFFEDE0FFFFED
+      E0FFFFEDE0FFFFEDE0FFFFD8BFFFFE8433FAFD7E2B90FFFFFF00FF88330FFE80
+      2CF3FEB07CFFFFEDE0FFFFEDE0FFFFEDE0FFFEAF7AFFFE7E2AFFFFC29AFFFFED
+      E0FFFFEDE0FFFFEDE0FFFFEDE0FFFEAF7AFFFE802DF2FF80240EFF7E2A4FFE81
+      2EFAFED6BAFFFFEDE0FFFFEDE0FFFEAF7AFFFE7E2AFFFE8739FFFE8636FFFFE3
+      CFFFFFEDE0FFFFEDE0FFFFEDE0FFFED5B9FFFE812EFAFF802B4EFF7D2A6EFE81
+      30FCFFE9D8FFFFEDE0FFFFB686FFFE7E2AFFFEAF7AFFFFDDC5FFFE8130FFFEA4
+      68FFFFEDE0FFFFEDE0FFFFEDE0FFFFE8D7FFFE8130FCFF7D2B6CFF7E296FFE81
+      30FCFFE9D8FFFFEDE0FFFFBE92FFFFB686FFFFEDE0FFFFEDE0FFFFB889FFFE7E
+      2AFFFFCCAAFFFFEDE0FFFFEDE0FFFFE9D8FFFE8130FCFF7D2A6EFF802950FE81
+      2EFAFED6BAFFFFEDE0FFFFEDE0FFFFEDE0FFFFEDE0FFFFEDE0FFFFEBDDFFFE93
+      4CFFFE8B3FFFFFE7D7FFFFEDE0FFFED5BAFFFE812EFAFF802B4EFF88330FFE80
+      2CF3FEB17EFFFFEDE0FFFFEDE0FFFFEDE0FFFFEDE0FFFFEDE0FFFFEDE0FFFFD5
+      B9FFFE7F2CFFFEB17DFFFFEDE0FFFEAF7AFFFE802DF2FF80240EFFFFFF00FF7E
+      2A92FE8435FAFFD9BFFFFFEDE0FFFFEDE0FFFFEDE0FFFFEDE0FFFFEDE0FFFFED
+      E0FFFFBB8EFFFFBE92FFFFD8BFFFFE8433FAFF7E2B90FFFFFF00FFFFFF00FF79
+      2415FE802DDBFE8B42FBFFDAC0FFFFEDE0FFFFEDE0FFFFEDE0FFFFEDE0FFFFED
+      E0FFFFEDE0FFFFD9BFFFFE8B42FBFE802EDAFF792813FFFFFF00FFFFFF00FFFF
+      FF00FF7C2C29FE802DDBFE8434FAFEB07DFFFED6BAFFFEE8D8FFFEE8D8FFFED6
+      BAFFFEB07DFFFE8434FAFE802EDAFF7C2C29FFFFFF00FFFFFF00FFFFFF00FFFF
+      FF00FFFFFF00FF792415FF7D2A93FE802CF3FE812EFAFE8130FCFE8130FCFE81
+      2EFAFE802CF3FF7F2A91FF802614FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+      FF00FFFFFF00FFFFFF00FFFFFF00FF803010FF802950FF7E2A6DFF7D2B6CFF80
+      2950FF88330FFFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00
+    }
+    OnClick = btn_applyClick
+    TabOrder = 1
+  end
+  object btn_ok: TBitBtn
+    Left = 292
+    Height = 26
+    Top = 336
+    Width = 83
+    Caption = '确定(&O)'
+    Glyph.Data = {
+      36040000424D3604000000000000360000002800000010000000100000000100
+      2000000000000004000064000000640000000000000000000000FFFFFF00FFFF
+      FF00FFFFFF00FFFFFF00FFFFFF0000B6000E00AA004E00AA006C00AA006C00AA
+      004E00B6000EFFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+      FF00FFFFFF0000AE001300AA009003AB04F205AB05FA06AC07FC06AC07FC05AB
+      05FA03AB04F200A8009000AA0012FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+      FF0000A8002905AB05DA0AAD0BFA5FCF66FFA7ECB4FFCCFCDBFFCCFCDBFFA7EC
+      B4FF5ECF65FF0AAD0BFA04AC05D900AC0028FFFFFF00FFFFFF00FFFFFF0000A6
+      001405AB05DA1BB51DFBAFEFBCFFD5FFE5FFD5FFE5FFD5FFE5FFD5FFE5FFD5FF
+      E5FFD5FFE5FFAEEFBBFF1BB41DFB04AC05D900AA0012FFFFFF00FFFFFF0000A9
+      00920BAE0CFAAFF0BDFFD5FFE5FFD5FFE5FFD5FFE5FFB2F1BFFFD5FFE5FFD5FF
+      E5FFD5FFE5FFD5FFE5FFAEEFBBFF0AAD0BFA00A80090FFFFFF0000AA000F03AB
+      04F360D067FFD5FFE5FFD5FFE5FFD5FFE5FF5FCF66FF01A901FF83DE8DFFD5FF
+      E5FFD5FFE5FFD5FFE5FFD5FFE5FF5ECF65FF03AB04F200B6000E00AB004F05AB
+      06FAAAEDB6FFD5FFE5FFD5FFE5FF5FCF66FF01A901FF12B013FF0FAF10FFC1F7
+      CFFFD5FFE5FFD5FFE5FFD5FFE5FFA7ECB4FF05AB05FA00AA004E00A9006E06AC
+      07FCCCFCDBFFD5FFE5FF6CD574FF01A901FF5FCF66FFB5F2C3FF08AC08FF49C6
+      4EFFD5FFE5FFD5FFE5FFD5FFE5FFCAFBD9FF06AC07FC00AA006C00AA006F06AC
+      07FCCCFCDBFFD5FFE5FF7ADA83FF6CD574FFD5FFE5FFD5FFE5FF6FD677FF01A9
+      01FF96E5A1FFD5FFE5FFD5FFE5FFCCFCDBFF06AC07FC00A9006E00A9005005AB
+      06FAAAEDB6FFD5FFE5FFD5FFE5FFD5FFE5FFD5FFE5FFD5FFE5FFD2FEE1FF29B9
+      2CFF1AB31CFFCAFBD9FFD5FFE5FFA8EDB5FF05AB05FA00AA004E00AA000F03AB
+      04F362D069FFD5FFE5FFD5FFE5FFD5FFE5FFD5FFE5FFD5FFE5FFD5FFE5FFA7EC
+      B4FF03AA03FF62D069FFD5FFE5FF5ECF65FF03AB04F200B6000EFFFFFF0000A9
+      00920CAE0DFAAFF0BDFFD5FFE5FFD5FFE5FFD5FFE5FFD5FFE5FFD5FFE5FFD5FF
+      E5FF75D87EFF7ADA83FFAEEFBBFF0AAD0BFA00AA0090FFFFFF00FFFFFF0000AA
+      001505AB05DB1BB51DFBB0F0BDFFD5FFE5FFD5FFE5FFD5FFE5FFD5FFE5FFD5FF
+      E5FFD5FFE5FFAFF0BDFF1BB51DFB05AB05DA00AE0013FFFFFF00FFFFFF00FFFF
+      FF0000A8002905AB05DB0BAE0CFA61D068FFAAEDB6FFCCFBDBFFCCFBDBFFA9ED
+      B5FF61D068FF0BAE0CFA05AB05DA00A80029FFFFFF00FFFFFF00FFFFFF00FFFF
+      FF00FFFFFF0000AA001500AA009303AB04F305AB06FA06AC07FC06AC07FC05AB
+      06FA03AB04F300AB009100A60014FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+      FF00FFFFFF00FFFFFF00FFFFFF0000AF001000A9005000A8006D00AA006C00A9
+      005000AA000FFFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00
+    }
+    OnClick = btn_okClick
+    TabOrder = 2
+  end
+  object btn_cancel: TBitBtn
+    Left = 383
+    Height = 26
+    Top = 336
+    Width = 83
+    Caption = '取消(&C)'
+    Glyph.Data = {
+      36040000424D3604000000000000360000002800000010000000100000000100
+      2000000000000004000064000000640000000000000000000000FFFFFF00FFFF
+      FF00FFFFFF00FFFFFF00FFFFFF002222FF0F2828FF522929FF712929FF712828
+      FF522222FF0FFFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+      FF00FFFFFF002626FF142929FF972828FFF92828FFFF2828FFFF2828FFFF2828
+      FFFF2828FFF92929FF962828FF13FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+      FF002A2AFF2B2828FFE02828FFF92828FF932828FF392B2BFF0C2B2BFF0C2828
+      FF392828FF942828FFF92828FFDF2B2BFF2AFFFFFF00FFFFFF00FFFFFF002424
+      FF152828FFE02828FFE42B2BFF30FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+      FF00FFFFFF002A2AFF312828FFE52828FFDF2828FF13FFFFFF00FFFFFF002828
+      FF992828FFF82626FF2F0000FF022828FF3A0000FF02FFFFFF00FFFFFF000000
+      FF022828FF3A0000FF022A2AFF312828FFF92929FF96FFFFFF003030FF102828
+      FFFA2828FF92FFFFFF002727FF3B2828FFFF2828FF9F0000FF020000FF022828
+      FF9F2828FFFF2727FF3BFFFFFF002828FF942828FFF92222FF0F2828FF532828
+      FFFF2626FF36FFFFFF000000FF022828FF9F2828FFFF2828FFA02828FFA02828
+      FFFF2828FF9F0000FF02FFFFFF002828FF392828FFFF2828FF522828FF732828
+      FFFF2B2BFF0CFFFFFF00FFFFFF000000FF022828FFA02828FFFF2828FFFF2727
+      FFA80000FF03FFFFFF00FFFFFF002424FF0E2828FFFF2929FF712828FF742828
+      FFFF2B2BFF0CFFFFFF00FFFFFF000000FF012828FF992828FFFF2828FFFF2828
+      FFA00000FF02FFFFFF00FFFFFF002B2BFF0C2828FFFF2828FF732727FF542828
+      FFFF2626FF36FFFFFF000000FF022828FF9F2828FFFF2828FFA02828FFA02828
+      FFFF2828FF9F0000FF02FFFFFF002929FF382828FFFF2828FF523030FF102828
+      FFFA2929FF90FFFFFF002727FF3B2828FFFF2828FF9F0000FF020000FF022828
+      FF9F2828FFFF2727FF3BFFFFFF002828FF942828FFF92222FF0FFFFFFF002828
+      FF992828FFF72626FF2F0000FF022828FF3A0000FF02FFFFFF00FFFFFF000000
+      FF022828FF3A0000FF022A2AFF312828FFF92929FF97FFFFFF00FFFFFF002323
+      FF162828FFE12828FFE42727FF2EFFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+      FF00FFFFFF002626FF2F2828FFE42828FFE02626FF14FFFFFF00FFFFFF00FFFF
+      FF002A2AFF2B2828FFE12828FFF82828FF912626FF362E2EFF0B2E2EFF0B2A2A
+      FF372828FF912828FFF82828FFE02A2AFF2BFFFFFF00FFFFFF00FFFFFF00FFFF
+      FF00FFFFFF002323FF162828FF9A2828FFFA2828FFFF2828FFFF2828FFFF2828
+      FFFF2828FFFA2828FF982424FF15FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFF
+      FF00FFFFFF00FFFFFF00FFFFFF002D2DFF112727FF542828FF722929FF712727
+      FF543030FF10FFFFFF00FFFFFF00FFFFFF00FFFFFF00FFFFFF00
+    }
+    OnClick = btn_cancelClick
+    TabOrder = 3
+  end
+end

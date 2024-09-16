@@ -1,13 +1,12 @@
 object form_notebook: Tform_notebook
   Left = 368
-  Height = 229
+  Height = 183
   Top = 32
-  Width = 376
+  Width = 301
   BorderStyle = bsDialog
   Caption = '选择笔记本'
-  ClientHeight = 229
-  ClientWidth = 376
-  DesignTimePPI = 120
+  ClientHeight = 183
+  ClientWidth = 301
   Icon.Data = {
     3E08010000000100010080800000010020002808010016000000280000008000
     0000000100000100200000000000000001006400000064000000000000000000
@@ -2128,30 +2127,29 @@ object form_notebook: Tform_notebook
   OnShow = FormShow
   Position = poMainFormCenter
   object cb_notebook: TComboBox
-    Left = 32
-    Height = 28
-    Top = 32
-    Width = 312
-    ItemHeight = 20
+    Left = 26
+    Height = 25
+    Top = 26
+    Width = 250
+    ItemHeight = 17
     TabOrder = 0
     OnClick = cb_notebookClick
     OnDropDown = cb_notebookDropDown
   end
   object tv_notebook: TTreeView
-    Left = 56
-    Height = 61
-    Top = 72
-    Width = 271
+    Left = 45
+    Height = 49
+    Top = 58
+    Width = 217
     TabOrder = 1
     OnClick = tv_notebookClick
     OnExit = tv_notebookExit
   end
   object ButtonPanel1: TButtonPanel
-    Left = 8
-    Height = 38
-    Top = 183
-    Width = 360
-    BorderSpacing.Around = 8
+    Left = 6
+    Height = 35
+    Top = 142
+    Width = 289
     OKButton.Name = 'OKButton'
     OKButton.Caption = '确定(&O)'
     OKButton.OnClick = OKButtonClick
@@ -2171,7 +2169,7 @@ object form_notebook: Tform_notebook
     Transaction = form_main.sql_transaction
     Params = <>
     Macros = <>
-    Left = 208
-    Top = 104
+    Left = 166
+    Top = 83
   end
 end
