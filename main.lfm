@@ -90,10 +90,10 @@ object form_main: Tform_main
       ItemHeight = 120
       Options = []
       ParentDoubleBuffered = False
-      PopupMenu = menu_note
       Style = lbOwnerDrawFixed
       TabOrder = 0
       OnClick = lb_notesClick
+      OnContextPopup = lb_notesContextPopup
       OnDrawItem = lb_notesDrawItem
       OnSelectionChange = lb_notesSelectionChange
     end
@@ -1138,7 +1138,7 @@ object form_main: Tform_main
     Top = 184
   end
   object menu_note: TPopupMenu
-    Left = 576
+    Left = 584
     Top = 552
     object mn_note_open: TMenuItem
       Caption = '在新标签打开笔记'
@@ -1153,6 +1153,7 @@ object form_main: Tform_main
     end
     object mn_note_copy: TMenuItem
       Caption = '复制笔记...'
+      OnClick = mn_note_copyClick
     end
     object Separator8: TMenuItem
       Caption = '-'

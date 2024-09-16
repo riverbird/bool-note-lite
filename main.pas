@@ -166,6 +166,8 @@ type
     procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
     procedure lb_notesClick(Sender: TObject);
+    procedure lb_notesContextPopup(Sender: TObject; MousePos: TPoint;
+      var Handled: boolean);
     procedure lb_notesDrawItem(Control: TWinControl; Index: integer;
       ARect: TRect; State: TOwnerDrawState);
     procedure lb_notesSelectionChange(Sender: TObject; User: boolean);
@@ -188,6 +190,7 @@ type
     procedure mn_notebook_refreshClick(Sender: TObject);
     procedure mn_notebook_renameClick(Sender: TObject);
     procedure mn_notebook_set_defaultClick(Sender: TObject);
+    procedure mn_note_copyClick(Sender: TObject);
     procedure mn_note_deleteClick(Sender: TObject);
     procedure mn_note_moveClick(Sender: TObject);
     procedure mn_note_openClick(Sender: TObject);
@@ -277,8 +280,8 @@ type
     procedure RenameNote(note_id: integer; new_note_title: string);
     procedure DeleteNote(note_id: integer);
 
-    procedure MoveNote(note_id, new_notebook_id :Integer);
-    procedure CopyNote(note_id, new_notebook_id :Integer);
+    procedure MoveNote(note_id, new_notebook_id: integer);
+    procedure CopyNote(note_id, new_notebook_id: integer);
 
     procedure SaveNote(note_id, notebook_id: integer; note_type: TNoteType;
       note_title, note_content: string);
@@ -306,6 +309,8 @@ type
     procedure ActionOpenNote;
     procedure ActionRenameNote;
     procedure ActionDeleteNote;
+    procedure ActionMoveNote;
+    procedure ActionCopyNote;
 
     // 其它
     procedure SelectDefaultNotebook;
@@ -407,10 +412,8 @@ begin
       note_summary := note_summary.Substring(0, 100);
       note_list_text := Format('%s$%s$%s', [note_title, note_update_time,
         note_summary]);
-      //self.lb_notes.Items.AddDelimitedtext(note_list_text, '$', True);
       self.lb_notes.Items.Add(note_list_text);
 
-      //item_data := TObject(sql_query_notes.FieldByName('id').AsInteger;);
       item_data := TStringList.Create;
       note_id := sql_query_notes.FieldByName('id').AsString;
       TStringList(item_data).Add(note_id);
@@ -700,11 +703,18 @@ var
   note_id: integer;
   spec_tab_item: TJvTabBarItem;
   i: integer;
+
+  P: TPoint;
+  item_index: integer;
 begin
-  spec_tab_item := nil;
-  if lb_notes.SelCount = 0 then
+  P := Mouse.CursorPos;
+  P := lb_notes.ScreenToClient(P);
+  item_index := lb_notes.ItemAtPos(P, True);
+  if (item_index < 0) or (item_index > lb_notes.Items.Count - 1) then
     exit;
-  item_data := TStringList(lb_notes.Items.Objects[lb_notes.ItemIndex]);
+
+  spec_tab_item := nil;
+  item_data := TStringList(lb_notes.Items.Objects[item_index]);
   if item_data.Count <= 0 then
     exit;
   note_id := StrToInt(item_data[0]);
@@ -770,17 +780,24 @@ var
   idx: integer;
 
   edit_title: TEdit;
+
+  P: TPoint;
+  item_index: integer;
 begin
-  if lb_notes.SelCount = 0 then
+  P := Mouse.CursorPos;
+  P := lb_notes.ScreenToClient(P);
+  item_index := lb_notes.ItemAtPos(P, True) - 1;
+  if (item_index < 0) or (item_index > lb_notes.Items.Count - 1) then
     exit;
-  item_data := TStringList(lb_notes.Items.Objects[lb_notes.ItemIndex]);
+
+  item_data := TStringList(lb_notes.Items.Objects[item_index]);
   if item_data = nil then
     exit;
   if item_data.Count <= 0 then
     exit;
 
   note_id := StrToInt(item_data[0]);
-  old_note_title := lb_notes.Items[lb_notes.ItemIndex];
+  old_note_title := lb_notes.Items[item_index];
   idx := Pos('$', old_note_title);
   old_note_title := old_note_title.Substring(0, idx - 1);
   new_note_title := InputBox('重命名笔记', '请输入新的笔记标题：',
@@ -814,17 +831,24 @@ var
   old_note_title: string;
   new_note_title: string;
   idx: integer;
+
+  P: TPoint;
+  item_index: integer;
 begin
-  if lb_notes.SelCount = 0 then
+  P := Mouse.CursorPos;
+  P := lb_notes.ScreenToClient(P);
+  item_index := lb_notes.ItemAtPos(P, True) - 1;
+  if (item_index < 0) or (item_index > lb_notes.Items.Count - 1) then
     exit;
-  item_data := TStringList(lb_notes.Items.Objects[lb_notes.ItemIndex]);
+
+  item_data := TStringList(lb_notes.Items.Objects[item_index]);
   if item_data = nil then
     exit;
   if item_data.Count <= 0 then
     exit;
 
   note_id := StrToInt(item_data[0]);
-  old_note_title := lb_notes.Items[lb_notes.ItemIndex];
+  old_note_title := lb_notes.Items[item_index];
   idx := Pos('$', old_note_title);
   old_note_title := old_note_title.Substring(0, idx - 1);
   if MessageDlg('确认', Format('您是否要删除标题为(%s)的笔记?',
@@ -845,6 +869,21 @@ end;
 procedure Tform_main.lb_notesClick(Sender: TObject);
 begin
   self.ActionOpenNote;
+end;
+
+procedure Tform_main.lb_notesContextPopup(Sender: TObject; MousePos: TPoint;
+  var Handled: boolean);
+var
+  idx: integer;
+  ClientMousePos: TPoint;
+begin
+  idx := lb_notes.ItemAtPos(MousePos, True);
+  if idx >= 0 then
+  begin
+    ClientMousePos := lb_notes.ClientToScreen(MousePos);
+    menu_note.PopUp(ClientMousePos.X, ClientMousePos.Y);
+  end;
+  Handled := True;
 end;
 
 procedure Tform_main.FormClick(Sender: TObject);
@@ -1560,7 +1599,7 @@ begin
   self.RefreshNoteList;
 end;
 
-procedure Tform_main.CopyNote(note_id, new_notebook_id :Integer);
+procedure Tform_main.CopyNote(note_id, new_notebook_id: integer);
 var
   sql: string;
   sql_query_insert: TSQLQuery;
@@ -1570,17 +1609,19 @@ begin
     sql_query_insert.SQLConnection := sqlite3_connection;
 
     sql := 'insert into note (notebook, note_type, title, content, ' +
-      ' create_time, update_time) values (:notebook_id, :note_type, ' +
-      ' :title, :content, :create_time, :update_time);';
+      ' create_time, update_time) select :notebook_id, s.note_type, ' +
+      ' s.title, s.content, :create_time, :update_time from note s where ' +
+      ' s.id = :note_id;';
     sql_query_insert.SQL.Text := sql;
-    sql_query_insert.ParamByName('notebook_id').AsInteger := notebook_id;
-    sql_query_insert.ParamByName('note_type').AsInteger := integer(note_type);
-    sql_query_insert.ParamByName('title').AsString := note_title;
-    sql_query_insert.ParamByName('content').AsString := note_content;
+    sql_query_insert.ParamByName('notebook_id').AsInteger := new_notebook_id;
+    //sql_query_insert.ParamByName('note_type').AsInteger := integer(note_type);
+    //sql_query_insert.ParamByName('title').AsString := note_title;
+    //sql_query_insert.ParamByName('content').AsString := note_content;
     sql_query_insert.ParamByName('create_time').AsString :=
       FormatDateTime('yyyy-mm-dd hh:nn:ss', Now);
     sql_query_insert.ParamByName('update_time').AsString :=
       FormatDateTime('yyyy-mm-dd hh:nn:ss', Now);
+    sql_query_insert.ParamByName('note_id').AsInteger := note_id;
 
     sql_query_insert.ExecSQL;
     sql_transaction.Commit;
@@ -1662,22 +1703,24 @@ begin
   end;
 end;
 
-procedure Tform_main.mn_note_deleteClick(Sender: TObject);
-begin
-  self.ActionDeleteNote;
-end;
-
-procedure Tform_main.mn_note_moveClick(Sender: TObject);
+procedure Tform_main.ActionCopyNote;
 var
   form_notebook: Tform_notebook;
   item_data: TStringList;
-  note_id :Integer;
-  new_notebook_id :Integer;
+  note_id: integer;
+  new_notebook_id: integer;
   spec_tab_item: TJvTabBarItem;
+
+  P: TPoint;
+  item_index :Integer;
 begin
-  if lb_notes.SelCount = 0 then
-    exit;
-  item_data := TStringList(lb_notes.Items.Objects[lb_notes.ItemIndex]);
+  P := Mouse.CursorPos;
+  P := lb_notes.ScreenToClient(P);
+  item_index := lb_notes.ItemAtPos(P, True);
+  if (item_index < 0) or  (item_index > lb_notes.Items.Count - 1) then
+     exit;
+
+  item_data := TStringList(lb_notes.Items.Objects[item_index]);
   if item_data = nil then
     exit;
   if item_data.Count <= 0 then
@@ -1685,7 +1728,57 @@ begin
 
   note_id := StrToInt(item_data[0]);
   form_notebook := Tform_notebook.Create(self);
-  if form_notebook.ShowModal = mrOK then
+  if form_notebook.ShowModal = mrOk then
+  begin
+    // 若对应tab打开的话，先关闭。
+    spec_tab_item := self.FindTabByNoteId(note_id);
+    if spec_tab_item <> nil then
+    begin
+      self.nav_tab_bar.CloseTab(spec_tab_item);
+    end;
+    // 执行复制操作
+    new_notebook_id := form_notebook.dest_notebook_id;
+    self.CopyNote(note_id, new_notebook_id);
+    self.RefreshNoteList;
+  end;
+end;
+
+procedure Tform_main.mn_note_copyClick(Sender: TObject);
+begin
+  self.ActionCopyNote;
+end;
+
+procedure Tform_main.mn_note_deleteClick(Sender: TObject);
+begin
+  self.ActionDeleteNote;
+end;
+
+procedure Tform_main.ActionMoveNote;
+var
+  form_notebook: Tform_notebook;
+  item_data: TStringList;
+  note_id: integer;
+  new_notebook_id: integer;
+  spec_tab_item: TJvTabBarItem;
+
+  P: TPoint;
+  item_index: integer;
+begin
+  P := Mouse.CursorPos;
+  P := lb_notes.ScreenToClient(P);
+  item_index := lb_notes.ItemAtPos(P, True);
+  if (item_index < 0) or (item_index > lb_notes.Items.Count - 1) then
+    exit;
+
+  item_data := TStringList(lb_notes.Items.Objects[item_index]);
+  if item_data = nil then
+    exit;
+  if item_data.Count <= 0 then
+    exit;
+
+  note_id := StrToInt(item_data[0]);
+  form_notebook := Tform_notebook.Create(self);
+  if form_notebook.ShowModal = mrOk then
   begin
     // 若对应tab打开的话，先关闭。
     spec_tab_item := self.FindTabByNoteId(note_id);
@@ -1698,6 +1791,11 @@ begin
     self.MoveNote(note_id, new_notebook_id);
     self.RefreshNoteList;
   end;
+end;
+
+procedure Tform_main.mn_note_moveClick(Sender: TObject);
+begin
+  self.ActionMoveNote;
 end;
 
 procedure Tform_main.mn_note_openClick(Sender: TObject);
@@ -1825,7 +1923,7 @@ begin
   end;
 end;
 
-procedure Tform_main.MoveNote(note_id, new_notebook_id :Integer);
+procedure Tform_main.MoveNote(note_id, new_notebook_id: integer);
 var
   sql_query: TSQLQuery;
   sql: string;
@@ -2529,6 +2627,7 @@ var
   alignment: TParaAlignment;
 begin
   edit_text := TRichMemo(Sender);
+  alignment := paLeft;
 
   //字体样式
   edit_text.GetTextAttributes(edit_text.SelStart, text_params);
