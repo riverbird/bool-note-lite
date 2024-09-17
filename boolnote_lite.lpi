@@ -250,12 +250,14 @@
         <Filename Value="code_note.pas"/>
         <IsPartOfProject Value="True"/>
         <ComponentName Value="frm_code_note"/>
+        <HasResources Value="True"/>
         <ResourceBaseClass Value="Frame"/>
       </Unit>
       <Unit>
         <Filename Value="options.pas"/>
         <IsPartOfProject Value="True"/>
         <ComponentName Value="form_options"/>
+        <HasResources Value="True"/>
         <ResourceBaseClass Value="Form"/>
       </Unit>
     </Units>

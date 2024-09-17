@@ -8,7 +8,7 @@ uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, Menus, ComCtrls,
   ExtCtrls, StdCtrls, RTTICtrls, SynEdit, IpHtml, BCListBox,
   BGRACustomDrawn, BGRATheme,
-  RichMemo, JvPanel, DB,
+  RichMemo, JvPanel, DB,lazutf8,
   JvPageList, JvTabBar,
   JvNavigationPane, JvStrToHtml, Types,
   SQLDB, SQLite3Conn, LCLType, lazfileutils,
@@ -213,6 +213,7 @@ type
     procedure spk_btn_md_imageClick(Sender: TObject);
     procedure spk_btn_md_italicClick(Sender: TObject);
     procedure spk_btn_md_lineClick(Sender: TObject);
+    procedure spk_btn_md_orderedlistClick(Sender: TObject);
     procedure spk_btn_md_quoteClick(Sender: TObject);
     procedure spk_btn_md_strikeoutClick(Sender: TObject);
     procedure spk_btn_md_subscriptClick(Sender: TObject);
@@ -298,6 +299,7 @@ type
     // Markdown笔记相关操作
     procedure RenderMarkdown(edit_text: TMemo);
     procedure InsertMarkdownElement(edit_text: TMemo; str_element: string);
+    procedure InsertMarkdownElementAhead(edit_text: TMemo; str_element: string);
 
     // 动作封装
     procedure ActionOpenNote;
@@ -315,6 +317,7 @@ type
     function GetItemIndexByCursorForListBox(list_box: TListBox): integer;
     function ReadNoteFontConfig(note_type: TNoteType): TFontInfo;
     function CalcDataFileSize(): string;
+    function GetCursorLine(Memo: TMemo): Integer;
   public
 
   end;
@@ -566,7 +569,7 @@ begin
   if edit_text = nil then
     exit;
 
-  self.InsertMarkdownElement(edit_text, '# ');
+  self.InsertMarkdownElementAhead(edit_text, '# ');
 end;
 
 procedure Tform_main.mn_md_head2Click(Sender: TObject);
@@ -577,7 +580,7 @@ begin
   if edit_text = nil then
     exit;
 
-  self.InsertMarkdownElement(edit_text, '## ');
+  self.InsertMarkdownElementAhead(edit_text, '## ');
 end;
 
 procedure Tform_main.mn_md_head3Click(Sender: TObject);
@@ -588,7 +591,7 @@ begin
   if edit_text = nil then
     exit;
 
-  self.InsertMarkdownElement(edit_text, '### ');
+  self.InsertMarkdownElementAhead(edit_text, '### ');
 end;
 
 procedure Tform_main.mn_md_head4Click(Sender: TObject);
@@ -599,7 +602,7 @@ begin
   if edit_text = nil then
     exit;
 
-  self.InsertMarkdownElement(edit_text, '#### ');
+  self.InsertMarkdownElementAhead(edit_text, '#### ');
 end;
 
 procedure Tform_main.mn_md_head5Click(Sender: TObject);
@@ -610,7 +613,7 @@ begin
   if edit_text = nil then
     exit;
 
-  self.InsertMarkdownElement(edit_text, '##### ');
+  self.InsertMarkdownElementAhead(edit_text, '##### ');
 end;
 
 procedure Tform_main.mn_md_head6Click(Sender: TObject);
@@ -621,7 +624,7 @@ begin
   if edit_text = nil then
     exit;
 
-  self.InsertMarkdownElement(edit_text, '###### ');
+  self.InsertMarkdownElementAhead(edit_text, '###### ');
 end;
 
 procedure Tform_main.lb_notesDrawItem(Control: TWinControl; Index: integer;
@@ -2172,7 +2175,7 @@ begin
   if edit_text = nil then
     exit;
 
-  code_str := '```' + '\r\n' + '```';
+  code_str := '```' + sLineBreak + '```';
   self.InsertMarkdownElement(edit_text, code_str);
 end;
 
@@ -2196,7 +2199,6 @@ end;
 procedure Tform_main.spk_btn_md_hyperlinkClick(Sender: TObject);
 var
   edit_text: TMemo;
-  pos_start, pos_end: integer;
 begin
   edit_text := self.GetActiveEditor() as TMemo;
   if edit_text = nil then
@@ -2208,7 +2210,6 @@ end;
 procedure Tform_main.spk_btn_md_imageClick(Sender: TObject);
 var
   edit_text: TMemo;
-  pos_start, pos_end: integer;
 begin
   edit_text := self.GetActiveEditor() as TMemo;
   if edit_text = nil then
@@ -2246,16 +2247,25 @@ begin
   self.InsertMarkdownElement(edit_text, '---');
 end;
 
+procedure Tform_main.spk_btn_md_orderedlistClick(Sender: TObject);
+var
+  edit_text: TMemo;
+begin
+  edit_text := self.GetActiveEditor() as TMemo;
+  if edit_text = nil then
+    exit;
+  self.InsertMarkdownElementAhead(edit_text, '1. ');
+end;
+
 procedure Tform_main.spk_btn_md_quoteClick(Sender: TObject);
 var
   edit_text: TMemo;
-  pos_start, pos_end: integer;
 begin
   edit_text := self.GetActiveEditor() as TMemo;
   if edit_text = nil then
     exit;
 
-  self.InsertMarkdownElement(edit_text, '> ');
+  self.InsertMarkdownElementAhead(edit_text, '> ');
 end;
 
 procedure Tform_main.spk_btn_md_strikeoutClick(Sender: TObject);
@@ -2312,67 +2322,79 @@ end;
 procedure Tform_main.spk_btn_md_tableClick(Sender: TObject);
 var
   edit_text: TMemo;
-  pos_start, pos_end: integer;
   table_str: string;
 begin
   edit_text := self.GetActiveEditor() as TMemo;
   if edit_text = nil then
     exit;
 
-  table_str := '| Syntax      | Description |' + '| ----------- | ----------- |' +
-    '| Header      | Title       |' + '| Paragraph   | Text        |';
+  table_str := '| Syntax      | Description |' + sLineBreak +
+    '| ----------- | ----------- |' + sLineBreak +
+    '| Header      | Title       |' + sLineBreak +
+    '| Paragraph   | Text        |' + sLineBreak;
   self.InsertMarkdownElement(edit_text, table_str);
 end;
 
 procedure Tform_main.spk_btn_md_todoClick(Sender: TObject);
 var
   edit_text: TMemo;
-  pos_start, pos_end: integer;
 begin
   edit_text := self.GetActiveEditor() as TMemo;
   if edit_text = nil then
     exit;
 
-  self.InsertMarkdownElement(edit_text, '- [ ] ');
+  self.InsertMarkdownElementAhead(edit_text, '- [ ] ');
+end;
+
+function Tform_main.GetCursorLine(Memo: TMemo): Integer;
+var
+  I, StartPos: Integer;
+  sel_start :Integer;
+  curr_line :string;
+begin
+  Result := -1; // 如果没有找到，返回-1
+  StartPos := 0;
+
+  sel_start := Memo.SelStart;
+  for I := 0 to Memo.Lines.Count - 1 do
+  begin
+    // 累加当前行的长度和行尾的换行符长度
+    curr_line := Memo.Lines[I];
+    //StartPos := StartPos + Length(curr_line.Length) + 1;
+    StartPos := StartPos + UTF8Length(curr_line) + 1;
+
+    // 如果累加的位置超过了光标的位置，那么光标就在这一行
+    if StartPos > sel_start + 1 then
+    begin
+      Result := I;
+      Break;
+    end;
+    // 增加换行符的长度（在TMemo中通常是1）
+    Inc(StartPos);
+  end;
+end;
+
+
+procedure Tform_main.InsertMarkdownElementAhead(edit_text: TMemo; str_element: string);
+var
+  line_num :Integer;
+  line_str :string;
+begin
+  line_num := self.GetCursorLine(edit_text);
+
+  line_str := edit_text.Lines[line_num];
+  line_str := str_element + line_str;
+  edit_text.Lines[line_num] := line_str;
 end;
 
 procedure Tform_main.spk_btn_md_unorderedlistClick(Sender: TObject);
 var
   edit_text: TMemo;
-  I, StartLine, EndLine, StartSel, EndSel: integer;
-  Lines: TStringList;
 begin
   edit_text := self.GetActiveEditor() as TMemo;
   if edit_text = nil then
     exit;
-
-  // 确定选中的文本的起始和结束位置
-  StartSel := edit_text.SelStart;
-  EndSel := edit_text.SelStart + edit_text.SelLength;
-
-  // 确定选中的起始和结束行
-  StartLine := edit_text.Perform(201, StartSel, 0);
-  EndLine := edit_text.Perform(201, EndSel, 0);
-
-  // 使用 TStringList 来处理行
-  Lines := TStringList.Create;
-  try
-    // 将 TMemo 的行复制到 TStringList
-    Lines.Assign(edit_text.Lines);
-
-    // 在选中的每一行的开始处添加字符
-    for I := StartLine to EndLine do
-      Lines[I] := '- ' + Lines[I];
-
-    // 更新 TMemo 的内容
-    edit_text.Lines.Assign(Lines);
-  finally
-    Lines.Free;
-  end;
-
-  // 重置选中状态
-  edit_text.SelStart := StartSel;
-  edit_text.SelLength := EndSel - StartSel;
+  self.InsertMarkdownElementAhead(edit_text, '- ');
 end;
 
 function Tform_main.GetActiveTitleEdit(): TEdit;

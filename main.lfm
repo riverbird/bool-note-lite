@@ -14,14 +14,14 @@ object form_main: Tform_main
   Position = poDesktopCenter
   object pnl_notebook: TJvPanel
     Left = 0
-    Height = 455
-    Top = 96
+    Height = 439
+    Top = 112
     Width = 192
     Align = alLeft
     TabOrder = 0
     object tv_notebook: TTreeView
       Left = 1
-      Height = 453
+      Height = 437
       Top = 1
       Width = 190
       Align = alClient
@@ -34,14 +34,14 @@ object form_main: Tform_main
   end
   object Splitter1: TSplitter
     Left = 192
-    Height = 455
-    Top = 96
+    Height = 439
+    Top = 112
     Width = 6
   end
   object JvPanel1: TJvPanel
     Left = 198
-    Height = 455
-    Top = 96
+    Height = 439
+    Top = 112
     Width = 214
     Align = alLeft
     TabOrder = 2
@@ -80,7 +80,7 @@ object form_main: Tform_main
     end
     object lb_notes: TListBox
       Left = 1
-      Height = 397
+      Height = 381
       Top = 57
       Width = 212
       Align = alClient
@@ -107,14 +107,14 @@ object form_main: Tform_main
   end
   object Splitter2: TSplitter
     Left = 412
-    Height = 455
-    Top = 96
+    Height = 439
+    Top = 112
     Width = 5
   end
   object JvPanel2: TJvPanel
     Left = 417
-    Height = 455
-    Top = 96
+    Height = 439
+    Top = 112
     Width = 514
     Align = alClient
     TabOrder = 4
@@ -136,7 +136,7 @@ object form_main: Tform_main
     end
     object nav_page_list: TJvPageList
       Left = 1
-      Height = 428
+      Height = 412
       Top = 26
       Width = 512
       PropagateEnable = False
@@ -161,7 +161,7 @@ object form_main: Tform_main
   end
   object spk_toolbar: TSpkToolbar
     Left = 0
-    Height = 96
+    Height = 112
     Top = 0
     Width = 931
     Color = clWhite
@@ -648,6 +648,7 @@ object form_main: Tform_main
         end
         object spk_btn_md_orderedlist: TSpkSmallButton
           Caption = '有序列表'
+          OnClick = spk_btn_md_orderedlistClick
           ImageIndex = 12
           ShowCaption = False
         end
