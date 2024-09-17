@@ -5,12 +5,12 @@ unit code_note;
 interface
 
 uses
-  Classes, SysUtils, Forms, Controls, StdCtrls, ComCtrls, ExtCtrls, SynEdit,
-  SynHighlighterPas, SynHighlighterVB, SynHighlighterBat, SynHighlighterCpp,
-  SynHighlighterCss, SynHighlighterDiff, SynHighlighterHTML, SynHighlighterIni,
-  SynHighlighterJava, SynHighlighterJScript, SynHighlighterPerl,
-  SynHighlighterPHP, SynHighlighterPython, SynHighlighterSQL, SynHighlighterXML,
-  SynHighlighterAny;
+  Classes, SysUtils, Forms, Controls, StdCtrls, ComCtrls, ExtCtrls, Menus,
+  SynEdit, SynHighlighterPas, SynHighlighterVB, SynHighlighterBat,
+  SynHighlighterCpp, SynHighlighterCss, SynHighlighterDiff, SynHighlighterHTML,
+  SynHighlighterIni, SynHighlighterJava, SynHighlighterJScript,
+  SynHighlighterPerl, SynHighlighterPHP, SynHighlighterPython,
+  SynHighlighterSQL, SynHighlighterXML, SynHighlighterAny, SynPopupMenu, Types;
 
 type
 
@@ -22,6 +22,18 @@ type
     edit_title: TEdit;
     edit_text: TSynEdit;
     image_list_toolbar: TImageList;
+    mn_syn_redo: TMenuItem;
+    mn_syn_cut: TMenuItem;
+    mn_syn_copy: TMenuItem;
+    mn_syn_paste: TMenuItem;
+    mn_syn_delete: TMenuItem;
+    mn_syn_selectall: TMenuItem;
+    Separator2: TMenuItem;
+    Separator1: TMenuItem;
+    mn_syn_undo: TMenuItem;
+    mn_syn_select_all: TMenuItem;
+    Separator9: TMenuItem;
+    menu_synedit: TSynPopupMenu;
     syn_any: TSynAnySyn;
     syn_sql: TSynSQLSyn;
     syn_xml: TSynXMLSyn;
@@ -45,6 +57,15 @@ type
     ToolButton3: TToolButton;
     procedure cb_synChange(Sender: TObject);
     procedure cb_synSelect(Sender: TObject);
+    procedure edit_textContextPopup(Sender: TObject; MousePos: TPoint;
+        var Handled: Boolean);
+    procedure mn_syn_copyClick(Sender: TObject);
+    procedure mn_syn_cutClick(Sender: TObject);
+    procedure mn_syn_deleteClick(Sender: TObject);
+    procedure mn_syn_pasteClick(Sender: TObject);
+    procedure mn_syn_redoClick(Sender: TObject);
+    procedure mn_syn_select_allClick(Sender: TObject);
+    procedure mn_syn_undoClick(Sender: TObject);
     procedure tb_code_redoClick(Sender: TObject);
     procedure tb_code_undoClick(Sender: TObject);
   private
@@ -86,6 +107,60 @@ begin
     else
       edit_text.Highlighter := syn_any;
   end;
+end;
+
+procedure Tfrm_code_note.edit_textContextPopup(Sender: TObject;
+    MousePos: TPoint; var Handled: Boolean);
+var
+  client_pos :TPoint;
+begin
+  client_pos := edit_text.ClientToScreen(MousePos);
+  mn_syn_undo.Enabled:= edit_text.CanUndo;
+  mn_syn_redo.Enabled:= edit_text.CanRedo;
+  mn_syn_paste.Enabled:= edit_text.CanPaste;
+
+  mn_syn_cut.Enabled:= Length(edit_text.SelText) > 0;
+  mn_syn_copy.Enabled:= Length(edit_text.SelText) > 0;
+  mn_syn_delete.Enabled:= Length(edit_text.SelText) > 0;
+
+  menu_synedit.PopUp(client_pos.X, client_pos.Y);
+end;
+
+procedure Tfrm_code_note.mn_syn_copyClick(Sender: TObject);
+begin
+    edit_text.CopyToClipboard;
+end;
+
+procedure Tfrm_code_note.mn_syn_cutClick(Sender: TObject);
+begin
+    edit_text.CutToClipboard;
+end;
+
+procedure Tfrm_code_note.mn_syn_deleteClick(Sender: TObject);
+begin
+    edit_text.SelText:= '';
+end;
+
+procedure Tfrm_code_note.mn_syn_pasteClick(Sender: TObject);
+begin
+    edit_text.PasteFromClipboard(False);
+end;
+
+procedure Tfrm_code_note.mn_syn_redoClick(Sender: TObject);
+begin
+    if edit_text.CanRedo then
+       edit_text.Redo;
+end;
+
+procedure Tfrm_code_note.mn_syn_select_allClick(Sender: TObject);
+begin
+    edit_text.SelectAll;
+end;
+
+procedure Tfrm_code_note.mn_syn_undoClick(Sender: TObject);
+begin
+    if edit_text.CanUndo then
+       edit_text.Undo;
 end;
 
 procedure Tfrm_code_note.tb_code_redoClick(Sender: TObject);

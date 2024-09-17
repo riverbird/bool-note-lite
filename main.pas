@@ -6,15 +6,14 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, Menus, ComCtrls,
-  ExtCtrls, StdCtrls, RTTICtrls, SynEdit, IpHtml, BCListBox,
-  BGRACustomDrawn, BGRATheme,
-  RichMemo, JvPanel, DB,lazutf8,
-  JvPageList, JvTabBar,
-  JvNavigationPane, JvStrToHtml, Types,
+  ExtCtrls, StdCtrls, lazutf8, DB, RTTICtrls, SynEdit, IpHtml, BCListBox,
+  BGRACustomDrawn, BGRATheme, Types,
+  RichMemo, JvPanel, JvPageList, JvTabBar,
+  JvNavigationPane, JvStrToHtml,
   SQLDB, SQLite3Conn, LCLType, lazfileutils,
-  HtmlView, SpkToolbar, spkt_Tab, spkt_Pane, spkt_Buttons,
-  MarkdownProcessor, lclintf, inifiles, about, notebook,
-  code_note, options;
+  HtmlView, MarkdownProcessor,
+  SpkToolbar, spkt_Tab, spkt_Pane, spkt_Buttons, lclintf, inifiles,
+  about, notebook, code_note, options;
 
 type
   TDataRecord = record
@@ -104,6 +103,14 @@ type
     pnl_notebook: TJvPanel;
     menu_new_note: TPopupMenu;
     menu_notebook: TPopupMenu;
+    spk_btn_md_paste: TSpkLargeButton;
+    SpkPane7: TSpkPane;
+    spk_btn_md_cut: TSpkSmallButton;
+    spk_btn_md_copy: TSpkSmallButton;
+    spk_btn_rich_paste: TSpkLargeButton;
+    SpkPane6: TSpkPane;
+    spk_btn_rich_cut: TSpkSmallButton;
+    spk_btn_rich_copy: TSpkSmallButton;
     spk_btn_file_import: TSpkLargeButton;
     spk_btn_file_create_markdown: TSpkLargeButton;
     spk_btn_file_create_code: TSpkLargeButton;
@@ -198,6 +205,8 @@ type
     procedure mn_tab_close_otherClick(Sender: TObject);
     procedure mn_visit_boolnoteClick(Sender: TObject);
     procedure mn_visit_websiteClick(Sender: TObject);
+    procedure nav_page_listMouseUp(Sender: TObject; Button: TMouseButton;
+      Shift: TShiftState; X, Y: integer);
     procedure nav_tab_barTabCloseQuery(Sender: TObject; Item: TJvTabBarItem;
       var CanClose: boolean);
     procedure nav_tab_barTabSelected(Sender: TObject; Item: TJvTabBarItem);
@@ -209,11 +218,14 @@ type
     procedure spk_btn_md_boldClick(Sender: TObject);
     procedure spk_btn_md_code_blockClick(Sender: TObject);
     procedure spk_btn_md_code_lineClick(Sender: TObject);
+    procedure spk_btn_md_copyClick(Sender: TObject);
+    procedure spk_btn_md_cutClick(Sender: TObject);
     procedure spk_btn_md_hyperlinkClick(Sender: TObject);
     procedure spk_btn_md_imageClick(Sender: TObject);
     procedure spk_btn_md_italicClick(Sender: TObject);
     procedure spk_btn_md_lineClick(Sender: TObject);
     procedure spk_btn_md_orderedlistClick(Sender: TObject);
+    procedure spk_btn_md_pasteClick(Sender: TObject);
     procedure spk_btn_md_quoteClick(Sender: TObject);
     procedure spk_btn_md_strikeoutClick(Sender: TObject);
     procedure spk_btn_md_subscriptClick(Sender: TObject);
@@ -227,11 +239,14 @@ type
     procedure spk_btn_rich_align_rightClick(Sender: TObject);
     procedure spk_btn_rich_back_colorClick(Sender: TObject);
     procedure spk_btn_rich_boldClick(Sender: TObject);
+    procedure spk_btn_rich_copyClick(Sender: TObject);
+    procedure spk_btn_rich_cutClick(Sender: TObject);
     procedure spk_btn_rich_font_colorClick(Sender: TObject);
     procedure spk_btn_rich_italicClick(Sender: TObject);
     procedure spk_btn_rich_numering_bulletClick(Sender: TObject);
     procedure spk_btn_rich_numering_noneClick(Sender: TObject);
     procedure spk_btn_rich_numering_numberClick(Sender: TObject);
+    procedure spk_btn_rich_pasteClick(Sender: TObject);
     procedure spk_btn_rich_strikeoutClick(Sender: TObject);
     procedure spk_btn_rich_underlineClick(Sender: TObject);
     procedure tv_notebookChange(Sender: TObject; Node: TTreeNode);
@@ -243,6 +258,8 @@ type
     procedure OnRichEditorFontSizeClick(Sender: TObject);
     procedure OnRichMemoSelectionChange(Sender: TObject);
     procedure OnMarkdownEditorChange(Sender: TObject);
+    procedure OnRichMemoMouseUp(Sender: TObject; Button: TMouseButton;
+      Shift: TShiftState; X, Y: integer);
   private
     // 笔记本相关操作
     procedure RefreshNotebook;
@@ -317,7 +334,7 @@ type
     function GetItemIndexByCursorForListBox(list_box: TListBox): integer;
     function ReadNoteFontConfig(note_type: TNoteType): TFontInfo;
     function CalcDataFileSize(): string;
-    function GetCursorLine(Memo: TMemo): Integer;
+    function GetCursorLine(Memo: TMemo): integer;
   public
 
   end;
@@ -490,12 +507,12 @@ procedure Tform_main.ReleaseNoteListObjects;
 var
   i: integer;
 begin
-  //SetLength(lb_notes.Items.objects, lb_notes.Items.Count);
   for i := 0 to lb_notes.Items.Count - 1 do
   begin
+    //TObject(lb_notes.Items.Objects[i]).Free;
     lb_notes.Items.Objects[i].Free;
   end;
-  //SetLength(lb_notes.Items.Objects, 0);
+  lb_notes.Clear;
 end;
 
 procedure Tform_main.SearchNote(str_keyword: string);
@@ -670,14 +687,6 @@ begin
     RoundRect(round_rect, 5, 5);
 
     // 绘制图标
-    if Control = nil then
-       exit;
-    if Index < 0 then
-       exit;
-    if (Control as TListBox).Items.Count = 0 then
-       exit;
-    if (Control as TListBox).Items.Objects[Index] = nil then
-       exit;
     item_data := TStringList((Control as TListBox).Items.Objects[Index]);
     if item_data <> nil then
     begin
@@ -751,6 +760,7 @@ var
 begin
   self.Width := Round(Screen.Width * 3 / 4);
   self.Height := Round(Screen.Height * 3 / 4);
+  self.Position := poScreenCenter;
 
   spk_tab_rich.Visible := False;
   spk_tab_markdown.Visible := False;
@@ -958,11 +968,12 @@ end;
 
 procedure Tform_main.FormClick(Sender: TObject);
 begin
-  sqlite3_connection.Connected := False;
+
 end;
 
 procedure Tform_main.FormClose(Sender: TObject; var CloseAction: TCloseAction);
 begin
+  sqlite3_connection.Connected := False;
   application.Terminate;
 end;
 
@@ -979,6 +990,8 @@ begin
       self.nav_tab_bar.CloseTab(self.nav_tab_bar.Tabs[i]);
     end;
   end;
+
+  // 释放笔记列表及对象
   self.ReleaseNoteListObjects;
 end;
 
@@ -1026,8 +1039,6 @@ var
   new_tabbar: TJvTabBarItem;
   new_page: TJvCustomPage;
 
-  edit_title: TEdit;
-  edit_text: TSynEdit;
   frm_code_note: Tfrm_code_note;
 
   notebook_id: integer;
@@ -1216,11 +1227,11 @@ begin
   html_viewer.Width := 350;
   html_viewer.DefBackground := clWhite;
 
-  self.RenderMarkdown(edit_text);
-
   font_info := self.ReadNoteFontConfig(ntMarkdown);
   edit_text.Font.Name := font_info.FontName;
   edit_text.Font.Size := font_info.FontSize;
+
+  self.RenderMarkdown(edit_text);
 
   spk_tab_rich.Visible := False;
   spk_tab_markdown.Visible := True;
@@ -1263,6 +1274,7 @@ begin
   edit_text.ScrollBars := ssBoth;
   edit_text.TabStop := False;
   edit_text.OnSelectionChange := @OnRichMemoSelectionChange;
+  edit_text.OnMouseUp := @OnRichMemoMouseUp;
   edit_text.Rtf := str_content;
 
   spk_tab_rich.Visible := True;
@@ -1317,6 +1329,9 @@ begin
   edit_text.Align := alClient;
   edit_text.ScrollBars := ssBoth;
   edit_text.TabStop := False;
+  edit_text.OnSelectionChange := @OnRichMemoSelectionChange;
+  edit_text.OnMouseUp := @OnRichMemoMouseUp;
+
 
   font_info := self.ReadNoteFontConfig(ntRich);
   edit_text.Font.Name := font_info.FontName;
@@ -1435,7 +1450,7 @@ begin
   md_str := edit_text.Lines.Text;
   try
     html := md.process(md_str);
-    THtmlViewer(html_viewer).LoadFromString(html);
+    THtmlViewer(html_viewer).LoadFromString(unicodestring(html));
   finally
     md.Free;
   end;
@@ -1936,6 +1951,12 @@ begin
   OpenURL('http://www.zjsbt.cn');
 end;
 
+procedure Tform_main.nav_page_listMouseUp(Sender: TObject; Button: TMouseButton;
+  Shift: TShiftState; X, Y: integer);
+begin
+
+end;
+
 procedure Tform_main.nav_tab_barTabCloseQuery(Sender: TObject;
   Item: TJvTabBarItem; var CanClose: boolean);
 var
@@ -1995,7 +2016,8 @@ begin
         edit_title := nav_page_list.Pages[Item.Index].findcomponent(
           'edit_title') as TEdit;
         str_title := edit_title.Text;
-        edit_text := nav_page_list.Pages[Item.Index].findcomponent('edit_text') as TRichMemo;
+        edit_text := nav_page_list.Pages[Item.Index].findcomponent('edit_text') as
+          TRichMemo;
         //str_content := TRichMemo(edit_text).Lines.Text;
         str_content := TRichMemo(edit_text).Rtf;
         spk_tab_rich.Visible := False;
@@ -2196,6 +2218,28 @@ begin
   edit_text.SelText := '`';
 end;
 
+procedure Tform_main.spk_btn_md_copyClick(Sender: TObject);
+var
+  edit_text :TMemo;
+begin
+  edit_text := self.GetActiveEditor() as TMemo;
+  if edit_text = nil then
+    exit;
+  if edit_text.SelLength > 0 then
+     edit_text.CopyToClipboard;
+end;
+
+procedure Tform_main.spk_btn_md_cutClick(Sender: TObject);
+var
+  edit_text :TMemo;
+begin
+  edit_text := self.GetActiveEditor() as TMemo;
+  if edit_text = nil then
+    exit;
+  if edit_text.SelLength > 0 then
+     edit_text.CutToClipboard;
+end;
+
 procedure Tform_main.spk_btn_md_hyperlinkClick(Sender: TObject);
 var
   edit_text: TMemo;
@@ -2238,7 +2282,6 @@ end;
 procedure Tform_main.spk_btn_md_lineClick(Sender: TObject);
 var
   edit_text: TMemo;
-  pos_start, pos_end: integer;
 begin
   edit_text := self.GetActiveEditor() as TMemo;
   if edit_text = nil then
@@ -2255,6 +2298,16 @@ begin
   if edit_text = nil then
     exit;
   self.InsertMarkdownElementAhead(edit_text, '1. ');
+end;
+
+procedure Tform_main.spk_btn_md_pasteClick(Sender: TObject);
+var
+  edit_text :TMemo;
+begin
+  edit_text := self.GetActiveEditor() as TMemo;
+  if edit_text = nil then
+    exit;
+  edit_text.PasteFromClipboard;
 end;
 
 procedure Tform_main.spk_btn_md_quoteClick(Sender: TObject);
@@ -2329,9 +2382,8 @@ begin
     exit;
 
   table_str := '| Syntax      | Description |' + sLineBreak +
-    '| ----------- | ----------- |' + sLineBreak +
-    '| Header      | Title       |' + sLineBreak +
-    '| Paragraph   | Text        |' + sLineBreak;
+    '| ----------- | ----------- |' + sLineBreak + '| Header      | Title       |' +
+    sLineBreak + '| Paragraph   | Text        |' + sLineBreak;
   self.InsertMarkdownElement(edit_text, table_str);
 end;
 
@@ -2346,11 +2398,11 @@ begin
   self.InsertMarkdownElementAhead(edit_text, '- [ ] ');
 end;
 
-function Tform_main.GetCursorLine(Memo: TMemo): Integer;
+function Tform_main.GetCursorLine(Memo: TMemo): integer;
 var
-  I, StartPos: Integer;
-  sel_start :Integer;
-  curr_line :string;
+  I, StartPos: integer;
+  sel_start: integer;
+  curr_line: string;
 begin
   Result := -1; // 如果没有找到，返回-1
   StartPos := 0;
@@ -2377,14 +2429,21 @@ end;
 
 procedure Tform_main.InsertMarkdownElementAhead(edit_text: TMemo; str_element: string);
 var
-  line_num :Integer;
-  line_str :string;
+  line_num: integer;
+  line_str: string;
 begin
   line_num := self.GetCursorLine(edit_text);
 
-  line_str := edit_text.Lines[line_num];
-  line_str := str_element + line_str;
-  edit_text.Lines[line_num] := line_str;
+  if line_num >= 0 then
+  begin
+    line_str := edit_text.Lines[line_num];
+    line_str := str_element + line_str;
+    edit_text.Lines[line_num] := line_str;
+  end
+  else
+  begin
+    edit_text.SelText := str_element;
+  end;
 end;
 
 procedure Tform_main.spk_btn_md_unorderedlistClick(Sender: TObject);
@@ -2575,6 +2634,28 @@ begin
   self.SetRichEditorFontStyle(edit_text, spk_btn_rich_bold, fsBold);
 end;
 
+procedure Tform_main.spk_btn_rich_copyClick(Sender: TObject);
+var
+  edit_text: TRichMemo;
+begin
+  edit_text := self.GetActiveEditor() as TRichMemo;
+  if edit_text = nil then
+    exit;
+  if edit_text.SelLength > 0 then
+    edit_text.CopyToClipboard;
+end;
+
+procedure Tform_main.spk_btn_rich_cutClick(Sender: TObject);
+var
+  edit_text: TRichMemo;
+begin
+  edit_text := self.GetActiveEditor() as TRichMemo;
+  if edit_text = nil then
+    exit;
+  if edit_text.SelLength > 0 then
+    edit_text.CutToClipboard;
+end;
+
 procedure Tform_main.spk_btn_rich_italicClick(Sender: TObject);
 var
   edit_text: TRichMemo;
@@ -2625,6 +2706,17 @@ begin
   if edit_text = nil then
     exit;
   self.SetRichEditorParaNumbering(edit_text, pnNumber);
+end;
+
+procedure Tform_main.spk_btn_rich_pasteClick(Sender: TObject);
+var
+  edit_text: TRichMemo;
+begin
+  edit_text := self.GetActiveEditor() as TRichMemo;
+  if edit_text = nil then
+    exit;
+  if edit_text.CanPaste then
+    edit_text.PasteFromClipboard;
 end;
 
 procedure Tform_main.spk_btn_rich_underlineClick(Sender: TObject);
@@ -2716,6 +2808,21 @@ begin
     self.spk_btn_rich_align_right.Checked := (paRight = alignment);
     self.spk_btn_rich_align_justify.Checked := (paJustify = alignment);
   end;
+
+  // 剪贴板
+  spk_btn_rich_cut.Enabled := edit_text.SelLength > 0;
+  spk_btn_rich_copy.Enabled := edit_text.SelLength > 0;
+end;
+
+procedure Tform_main.OnRichMemoMouseUp(Sender: TObject; Button: TMouseButton;
+  Shift: TShiftState; X, Y: integer);
+var
+  edit_text: TRichMemo;
+begin
+  edit_text := TRichMemo(Sender);
+  // 剪贴板
+  spk_btn_rich_cut.Enabled := edit_text.SelLength > 0;
+  spk_btn_rich_copy.Enabled := edit_text.SelLength > 0;
 end;
 
 procedure Tform_main.OnRichEditorFontNameClick(Sender: TObject);
