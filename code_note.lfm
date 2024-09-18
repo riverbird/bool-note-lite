@@ -523,6 +523,7 @@ object frm_code_note: Tfrm_code_note
     Align = alTop
     AutoSize = True
     TabOrder = 2
+    Visible = False
     object ToolBar1: TToolBar
       Left = 13
       Height = 24

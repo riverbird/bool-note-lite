@@ -3,7 +3,8 @@
   <ProjectSession>
     <PathDelim Value="\"/>
     <Version Value="12"/>
-    <BuildModes Active="Debug"/>
+    <ManyBuildModesSelection Value="Release"/>
+    <BuildModes Active="Release"/>
     <Units>
       <Unit>
         <Filename Value="boolnote_lite.lpr"/>
@@ -11,7 +12,7 @@
         <EditorIndex Value="6"/>
         <TopLine Value="6"/>
         <CursorPos Y="18"/>
-        <UsageCount Value="143"/>
+        <UsageCount Value="145"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
@@ -21,9 +22,9 @@
         <HasResources Value="True"/>
         <ResourceBaseClass Value="Form"/>
         <IsVisibleTab Value="True"/>
-        <TopLine Value="2170"/>
-        <CursorPos X="42" Y="2180"/>
-        <UsageCount Value="143"/>
+        <TopLine Value="2911"/>
+        <CursorPos X="14" Y="2925"/>
+        <UsageCount Value="145"/>
         <Loaded Value="True"/>
         <LoadedDesigner Value="True"/>
       </Unit>
@@ -36,7 +37,7 @@
         <EditorIndex Value="4"/>
         <TopLine Value="44"/>
         <CursorPos X="82" Y="70"/>
-        <UsageCount Value="63"/>
+        <UsageCount Value="65"/>
         <Loaded Value="True"/>
         <LoadedDesigner Value="True"/>
       </Unit>
@@ -47,9 +48,8 @@
         <HasResources Value="True"/>
         <ResourceBaseClass Value="Form"/>
         <EditorIndex Value="3"/>
-        <TopLine Value="98"/>
-        <CursorPos X="5" Y="118"/>
-        <UsageCount Value="48"/>
+        <CursorPos X="24" Y="9"/>
+        <UsageCount Value="50"/>
         <Loaded Value="True"/>
         <LoadedDesigner Value="True"/>
       </Unit>
@@ -60,9 +60,8 @@
         <HasResources Value="True"/>
         <ResourceBaseClass Value="Frame"/>
         <EditorIndex Value="2"/>
-        <TopLine Value="111"/>
-        <CursorPos X="27" Y="125"/>
-        <UsageCount Value="42"/>
+        <CursorPos X="67" Y="9"/>
+        <UsageCount Value="44"/>
         <Loaded Value="True"/>
         <LoadedDesigner Value="True"/>
       </Unit>
@@ -75,7 +74,7 @@
         <EditorIndex Value="1"/>
         <TopLine Value="78"/>
         <CursorPos X="6" Y="88"/>
-        <UsageCount Value="38"/>
+        <UsageCount Value="40"/>
         <Loaded Value="True"/>
         <LoadedDesigner Value="True"/>
       </Unit>
@@ -201,7 +200,7 @@
         <EditorIndex Value="5"/>
         <TopLine Value="1143"/>
         <CursorPos X="6" Y="1148"/>
-        <UsageCount Value="39"/>
+        <UsageCount Value="40"/>
         <Loaded Value="True"/>
         <DefaultSyntaxHighlighter Value="Delphi"/>
       </Unit>
@@ -235,126 +234,122 @@
         <UsageCount Value="19"/>
       </Unit>
     </Units>
-    <JumpHistory HistoryIndex="29">
+    <JumpHistory HistoryIndex="28">
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1078" Column="3" TopLine="1060"/>
+        <Caret Line="2240" TopLine="2235"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="304" Column="15" TopLine="295"/>
+        <Caret Line="2239" Column="28" TopLine="2235"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1379" Column="34" TopLine="1363"/>
+        <Caret Line="242" Column="15" TopLine="230"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="302" Column="15" TopLine="296"/>
+        <Caret Line="2239" Column="4" TopLine="2234"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1460" Column="35" TopLine="1446"/>
+        <Caret Line="323" Column="24" TopLine="312"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="303" Column="23" TopLine="294"/>
+        <Caret Line="2600" Column="33" TopLine="2594"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1111" Column="3" TopLine="1096"/>
+        <Caret Line="312" Column="21" TopLine="300"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="301" Column="15" TopLine="295"/>
+        <Caret Line="1171" Column="40" TopLine="1165"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1601" Column="28" TopLine="1585"/>
+        <Caret Line="323" Column="24" TopLine="319"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="313" Column="22" TopLine="299"/>
+        <Caret Line="2606" Column="39" TopLine="2594"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1314" TopLine="1306"/>
+        <Caret Line="2609" Column="47" TopLine="2596"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="311" Column="15" TopLine="305"/>
+        <Caret Line="2606" TopLine="2596"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1279" Column="3" TopLine="1271"/>
+        <Caret Line="2607" TopLine="2596"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="309" Column="15" TopLine="304"/>
+        <Caret Line="2609" TopLine="2596"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1267" Column="3" TopLine="1256"/>
+        <Caret Line="2611" TopLine="2596"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="311" Column="15" TopLine="301"/>
+        <Caret Line="2612" TopLine="2596"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1292" Column="28" TopLine="1273"/>
+        <Caret Line="2614" Column="83" TopLine="2596"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="309" Column="15" TopLine="304"/>
+        <Caret Line="2611" TopLine="2596"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1234" Column="3" TopLine="1252"/>
+        <Caret Line="2612" TopLine="2596"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="311" Column="15" TopLine="302"/>
+        <Caret Line="2614" TopLine="2596"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1291" Column="30" TopLine="1282"/>
+        <Caret Line="2615" TopLine="2596"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="307" Column="15" TopLine="303"/>
+        <Caret Line="2621" TopLine="2598"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1220" Column="34" TopLine="1215"/>
+        <Caret Line="2611" Column="17" TopLine="2598"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="307" Column="15" TopLine="10"/>
+        <Caret Line="2263" Column="43" TopLine="2256"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="2080" Column="23" TopLine="2072"/>
+        <Caret Line="1066" Column="30" TopLine="1048"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="237" Column="15" TopLine="228"/>
+        <Caret Line="1049" Column="5" TopLine="1041"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="2023" Column="3" TopLine="2010"/>
+        <Caret Line="793" Column="6" TopLine="789"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="2200" Column="37" TopLine="2165"/>
+        <Caret Line="1049" Column="27" TopLine="1040"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="3016" Column="4" TopLine="2997"/>
-      </Position>
-      <Position>
-        <Filename Value="main.pas"/>
-        <Caret Line="2213" Column="22" TopLine="2211"/>
+        <Caret Line="7" Column="36"/>
       </Position>
     </JumpHistory>
     <RunParams>

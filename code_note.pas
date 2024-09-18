@@ -77,6 +77,7 @@ type
     procedure SetTitle(title: string);
     procedure SetContent(content: string);
     procedure SetDefaultFont(font_name :string; font_size :Integer);
+    procedure SetEditorSyn(syn_name: string);
   end;
 
 implementation
@@ -93,6 +94,30 @@ begin
     'C++': edit_text.Highlighter := syn_cpp;
     'CSS': edit_text.Highlighter := syn_css;
     'DIFF': edit_text.Highlighter := syn_diff;
+    'FreePascal': edit_text.Highlighter := syn_freepascal;
+    'HTML': edit_text.Highlighter := syn_html;
+    'INI': edit_text.Highlighter := syn_ini;
+    'Java': edit_text.Highlighter := syn_java;
+    'JScript': edit_text.Highlighter := syn_jscript;
+    'Pascal': edit_text.Highlighter := syn_pas;
+    'Perl': edit_text.Highlighter := syn_perl;
+    'PHP': edit_text.Highlighter := syn_php;
+    'Python': edit_text.Highlighter := syn_python;
+    'SQL': edit_text.Highlighter := syn_sql;
+    'XML': edit_text.Highlighter := syn_xml;
+    else
+      edit_text.Highlighter := syn_any;
+  end;
+end;
+
+procedure Tfrm_code_note.SetEditorSyn(syn_name: string);
+begin
+  case syn_name of
+    'Basic': edit_text.Highlighter := syn_vb;
+    'BAT': edit_text.Highlighter := syn_bat;
+    'C++': edit_text.Highlighter := syn_cpp;
+    'CSS': edit_text.Highlighter := syn_css;
+    'Diff': edit_text.Highlighter := syn_diff;
     'FreePascal': edit_text.Highlighter := syn_freepascal;
     'HTML': edit_text.Highlighter := syn_html;
     'INI': edit_text.Highlighter := syn_ini;

@@ -121,9 +121,6 @@
         <PackageName Value="SpkToolbarPackage"/>
       </Item>
       <Item>
-        <PackageName Value="atflatcontrols_package"/>
-      </Item>
-      <Item>
         <PackageName Value="SQLDBLaz"/>
       </Item>
       <Item>
@@ -140,9 +137,6 @@
       </Item>
       <Item>
         <PackageName Value="richmemopackage"/>
-      </Item>
-      <Item>
-        <PackageName Value="lazrichview"/>
       </Item>
       <Item>
         <PackageName Value="RunTimeTypeInfoControls"/>
@@ -200,9 +194,6 @@
       </Item>
       <Item>
         <PackageName Value="JvXPCtrlsLazD"/>
-      </Item>
-      <Item>
-        <PackageName Value="JvStdCtrlsLazR"/>
       </Item>
       <Item>
         <PackageName Value="JvStdCtrlsLazD"/>

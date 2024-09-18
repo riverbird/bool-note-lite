@@ -2126,6 +2126,7 @@ object form_notebook: Tform_notebook
   }
   OnShow = FormShow
   Position = poMainFormCenter
+  LCLVersion = '3.4.0.0'
   object cb_notebook: TComboBox
     Left = 26
     Height = 25
@@ -2151,14 +2152,14 @@ object form_notebook: Tform_notebook
     Top = 142
     Width = 289
     OKButton.Name = 'OKButton'
-    OKButton.Caption = '确定(&O)'
+    OKButton.DefaultCaption = True
     OKButton.OnClick = OKButtonClick
     HelpButton.Name = 'HelpButton'
     HelpButton.DefaultCaption = True
     CloseButton.Name = 'CloseButton'
     CloseButton.DefaultCaption = True
     CancelButton.Name = 'CancelButton'
-    CancelButton.Caption = '取消(&C)'
+    CancelButton.DefaultCaption = True
     CancelButton.OnClick = CancelButtonClick
     TabOrder = 2
     ShowButtons = [pbOK, pbCancel]

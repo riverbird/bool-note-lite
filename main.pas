@@ -292,6 +292,7 @@ type
     procedure OnMarkdownEditorChange(Sender: TObject);
     procedure OnRichMemoMouseUp(Sender: TObject; Button: TMouseButton;
       Shift: TShiftState; X, Y: integer);
+    procedure OnCodeEditorSynClick(Sender: TObject);
   private
     // 笔记本相关操作
     procedure RefreshNotebook;
@@ -790,12 +791,11 @@ var
   app_path: string;
   data_file_size: string;
 begin
-  self.Width := Round(Screen.Width * 3 / 4);
-  self.Height := Round(Screen.Height * 3 / 4);
   self.Position := poScreenCenter;
 
   spk_tab_rich.Visible := False;
   spk_tab_markdown.Visible := False;
+  spk_tab_code.Visible:= False;
 
   app_path := ExtractFilePath(ParamStr(0));
   sqlite3_connection.DatabaseName := Format('%s/data/note.db', [app_path]);
@@ -1043,8 +1043,11 @@ var
   font_name_item: TMenuItem;
   font_size_item: TMenuItem;
   i: integer;
-  //combo_box: TComboBox;
 begin
+  self.Width := Round(Screen.Width * 3 / 4);
+  self.Height := Round(Screen.Height * 3 / 4);
+
+  // 富文本字体菜单
   for i := 0 to screen.Fonts.Count - 1 do
   begin
     font_name_item := TMenuItem.Create(self);
@@ -1053,17 +1056,18 @@ begin
     font_name_item.OnClick := @OnRichEditorFontNameClick;
   end;
 
+  // 富文本字号菜单
   for i := 0 to menu_font_size.Items.Count - 1 do
   begin
     font_size_item := menu_font_size.Items[i];
     font_size_item.OnClick := @OnRichEditorFontSizeClick;
   end;
 
-  //combo_box := TComboBox.Create(spk_panel_font);
-  //combo_box.Parent := spk_toolbar;
-  //combo_box.Width:= 80;
-  //combo_box.Height:= 30;
-  //spk_panel_font.Items.AddItem(combo_box);
+  // 代码笔记语法菜单
+  for i := 0 to menu_syn.Items.Count - 1 do
+  begin
+    menu_syn.Items[i].OnClick:= @OnCodeEditorSynClick;
+  end;
 end;
 
 procedure Tform_main.CreateCodeNote;
@@ -1086,7 +1090,7 @@ begin
     ShowMessage('请先选择要保存的笔记本。');
     exit;
   end;
-  notebook_id := integer(selected_node.Data);
+  notebook_id := Integer(selected_node.Data);
 
   new_tabbar := self.nav_tab_bar.AddTab('新建代码笔记');
   new_tabbar.ImageIndex := 3;
@@ -1094,6 +1098,7 @@ begin
   new_tabbar.Selected := True;
 
   frm_code_note := Tfrm_code_note.Create(new_page);
+  frm_code_note.Name:= 'frm_code_note';
   frm_code_note.Parent := new_page;
   frm_code_note.Align := alClient;
   frm_code_note.SetTitle('新建代码笔记');
@@ -1288,6 +1293,7 @@ var
   font_info: TFontInfo;
 begin
   frm_code_note := Tfrm_code_note.Create(parent_control);
+  frm_code_note.Name:= 'frm_code_note';
   frm_code_note.Parent := parent_control;
   frm_code_note.Align := alClient;
   frm_code_note.SetTitle(str_title);
@@ -2595,9 +2601,27 @@ function Tform_main.GetActiveEditor(): TComponent;
 var
   edit_text: TComponent;
   page_index: integer;
+
+  frm_code_note :Tfrm_code_note;
+  note_type :TNoteType;
+  nav_data :TStringList;
 begin
   page_index := self.nav_tab_bar.SelectedTab.Index;
+  if page_index < 0 then
+     exit;
+  nav_data := TStringList(self.nav_tab_bar.Tabs[page_index].Data);
+  if nav_data = nil then
+     exit;
+  note_type := TNoteType(StrToInt(nav_data[2]));
+  if note_type = ntCode then
+  begin
+     frm_code_note := nav_page_list.Pages[page_index].findcomponent('frm_code_note') as Tfrm_code_note;
+     edit_text := frm_code_note.edit_text;
+  end
+  else
+  begin
   edit_text := nav_page_list.Pages[page_index].findcomponent('edit_text');
+  end;
   Result := edit_text;
 end;
 
@@ -2886,25 +2910,25 @@ end;
 
 procedure Tform_main.tv_notebookCustomDraw(Sender: TCustomTreeView;
   const ARect: TRect; var DefaultDraw: boolean);
-var
-  img_rect: TRect;
-  back_image: TPortableNetworkGraphic;
-  app_path: string;
+//var
+//  img_rect: TRect;
+//  back_image: TPortableNetworkGraphic;
+//  app_path: string;
 begin
-  img_rect := ARect;
-  app_path := ExtractFilePath(ParamStr(0));
-  app_path := Format('%simages\blur_background.png', [app_path]);
-  try
-    back_image := TPortableNetworkGraphic.Create;
-    back_image.LoadFromFile(app_path);
-    Sender.Canvas.StretchDraw(img_rect, back_image);
-  except
-    on E: Exception do
-    begin
-      ShowMessage(Format(
-        '加载笔记本背景栏失败，请确定文件是否存在？', [E.Message]));
-    end;
-  end;
+  //img_rect := ARect;
+  //app_path := ExtractFilePath(ParamStr(0));
+  //app_path := Format('%simages\blur_background.png', [app_path]);
+  //try
+  //  back_image := TPortableNetworkGraphic.Create;
+  //  back_image.LoadFromFile(app_path);
+  //  Sender.Canvas.StretchDraw(img_rect, back_image);
+  //except
+  //  on E: Exception do
+  //  begin
+  //    ShowMessage(Format(
+  //      '加载笔记本背景栏失败，请确定文件是否存在？', [E.Message]));
+  //  end;
+  //end;
 end;
 
 procedure Tform_main.OnRichMemoSelectionChange(Sender: TObject);
@@ -2959,6 +2983,20 @@ begin
   if edit_text = nil then
     exit;
   self.SetRichEditorFontName(edit_text, selected_font);
+end;
+
+procedure Tform_main.OnCodeEditorSynClick(Sender: TObject);
+var
+  frm_code_note :Tfrm_code_note;
+  syn_name :string;
+  page_index :Integer;
+begin
+  syn_name := TMenuItem(Sender).Caption;
+  page_index := self.nav_tab_bar.SelectedTab.Index;
+  frm_code_note := nav_page_list.Pages[page_index].findcomponent('frm_code_note') as Tfrm_code_note;
+  if frm_code_note = nil then
+     exit;
+  frm_code_note.SetEditorSyn(syn_name);
 end;
 
 procedure Tform_main.OnRichEditorFontSizeClick(Sender: TObject);
