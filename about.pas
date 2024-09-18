@@ -53,7 +53,7 @@ begin
     Add(file_ver_info.VersionStrings.Values['ProductName']);
     Add('原生/本地/极速/跨平台笔记软件！');
     Add('');
-    Add(Format('Version:%s (2024/9/16)', [file_ver_info.VersionStrings.Values['ProductVersion']]));
+    Add(Format('Version:%s (2024/9/19)', [file_ver_info.VersionStrings.Values['ProductVersion']]));
     Add('官网:https://www.zjsbt.cn/#/service/derivatives');
     Add('邮箱：riverbird@aliyun.com');
     Add('');

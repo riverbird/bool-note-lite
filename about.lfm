@@ -9,6 +9,7 @@ object form_about: Tform_about
   ClientWidth = 527
   OnShow = FormShow
   Position = poMainFormCenter
+  LCLVersion = '3.4.0.0'
   object PageControl1: TPageControl
     Left = 6
     Height = 429
@@ -446,7 +447,7 @@ object form_about: Tform_about
     Top = 446
     Width = 515
     OKButton.Name = 'OKButton'
-    OKButton.Caption = '确定(&O)'
+    OKButton.DefaultCaption = True
     OKButton.OnClick = OKButtonClick
     HelpButton.Name = 'HelpButton'
     HelpButton.DefaultCaption = True
