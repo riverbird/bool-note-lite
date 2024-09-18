@@ -36,8 +36,25 @@ type
     image_list_toolbar: TImageList;
     image_list: TImageList;
     btn_new_note: TJvNavPanelButton;
+    mn_syn_basic: TMenuItem;
+    mn_syn_bat: TMenuItem;
+    mn_syn_diff: TMenuItem;
+    mn_syn_freepascal: TMenuItem;
+    mn_syn_html: TMenuItem;
+    mn_syn_ini: TMenuItem;
+    mn_syn_java: TMenuItem;
+    mn_syn_jscript: TMenuItem;
+    mn_syn_pascal: TMenuItem;
+    mn_syn_perl: TMenuItem;
+    mn_syn_php: TMenuItem;
+    mn_syn_python: TMenuItem;
+    mn_syn_cpp: TMenuItem;
+    mn_syn_sql: TMenuItem;
+    mn_syn_xml: TMenuItem;
+    mn_syn_css: TMenuItem;
     mn_note_move: TMenuItem;
     mn_note_copy: TMenuItem;
+    menu_syn: TPopupMenu;
     Separator8: TMenuItem;
     mn_notebook_set_default: TMenuItem;
     import_dialog: TOpenDialog;
@@ -103,6 +120,16 @@ type
     pnl_notebook: TJvPanel;
     menu_new_note: TPopupMenu;
     menu_notebook: TPopupMenu;
+    spk_btn_code_paste: TSpkLargeButton;
+    spk_btn_code_syn: TSpkLargeButton;
+    SpkPane10: TSpkPane;
+    SpkPane8: TSpkPane;
+    SpkPane9: TSpkPane;
+    spk_btn_code_cut: TSpkSmallButton;
+    spk_btn_code_copy: TSpkSmallButton;
+    spk_btn_code_undo: TSpkSmallButton;
+    spk_btn_code_redo: TSpkSmallButton;
+    spk_tab_code: TSpkTab;
     spk_btn_md_paste: TSpkLargeButton;
     SpkPane7: TSpkPane;
     spk_btn_md_cut: TSpkSmallButton;
@@ -210,6 +237,11 @@ type
     procedure nav_tab_barTabCloseQuery(Sender: TObject; Item: TJvTabBarItem;
       var CanClose: boolean);
     procedure nav_tab_barTabSelected(Sender: TObject; Item: TJvTabBarItem);
+    procedure spk_btn_code_copyClick(Sender: TObject);
+    procedure spk_btn_code_cutClick(Sender: TObject);
+    procedure spk_btn_code_pasteClick(Sender: TObject);
+    procedure spk_btn_code_redoClick(Sender: TObject);
+    procedure spk_btn_code_undoClick(Sender: TObject);
     procedure spk_btn_file_create_codeClick(Sender: TObject);
     procedure spk_btn_file_create_markdownClick(Sender: TObject);
     procedure spk_btn_file_create_richClick(Sender: TObject);
@@ -1080,6 +1112,11 @@ begin
   TStringList(note_data).Add(IntToStr(notebook_id));
   TStringList(note_data).Add('2');
   new_tabbar.Data := note_data;
+
+  spk_tab_rich.Visible := False;
+  spk_tab_Markdown.Visible := False;
+  spk_tab_code.Visible := True;
+  spk_toolbar.TabIndex := 1;
 end;
 
 procedure Tform_main.mn_new_code_noteClick(Sender: TObject);
@@ -1187,6 +1224,11 @@ begin
   font_info := self.ReadNoteFontConfig(ntText);
   edit_text.Font.Name := font_info.FontName;
   edit_text.Font.Size := font_info.FontSize;
+
+  spk_tab_rich.Visible := False;
+  spk_tab_markdown.Visible := False;
+  spk_tab_code.Visible := False;
+  spk_toolbar.TabIndex := 0;
 end;
 
 procedure Tform_main.OpenMarkdownEditor(str_title, str_content: string;
@@ -1235,6 +1277,7 @@ begin
 
   spk_tab_rich.Visible := False;
   spk_tab_markdown.Visible := True;
+  spk_tab_code.Visible := False;
   spk_toolbar.TabIndex := 2;
 end;
 
@@ -1252,6 +1295,11 @@ begin
 
   font_info := self.ReadNoteFontConfig(ntCode);
   frm_code_note.SetDefaultFont(font_info.FontName, font_info.FontSize);
+
+  spk_tab_rich.Visible := False;
+  spk_tab_markdown.Visible := False;
+  spk_tab_code.Visible := True;
+  spk_toolbar.TabIndex := 3;
 end;
 
 procedure Tform_main.OpenRichEditor(str_title, str_content: string;
@@ -1279,6 +1327,7 @@ begin
 
   spk_tab_rich.Visible := True;
   spk_tab_markdown.Visible := False;
+  spk_tab_code.Visible := False;
   spk_toolbar.TabIndex := 1;
 
   font_info := self.ReadNoteFontConfig(ntRich);
@@ -1350,6 +1399,7 @@ begin
 
   spk_tab_rich.Visible := True;
   spk_tab_markdown.Visible := False;
+  spk_tab_code.Visible := False;
   spk_toolbar.TabIndex := 1;
 end;
 
@@ -1429,6 +1479,7 @@ begin
 
   spk_tab_rich.Visible := False;
   spk_tab_Markdown.Visible := True;
+  spk_tab_code.Visible := False;
   spk_toolbar.TabIndex := 2;
 end;
 
@@ -1560,6 +1611,11 @@ begin
   TStringList(note_data).Add(IntToStr(notebook_id));
   TStringList(note_data).Add(IntToStr(integer(ntText)));
   new_tabbar.Data := note_data;
+
+  spk_tab_rich.Visible := False;
+  spk_tab_Markdown.Visible := False;
+  spk_tab_code.Visible := False;
+  spk_toolbar.TabIndex := 0;
 end;
 
 procedure Tform_main.mn_new_text_noteClick(Sender: TObject);
@@ -2010,6 +2066,8 @@ begin
           'frm_code_note') as Tfrm_code_note;
         str_title := frm_code_note.GetTitle();
         str_content := frm_code_note.GetContent();
+        spk_tab_code.Visible := False;
+        spk_toolbar.TabIndex := 0;
       end;
       ntRich:
       begin
@@ -2112,31 +2170,97 @@ var
   nav_data: TObject;
   note_type: integer;
 begin
-  if Item <> nil then
-  begin
-    nav_data := TStringList(Item.Data);
-    if nav_data <> nil then
+  if Item = nil then
+    exit;
+
+  nav_data := TStringList(Item.Data);
+  if nav_data = nil then
+    exit;
+  note_type := StrToInt(TStringList(nav_data)[2]);
+  case note_type of
+    integer(ntRich):
     begin
-      note_type := StrToInt(TStringList(nav_data)[2]);
-      if note_type = integer(ntRich) then
-      begin
-        spk_tab_rich.Visible := True;
-        spk_tab_markdown.Visible := False;
-        spk_toolbar.TabIndex := 1;
-      end
-      else if note_type = integer(ntMarkdown) then
-      begin
-        spk_tab_rich.Visible := False;
-        spk_tab_markdown.Visible := True;
-        spk_toolbar.TabIndex := 2;
-      end
-      else
-      begin
-        spk_tab_rich.Visible := False;
-        spk_tab_markdown.Visible := False;
-      end;
+      spk_tab_rich.Visible := True;
+      spk_tab_markdown.Visible := False;
+      spk_tab_code.Visible := False;
+      spk_toolbar.TabIndex := 1;
+    end;
+    integer(ntMarkdown):
+    begin
+      spk_tab_rich.Visible := False;
+      spk_tab_markdown.Visible := True;
+      spk_tab_code.Visible := False;
+      spk_toolbar.TabIndex := 2;
+    end;
+    integer(ntCode):
+    begin
+      spk_tab_rich.Visible := False;
+      spk_tab_markdown.Visible := False;
+      spk_tab_code.Visible := True;
+      spk_toolbar.TabIndex := 3;
+    end
+    else
+    begin
+      spk_tab_rich.Visible := False;
+      spk_tab_markdown.Visible := False;
+      spk_tab_code.Visible := False;
     end;
   end;
+end;
+
+procedure Tform_main.spk_btn_code_copyClick(Sender: TObject);
+var
+  edit_text :TSynEdit;
+begin
+   edit_text := self.GetActiveEditor() as TSynEdit;
+   if edit_text = nil then
+      exit;
+   if edit_text.SelText.Length > 0 then
+      edit_text.CopyToClipboard;
+end;
+
+procedure Tform_main.spk_btn_code_cutClick(Sender: TObject);
+var
+  edit_text :TSynEdit;
+begin
+   edit_text := self.GetActiveEditor() as TSynEdit;
+   if edit_text = nil then
+      exit;
+   if edit_text.SelText.Length > 0 then
+      edit_text.CutToClipboard;
+end;
+
+procedure Tform_main.spk_btn_code_pasteClick(Sender: TObject);
+var
+  edit_text :TSynEdit;
+begin
+   edit_text := self.GetActiveEditor() as TSynEdit;
+   if edit_text = nil then
+      exit;
+   if edit_text.CanPaste then
+      edit_text.PasteFromClipboard(False);
+end;
+
+procedure Tform_main.spk_btn_code_redoClick(Sender: TObject);
+var
+  edit_text :TSynEdit;
+begin
+   edit_text := self.GetActiveEditor() as TSynEdit;
+   if edit_text = nil then
+      exit;
+   if edit_text.CanRedo then
+      edit_text.Redo;
+end;
+
+procedure Tform_main.spk_btn_code_undoClick(Sender: TObject);
+var
+  edit_text :TSynEdit;
+begin
+   edit_text := self.GetActiveEditor() as TSynEdit;
+   if edit_text = nil then
+      exit;
+   if edit_text.CanUndo then
+      edit_text.Undo;
 end;
 
 procedure Tform_main.spk_btn_file_create_codeClick(Sender: TObject);
@@ -2220,24 +2344,24 @@ end;
 
 procedure Tform_main.spk_btn_md_copyClick(Sender: TObject);
 var
-  edit_text :TMemo;
+  edit_text: TMemo;
 begin
   edit_text := self.GetActiveEditor() as TMemo;
   if edit_text = nil then
     exit;
   if edit_text.SelLength > 0 then
-     edit_text.CopyToClipboard;
+    edit_text.CopyToClipboard;
 end;
 
 procedure Tform_main.spk_btn_md_cutClick(Sender: TObject);
 var
-  edit_text :TMemo;
+  edit_text: TMemo;
 begin
   edit_text := self.GetActiveEditor() as TMemo;
   if edit_text = nil then
     exit;
   if edit_text.SelLength > 0 then
-     edit_text.CutToClipboard;
+    edit_text.CutToClipboard;
 end;
 
 procedure Tform_main.spk_btn_md_hyperlinkClick(Sender: TObject);
@@ -2302,7 +2426,7 @@ end;
 
 procedure Tform_main.spk_btn_md_pasteClick(Sender: TObject);
 var
-  edit_text :TMemo;
+  edit_text: TMemo;
 begin
   edit_text := self.GetActiveEditor() as TMemo;
   if edit_text = nil then
