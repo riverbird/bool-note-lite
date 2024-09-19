@@ -1,0 +1,73 @@
+object form_notebook_property: Tform_notebook_property
+  Left = 421
+  Height = 429
+  Top = 250
+  Width = 316
+  BorderStyle = bsDialog
+  Caption = '属性'
+  ClientHeight = 429
+  ClientWidth = 316
+  OnShow = FormShow
+  Position = poOwnerFormCenter
+  object ButtonPanel1: TButtonPanel
+    Left = 6
+    Height = 35
+    Top = 388
+    Width = 304
+    OKButton.Name = 'OKButton'
+    OKButton.Caption = '确定(&O)'
+    OKButton.OnClick = OKButtonClick
+    HelpButton.Name = 'HelpButton'
+    HelpButton.DefaultCaption = True
+    CloseButton.Name = 'CloseButton'
+    CloseButton.DefaultCaption = True
+    CancelButton.Name = 'CancelButton'
+    CancelButton.Caption = '取消(&C)'
+    CancelButton.OnClick = CancelButtonClick
+    TabOrder = 0
+    ShowButtons = [pbOK, pbCancel]
+  end
+  object GroupBox1: TGroupBox
+    Left = 8
+    Height = 73
+    Top = 8
+    Width = 297
+    Caption = '笔记本名称'
+    ClientHeight = 51
+    ClientWidth = 293
+    TabOrder = 1
+    object edit_name: TEdit
+      Left = 8
+      Height = 25
+      Top = 8
+      Width = 272
+      TabOrder = 0
+    end
+  end
+  object GroupBox2: TGroupBox
+    Left = 8
+    Height = 288
+    Top = 88
+    Width = 296
+    Caption = '父节点'
+    ClientHeight = 266
+    ClientWidth = 292
+    TabOrder = 2
+    object tv_notebook: TTreeView
+      Left = 8
+      Height = 248
+      Top = 8
+      Width = 272
+      TabOrder = 0
+    end
+  end
+  object sql_query_notebook: TSQLQuery
+    FieldDefs = <>
+    Database = form_main.sqlite3_connection
+    Transaction = form_main.sql_transaction
+    Params = <>
+    Macros = <>
+    Left = 112
+    Top = 192
+  end
+end

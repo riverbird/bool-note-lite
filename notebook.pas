@@ -6,7 +6,7 @@ interface
 
 uses
   Classes, SysUtils, SQLDB, Forms, Controls, Graphics, Dialogs, StdCtrls,
-  ComCtrls, ButtonPanel;
+  ComCtrls, ButtonPanel, TreeFilterEdit;
 
 type
 
@@ -20,6 +20,7 @@ type
     procedure CancelButtonClick(Sender: TObject);
     procedure cb_notebookClick(Sender: TObject);
     procedure cb_notebookDropDown(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
     procedure OKButtonClick(Sender: TObject);
     procedure tv_notebookClick(Sender: TObject);
@@ -76,6 +77,7 @@ begin
   dest_notebook_id := 0;
   self.RefreshNotebook;
   tv_notebook.Visible := False;
+  //notebook_filter_edit.FilteredTreeview := tv_notebook;
 end;
 
 
@@ -84,7 +86,7 @@ begin
   if tv_notebook.Selected <> nil then
   begin
     cb_notebook.Text := tv_notebook.Selected.Text;
-    dest_notebook_id := Integer(tv_notebook.Selected.Data);
+    dest_notebook_id := integer(tv_notebook.Selected.Data);
     tv_notebook.Visible := False;
   end;
 end;
@@ -100,6 +102,11 @@ begin
     cb_notebook.Width, self.Height - cb_notebook.Top - cb_notebook.Height);
   tv_notebook.Visible := True;
   tv_notebook.SetFocus;
+end;
+
+procedure Tform_notebook.FormCreate(Sender: TObject);
+begin
+
 end;
 
 procedure Tform_notebook.cb_notebookClick(Sender: TObject);

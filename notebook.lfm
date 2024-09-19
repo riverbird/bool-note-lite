@@ -1,11 +1,11 @@
 object form_notebook: Tform_notebook
   Left = 368
-  Height = 183
+  Height = 193
   Top = 32
   Width = 301
   BorderStyle = bsDialog
   Caption = '选择笔记本'
-  ClientHeight = 183
+  ClientHeight = 193
   ClientWidth = 301
   Icon.Data = {
     3E08010000000100010080800000010020002808010016000000280000008000
@@ -2124,9 +2124,9 @@ object form_notebook: Tform_notebook
     0000000000000000000000000000000000000000000000000000000000000000
     0000
   }
+  OnCreate = FormCreate
   OnShow = FormShow
   Position = poMainFormCenter
-  LCLVersion = '3.4.0.0'
   object cb_notebook: TComboBox
     Left = 26
     Height = 25
@@ -2149,17 +2149,17 @@ object form_notebook: Tform_notebook
   object ButtonPanel1: TButtonPanel
     Left = 6
     Height = 35
-    Top = 142
+    Top = 152
     Width = 289
     OKButton.Name = 'OKButton'
-    OKButton.DefaultCaption = True
+    OKButton.Caption = '确定(&O)'
     OKButton.OnClick = OKButtonClick
     HelpButton.Name = 'HelpButton'
     HelpButton.DefaultCaption = True
     CloseButton.Name = 'CloseButton'
     CloseButton.DefaultCaption = True
     CancelButton.Name = 'CancelButton'
-    CancelButton.DefaultCaption = True
+    CancelButton.Caption = '取消(&C)'
     CancelButton.OnClick = CancelButtonClick
     TabOrder = 2
     ShowButtons = [pbOK, pbCancel]

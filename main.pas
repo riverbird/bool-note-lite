@@ -7,13 +7,13 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, Menus, ComCtrls,
   ExtCtrls, StdCtrls, lazutf8, DB, RTTICtrls, SynEdit, IpHtml, BCListBox,
-  BGRACustomDrawn, BGRATheme, Types,
+  BGRACustomDrawn, BGRATheme, BCExpandPanels, Types,
   RichMemo, JvPanel, JvPageList, JvTabBar,
   JvNavigationPane, JvStrToHtml,
   SQLDB, SQLite3Conn, LCLType, lazfileutils,
   HtmlView, MarkdownProcessor,
   SpkToolbar, spkt_Tab, spkt_Pane, spkt_Buttons, lclintf, inifiles,
-  about, notebook, code_note, options;
+  about, notebook, code_note, options, notebook_property;
 
 type
   TDataRecord = record
@@ -36,6 +36,17 @@ type
     image_list_toolbar: TImageList;
     image_list: TImageList;
     btn_new_note: TJvNavPanelButton;
+    mn_notebook_property: TMenuItem;
+    Separator11: TMenuItem;
+    mn_rich_undo: TMenuItem;
+    mn_rich_redo: TMenuItem;
+    mn_rich_paste: TMenuItem;
+    mn_rich_delete: TMenuItem;
+    mn_rich_selectall: TMenuItem;
+    Separator10: TMenuItem;
+    mn_rich_cut: TMenuItem;
+    mn_rich_copy: TMenuItem;
+    Separator9: TMenuItem;
     mn_syn_basic: TMenuItem;
     mn_syn_bat: TMenuItem;
     mn_syn_diff: TMenuItem;
@@ -55,6 +66,7 @@ type
     mn_note_move: TMenuItem;
     mn_note_copy: TMenuItem;
     menu_syn: TPopupMenu;
+    menu_rich: TPopupMenu;
     Separator8: TMenuItem;
     mn_notebook_set_default: TMenuItem;
     import_dialog: TOpenDialog;
@@ -219,6 +231,7 @@ type
     procedure mn_new_text_noteClick(Sender: TObject);
     procedure mn_notebook_deleteClick(Sender: TObject);
     procedure mn_notebook_newClick(Sender: TObject);
+    procedure mn_notebook_propertyClick(Sender: TObject);
     procedure mn_notebook_refreshClick(Sender: TObject);
     procedure mn_notebook_renameClick(Sender: TObject);
     procedure mn_notebook_set_defaultClick(Sender: TObject);
@@ -227,6 +240,13 @@ type
     procedure mn_note_moveClick(Sender: TObject);
     procedure mn_note_openClick(Sender: TObject);
     procedure mn_note_renameClick(Sender: TObject);
+    procedure mn_rich_copyClick(Sender: TObject);
+    procedure mn_rich_cutClick(Sender: TObject);
+    procedure mn_rich_deleteClick(Sender: TObject);
+    procedure mn_rich_pasteClick(Sender: TObject);
+    procedure mn_rich_redoClick(Sender: TObject);
+    procedure mn_rich_selectallClick(Sender: TObject);
+    procedure mn_rich_undoClick(Sender: TObject);
     procedure mn_tab_close_allClick(Sender: TObject);
     procedure mn_tab_close_currentClick(Sender: TObject);
     procedure mn_tab_close_otherClick(Sender: TObject);
@@ -292,6 +312,8 @@ type
     procedure OnMarkdownEditorChange(Sender: TObject);
     procedure OnRichMemoMouseUp(Sender: TObject; Button: TMouseButton;
       Shift: TShiftState; X, Y: integer);
+    procedure OnRichMemoContextPopup(Sender: TObject; MousePos: TPoint;
+      var Handled: boolean);
     procedure OnCodeEditorSynClick(Sender: TObject);
   private
     // 笔记本相关操作
@@ -795,7 +817,7 @@ begin
 
   spk_tab_rich.Visible := False;
   spk_tab_markdown.Visible := False;
-  spk_tab_code.Visible:= False;
+  spk_tab_code.Visible := False;
 
   app_path := ExtractFilePath(ParamStr(0));
   sqlite3_connection.DatabaseName := Format('%s/data/note.db', [app_path]);
@@ -1066,7 +1088,7 @@ begin
   // 代码笔记语法菜单
   for i := 0 to menu_syn.Items.Count - 1 do
   begin
-    menu_syn.Items[i].OnClick:= @OnCodeEditorSynClick;
+    menu_syn.Items[i].OnClick := @OnCodeEditorSynClick;
   end;
 end;
 
@@ -1090,7 +1112,7 @@ begin
     ShowMessage('请先选择要保存的笔记本。');
     exit;
   end;
-  notebook_id := Integer(selected_node.Data);
+  notebook_id := integer(selected_node.Data);
 
   new_tabbar := self.nav_tab_bar.AddTab('新建代码笔记');
   new_tabbar.ImageIndex := 3;
@@ -1098,7 +1120,7 @@ begin
   new_tabbar.Selected := True;
 
   frm_code_note := Tfrm_code_note.Create(new_page);
-  frm_code_note.Name:= 'frm_code_note';
+  frm_code_note.Name := 'frm_code_note';
   frm_code_note.Parent := new_page;
   frm_code_note.Align := alClient;
   frm_code_note.SetTitle('新建代码笔记');
@@ -1293,7 +1315,7 @@ var
   font_info: TFontInfo;
 begin
   frm_code_note := Tfrm_code_note.Create(parent_control);
-  frm_code_note.Name:= 'frm_code_note';
+  frm_code_note.Name := 'frm_code_note';
   frm_code_note.Parent := parent_control;
   frm_code_note.Align := alClient;
   frm_code_note.SetTitle(str_title);
@@ -1327,18 +1349,21 @@ begin
   edit_text.Align := alClient;
   edit_text.ScrollBars := ssBoth;
   edit_text.TabStop := False;
+  //edit_text.PopupMenu := menu_rich;
   edit_text.OnSelectionChange := @OnRichMemoSelectionChange;
   edit_text.OnMouseUp := @OnRichMemoMouseUp;
+  edit_text.OnContextPopup := @OnRichMemoContextPopup;
+
+  font_info := self.ReadNoteFontConfig(ntRich);
+  edit_text.Font.Name := font_info.FontName;
+  edit_text.Font.Size := font_info.FontSize;
+
   edit_text.Rtf := str_content;
 
   spk_tab_rich.Visible := True;
   spk_tab_markdown.Visible := False;
   spk_tab_code.Visible := False;
   spk_toolbar.TabIndex := 1;
-
-  font_info := self.ReadNoteFontConfig(ntRich);
-  edit_text.Font.Name := font_info.FontName;
-  edit_text.Font.Size := font_info.FontSize;
 end;
 
 procedure Tform_main.CreateRichNote;
@@ -1384,8 +1409,10 @@ begin
   edit_text.Align := alClient;
   edit_text.ScrollBars := ssBoth;
   edit_text.TabStop := False;
+  //edit_text.PopupMenu := menu_rich;
   edit_text.OnSelectionChange := @OnRichMemoSelectionChange;
   edit_text.OnMouseUp := @OnRichMemoMouseUp;
+  edit_text.OnContextPopup := @OnRichMemoContextPopup;
 
 
   font_info := self.ReadNoteFontConfig(ntRich);
@@ -1643,18 +1670,23 @@ begin
   selected_node := tv_notebook.Selected;
   if selected_node = nil then
     exit;
-  node_id := integer(selected_node.Data);
-  sql_query := TSQLQuery.Create(nil);
-  try
-    sql_query.SQLConnection := sqlite3_connection;
-    sql_query.SQL.Text := Format('delete from notebook where id = %d;', [node_id]);
-    sql_query.ExecSQL;
-    sql_transaction.Commit;
-  finally
-    sql_query.Close;
-    sql_query.Free;
+
+  if MessageDlg('删除笔记本',
+    Format('您确认要删除名称为(%s)的笔记本吗?注意，确认后该笔记本以及子笔记本以及对应的笔记会全部删除', [selected_node.Text]), mtConfirmation, [mbYes, mbNo], 0) = mrYes then
+  begin
+    node_id := Integer(selected_node.Data);
+    sql_query := TSQLQuery.Create(nil);
+    try
+      sql_query.SQLConnection := sqlite3_connection;
+      sql_query.SQL.Text := Format('delete from notebook where id = %d;', [node_id]);
+      sql_query.ExecSQL;
+      sql_transaction.Commit;
+    finally
+      sql_query.Close;
+      sql_query.Free;
+    end;
+    self.RefreshNotebook;
   end;
-  self.RefreshNotebook;
 end;
 
 procedure Tform_main.DeleteNote(note_id: integer);
@@ -1676,6 +1708,20 @@ end;
 procedure Tform_main.mn_notebook_newClick(Sender: TObject);
 begin
   self.CreateNotebook;
+end;
+
+procedure Tform_main.mn_notebook_propertyClick(Sender: TObject);
+var
+  form_property :Tform_notebook_property;
+  selected_node :TTreeNode;
+begin
+  selected_node := tv_notebook.Selected;
+  form_property := Tform_notebook_property.Create(self);
+  form_property.edit_name.Text:= selected_node.Text;
+  if form_property.ShowModal = mrOK then
+  begin
+
+  end;
 end;
 
 procedure Tform_main.CreateNotebook;
@@ -1977,6 +2023,82 @@ begin
   self.ActionRenameNote;
 end;
 
+procedure Tform_main.mn_rich_copyClick(Sender: TObject);
+var
+  edit_text: TRichMemo;
+begin
+  edit_text := self.GetActiveEditor() as TRichMemo;
+  if edit_text = nil then
+    exit;
+  if edit_text.SelLength > 0 then
+    edit_text.CopyToClipboard;
+end;
+
+procedure Tform_main.mn_rich_cutClick(Sender: TObject);
+var
+  edit_text: TRichMemo;
+begin
+  edit_text := self.GetActiveEditor() as TRichMemo;
+  if edit_text = nil then
+    exit;
+  if edit_text.SelLength > 0 then
+    edit_text.CutToClipboard;
+end;
+
+procedure Tform_main.mn_rich_deleteClick(Sender: TObject);
+var
+  edit_text: TRichMemo;
+begin
+  edit_text := self.GetActiveEditor() as TRichMemo;
+  if edit_text = nil then
+    exit;
+  if edit_text.SelLength > 0 then
+    edit_text.SelText := '';
+end;
+
+procedure Tform_main.mn_rich_pasteClick(Sender: TObject);
+var
+  edit_text: TRichMemo;
+begin
+  edit_text := self.GetActiveEditor() as TRichMemo;
+  if edit_text = nil then
+    exit;
+  if edit_text.CanPaste then
+    edit_text.PasteFromClipboard;
+end;
+
+procedure Tform_main.mn_rich_redoClick(Sender: TObject);
+var
+  edit_text: TRichMemo;
+begin
+  edit_text := self.GetActiveEditor() as TRichMemo;
+  if edit_text = nil then
+    exit;
+  if edit_text.CanRedo then
+    edit_text.Redo;
+end;
+
+procedure Tform_main.mn_rich_selectallClick(Sender: TObject);
+var
+  edit_text: TRichMemo;
+begin
+  edit_text := self.GetActiveEditor() as TRichMemo;
+  if edit_text = nil then
+    exit;
+  edit_text.SelectAll;
+end;
+
+procedure Tform_main.mn_rich_undoClick(Sender: TObject);
+var
+  edit_text: TRichMemo;
+begin
+  edit_text := self.GetActiveEditor() as TRichMemo;
+  if edit_text = nil then
+    exit;
+  if edit_text.CanUndo then
+    edit_text.Undo;
+end;
+
 procedure Tform_main.mn_tab_close_allClick(Sender: TObject);
 var
   i: integer;
@@ -2216,57 +2338,57 @@ end;
 
 procedure Tform_main.spk_btn_code_copyClick(Sender: TObject);
 var
-  edit_text :TSynEdit;
+  edit_text: TSynEdit;
 begin
-   edit_text := self.GetActiveEditor() as TSynEdit;
-   if edit_text = nil then
-      exit;
-   if edit_text.SelText.Length > 0 then
-      edit_text.CopyToClipboard;
+  edit_text := self.GetActiveEditor() as TSynEdit;
+  if edit_text = nil then
+    exit;
+  if edit_text.SelText.Length > 0 then
+    edit_text.CopyToClipboard;
 end;
 
 procedure Tform_main.spk_btn_code_cutClick(Sender: TObject);
 var
-  edit_text :TSynEdit;
+  edit_text: TSynEdit;
 begin
-   edit_text := self.GetActiveEditor() as TSynEdit;
-   if edit_text = nil then
-      exit;
-   if edit_text.SelText.Length > 0 then
-      edit_text.CutToClipboard;
+  edit_text := self.GetActiveEditor() as TSynEdit;
+  if edit_text = nil then
+    exit;
+  if edit_text.SelText.Length > 0 then
+    edit_text.CutToClipboard;
 end;
 
 procedure Tform_main.spk_btn_code_pasteClick(Sender: TObject);
 var
-  edit_text :TSynEdit;
+  edit_text: TSynEdit;
 begin
-   edit_text := self.GetActiveEditor() as TSynEdit;
-   if edit_text = nil then
-      exit;
-   if edit_text.CanPaste then
-      edit_text.PasteFromClipboard(False);
+  edit_text := self.GetActiveEditor() as TSynEdit;
+  if edit_text = nil then
+    exit;
+  if edit_text.CanPaste then
+    edit_text.PasteFromClipboard(False);
 end;
 
 procedure Tform_main.spk_btn_code_redoClick(Sender: TObject);
 var
-  edit_text :TSynEdit;
+  edit_text: TSynEdit;
 begin
-   edit_text := self.GetActiveEditor() as TSynEdit;
-   if edit_text = nil then
-      exit;
-   if edit_text.CanRedo then
-      edit_text.Redo;
+  edit_text := self.GetActiveEditor() as TSynEdit;
+  if edit_text = nil then
+    exit;
+  if edit_text.CanRedo then
+    edit_text.Redo;
 end;
 
 procedure Tform_main.spk_btn_code_undoClick(Sender: TObject);
 var
-  edit_text :TSynEdit;
+  edit_text: TSynEdit;
 begin
-   edit_text := self.GetActiveEditor() as TSynEdit;
-   if edit_text = nil then
-      exit;
-   if edit_text.CanUndo then
-      edit_text.Undo;
+  edit_text := self.GetActiveEditor() as TSynEdit;
+  if edit_text = nil then
+    exit;
+  if edit_text.CanUndo then
+    edit_text.Undo;
 end;
 
 procedure Tform_main.spk_btn_file_create_codeClick(Sender: TObject);
@@ -2602,25 +2724,26 @@ var
   edit_text: TComponent;
   page_index: integer;
 
-  frm_code_note :Tfrm_code_note;
-  note_type :TNoteType;
-  nav_data :TStringList;
+  frm_code_note: Tfrm_code_note;
+  note_type: TNoteType;
+  nav_data: TStringList;
 begin
   page_index := self.nav_tab_bar.SelectedTab.Index;
   if page_index < 0 then
-     exit;
+    exit;
   nav_data := TStringList(self.nav_tab_bar.Tabs[page_index].Data);
   if nav_data = nil then
-     exit;
+    exit;
   note_type := TNoteType(StrToInt(nav_data[2]));
   if note_type = ntCode then
   begin
-     frm_code_note := nav_page_list.Pages[page_index].findcomponent('frm_code_note') as Tfrm_code_note;
-     edit_text := frm_code_note.edit_text;
+    frm_code_note := nav_page_list.Pages[page_index].findcomponent('frm_code_note') as
+      Tfrm_code_note;
+    edit_text := frm_code_note.edit_text;
   end
   else
   begin
-  edit_text := nav_page_list.Pages[page_index].findcomponent('edit_text');
+    edit_text := nav_page_list.Pages[page_index].findcomponent('edit_text');
   end;
   Result := edit_text;
 end;
@@ -2960,6 +3083,8 @@ begin
   // 剪贴板
   spk_btn_rich_cut.Enabled := edit_text.SelLength > 0;
   spk_btn_rich_copy.Enabled := edit_text.SelLength > 0;
+  //mn_rich_cut.Enabled:= edit_text.SelLength > 0;
+  //mn_rich_copy.Enabled:= edit_text.SelLength > 0;
 end;
 
 procedure Tform_main.OnRichMemoMouseUp(Sender: TObject; Button: TMouseButton;
@@ -2971,6 +3096,25 @@ begin
   // 剪贴板
   spk_btn_rich_cut.Enabled := edit_text.SelLength > 0;
   spk_btn_rich_copy.Enabled := edit_text.SelLength > 0;
+end;
+
+procedure Tform_main.OnRichMemoContextPopup(Sender: TObject; MousePos: TPoint;
+  var Handled: boolean);
+var
+  client_pos: TPoint;
+  edit_text: TRichMemo;
+begin
+  edit_text := TRichMemo(Sender);
+  client_pos := edit_text.ClientToScreen(MousePos);
+  mn_rich_undo.Enabled := edit_text.CanUndo;
+  mn_rich_redo.Enabled := edit_text.CanRedo;
+  mn_rich_paste.Enabled := edit_text.CanPaste;
+
+  mn_rich_cut.Enabled := Length(edit_text.SelText) > 0;
+  mn_rich_copy.Enabled := Length(edit_text.SelText) > 0;
+  mn_rich_delete.Enabled := Length(edit_text.SelText) > 0;
+
+  menu_rich.PopUp(client_pos.X, client_pos.Y);
 end;
 
 procedure Tform_main.OnRichEditorFontNameClick(Sender: TObject);
@@ -2987,15 +3131,16 @@ end;
 
 procedure Tform_main.OnCodeEditorSynClick(Sender: TObject);
 var
-  frm_code_note :Tfrm_code_note;
-  syn_name :string;
-  page_index :Integer;
+  frm_code_note: Tfrm_code_note;
+  syn_name: string;
+  page_index: integer;
 begin
   syn_name := TMenuItem(Sender).Caption;
   page_index := self.nav_tab_bar.SelectedTab.Index;
-  frm_code_note := nav_page_list.Pages[page_index].findcomponent('frm_code_note') as Tfrm_code_note;
+  frm_code_note := nav_page_list.Pages[page_index].findcomponent('frm_code_note') as
+    Tfrm_code_note;
   if frm_code_note = nil then
-     exit;
+    exit;
   frm_code_note.SetEditorSyn(syn_name);
 end;
 

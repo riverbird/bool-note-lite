@@ -103,6 +103,15 @@
     </RunParams>
     <RequiredPackages>
       <Item>
+        <PackageName Value="atflatcontrols_package"/>
+      </Item>
+      <Item>
+        <PackageName Value="LazControls"/>
+      </Item>
+      <Item>
+        <PackageName Value="LazControlDsgn"/>
+      </Item>
+      <Item>
         <PackageName Value="FrameViewer09"/>
       </Item>
       <Item>
@@ -249,6 +258,12 @@
         <IsPartOfProject Value="True"/>
         <ComponentName Value="form_options"/>
         <HasResources Value="True"/>
+        <ResourceBaseClass Value="Form"/>
+      </Unit>
+      <Unit>
+        <Filename Value="notebook_property.pas"/>
+        <IsPartOfProject Value="True"/>
+        <ComponentName Value="form_notebook_property"/>
         <ResourceBaseClass Value="Form"/>
       </Unit>
     </Units>
