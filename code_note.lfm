@@ -15,6 +15,7 @@ object frm_code_note: Tfrm_code_note
     Width = 636
     Align = alTop
     TabOrder = 0
+    TextHint = '新建代码笔记'
   end
   inline edit_text: TSynEdit
     Left = 0

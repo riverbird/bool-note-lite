@@ -1123,7 +1123,7 @@ begin
   frm_code_note.Name := 'frm_code_note';
   frm_code_note.Parent := new_page;
   frm_code_note.Align := alClient;
-  frm_code_note.SetTitle('新建代码笔记');
+  //frm_code_note.SetTitle('新建代码笔记');
   frm_code_note.SetContent('');
 
   font_info := self.ReadNoteFontConfig(ntCode);
@@ -1387,7 +1387,7 @@ begin
     ShowMessage('请先选择要保存的笔记本。');
     exit;
   end;
-  notebook_id := integer(selected_node.Data);
+  notebook_id := Integer(selected_node.Data);
 
   new_tabbar := self.nav_tab_bar.AddTab('新建富文本笔记');
   new_tabbar.ImageIndex := 4;
@@ -1396,7 +1396,8 @@ begin
 
   edit_title := TEdit.Create(new_page);
   edit_title.Name := 'edit_title';
-  edit_title.Text := '新建富文本笔记';
+  edit_title.Text:= '';
+  edit_title.TextHint := '新建富文本笔记';
   edit_title.Parent := new_page;
   edit_title.Align := alTop;
 
@@ -1469,7 +1470,8 @@ begin
 
   edit_title := TEdit.Create(new_page);
   edit_title.Name := 'edit_title';
-  edit_title.Text := '新建Markdown笔记';
+  edit_title.Text:= '';
+  edit_title.TextHint := '新建Markdown笔记';
   edit_title.Parent := new_page;
   edit_title.Align := alTop;
 
@@ -1618,7 +1620,8 @@ begin
 
   edit_title := TEdit.Create(new_page);
   edit_title.Name := 'edit_title';
-  edit_title.Text := '新建文本笔记';
+  edit_title.Text:= '';
+  edit_title.TextHint := '新建文本笔记';
   edit_title.Parent := new_page;
   edit_title.Align := alTop;
 
@@ -1718,9 +1721,10 @@ begin
   selected_node := tv_notebook.Selected;
   form_property := Tform_notebook_property.Create(self);
   form_property.edit_name.Text:= selected_node.Text;
+  form_property.DestNotebookId:= Integer(selected_node.Data);
   if form_property.ShowModal = mrOK then
   begin
-
+     self.RefreshNotebook;
   end;
 end;
 
@@ -2171,6 +2175,8 @@ begin
         edit_title := nav_page_list.Pages[Item.Index].findcomponent(
           'edit_title') as TEdit;
         str_title := edit_title.Text;
+        if str_title = '' then
+          str_title := '新建文本笔记';
         edit_text := nav_page_list.Pages[Item.Index].findcomponent('edit_text');
         str_content := TMemo(edit_text).Lines.Text;
       end;
@@ -2179,6 +2185,8 @@ begin
         edit_title := nav_page_list.Pages[Item.Index].findcomponent(
           'edit_title') as TEdit;
         str_title := edit_title.Text;
+        if str_title = '' then
+           str_title := '新建Markdown笔记';
         edit_text := nav_page_list.Pages[Item.Index].findcomponent('edit_text');
         str_content := TMemo(edit_text).Lines.Text;
         spk_tab_markdown.Visible := False;
@@ -2193,6 +2201,8 @@ begin
         frm_code_note := nav_page_list.Pages[Item.Index].findcomponent(
           'frm_code_note') as Tfrm_code_note;
         str_title := frm_code_note.GetTitle();
+        if str_title = '' then
+           str_title := '新建代码笔记';
         str_content := frm_code_note.GetContent();
         spk_tab_code.Visible := False;
         spk_toolbar.TabIndex := 0;
@@ -2202,6 +2212,8 @@ begin
         edit_title := nav_page_list.Pages[Item.Index].findcomponent(
           'edit_title') as TEdit;
         str_title := edit_title.Text;
+        if str_title = '' then
+           str_title := '新建富文本笔记';
         edit_text := nav_page_list.Pages[Item.Index].findcomponent('edit_text') as
           TRichMemo;
         //str_content := TRichMemo(edit_text).Lines.Text;
