@@ -5,7 +5,7 @@ unit options;
 interface
 
 uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ComCtrls,
+  Classes, SysUtils, DateUtils, fileutil, Forms, Controls, Graphics, Dialogs, ComCtrls,
   ButtonPanel, StdCtrls, Buttons, ExtCtrls, EditBtn, FileCtrl, BCListBox,
   BCPanel, BCButton, IniFiles;
 
@@ -26,7 +26,8 @@ type
   { Tform_options }
 
   Tform_options = class(TForm)
-    BCButton1: TBCButton;
+    btn_restore: TBCButton;
+    btn_backup: TBCButton;
     Bevel1: TBevel;
     btn_apply: TBitBtn;
     btn_cancel: TBitBtn;
@@ -48,8 +49,10 @@ type
     ts_font: TTabSheet;
     ts_data: TTabSheet;
     procedure btn_applyClick(Sender: TObject);
+    procedure btn_backupClick(Sender: TObject);
     procedure btn_cancelClick(Sender: TObject);
     procedure btn_okClick(Sender: TObject);
+    procedure btn_restoreClick(Sender: TObject);
     procedure CancelButtonClick(Sender: TObject);
     procedure cb_font_nameSelect(Sender: TObject);
     procedure cb_font_sizeSelect(Sender: TObject);
@@ -74,9 +77,11 @@ var
 
 implementation
 
-{$R *.lfm}
+uses
+  main;
+  {$R *.lfm}
 
-{ Tform_options }
+  { Tform_options }
 
 procedure Tform_options.WriteNoteFontConfig(note_type: integer;
   font_name: string; font_size: integer);
@@ -165,6 +170,60 @@ begin
   self.WriteDataStorageConfig(edit_data_file.FileName, edit_backup_path.Directory);
 end;
 
+procedure Tform_options.btn_backupClick(Sender: TObject);
+var
+  src_data_filename, dest_data_filename: string;
+  backup_path: string;
+begin
+  src_data_filename := edit_data_file.FileName;
+  backup_path := edit_backup_path.Directory;
+  if not FileExists(src_data_filename) then
+  begin
+    MessageDlg('警告', Format('请确认文件(%s)是否存在?',
+      [src_data_filename]), mtWarning, [mbOK], 0);
+    exit;
+  end;
+  if not DirectoryExists(backup_path) then
+  begin
+    MessageDlg('警告', Format('请确认文件夹(%s)是否存在?',
+      [backup_path]), mtWarning, [mbOK], 0);
+    exit;
+  end;
+
+  //const DateTimeFormat = 'data_yymmdd_hhnnss.db';
+  dest_data_filename := Format('%s\data-%s.db',
+    [backup_path, FormatDateTime('yyyy-mm-dd-hh-nn-ss', Now)]);
+  try
+    form_main.sqlite3_connection.Connected := False;
+    try
+      if not CopyFile(src_data_filename, dest_data_filename,
+        [cffOverwriteFile], True) then
+      begin
+        MessageDlg('错误', Format('数据文件(%s)备份失败！',
+          [dest_data_filename]), mtError, [mbOK], 0);
+      end
+      else
+      begin
+        lb_backup_files.UpdateFileList;
+        lb_backup_files.Refresh;
+      end;
+    except
+      on E: EInOutError do
+      begin
+        MessageDlg('错误', Format('数据文件(%s)备份产生读写异常:%s',
+          [dest_data_filename, E.Message]), mtError, [mbOK], 0);
+      end;
+      on E: Exception do
+      begin
+        MessageDlg('错误', Format('数据文件(%s)备份产生未知异常:%s',
+          [dest_data_filename, E.Message]), mtError, [mbOK], 0);
+      end;
+    end;
+  finally
+    form_main.sqlite3_connection.Connected := True;
+  end;
+end;
+
 procedure Tform_options.btn_cancelClick(Sender: TObject);
 begin
   self.Close;
@@ -177,6 +236,56 @@ begin
   note_type := lb_note_type.ItemIndex;
   self.WriteNoteFontConfig(note_type, cb_font_name.Text, StrToInt(cb_font_size.Text));
   self.Close;
+end;
+
+procedure Tform_options.btn_restoreClick(Sender: TObject);
+var
+  src_data_filename, dest_data_filename: string;
+begin
+  if lb_backup_files.ItemIndex < 0 then
+  begin
+    MessageDlg('警告', '请先选择要从哪个数据文件恢复。', mtWarning,
+      [mbOK], 0);
+    exit;
+  end;
+  dest_data_filename := edit_data_file.FileName;
+  src_data_filename := lb_backup_files.FileName;
+  if not FileExists(src_data_filename) then
+  begin
+    MessageDlg('警告', Format('请确认备份文件(%s)是否存在?',
+      [src_data_filename]), mtWarning, [mbOK], 0);
+    exit;
+  end;
+
+  try
+    form_main.sqlite3_connection.Connected := False;
+    try
+      if not CopyFile(src_data_filename, dest_data_filename,
+        [cffOverwriteFile], True) then
+      begin
+        MessageDlg('错误', Format('数据文件(%s)恢复失败！',
+          [dest_data_filename]), mtError, [mbOK], 0);
+      end
+      else
+      begin
+        MessageDlg('成功', Format('数据文件(%s)恢复成功！',
+          [dest_data_filename]), mtInformation, [mbOK], 0);
+      end;
+    except
+      on E: EInOutError do
+      begin
+        MessageDlg('错误', Format('数据文件(%s)恢复产生读写异常:%s',
+          [dest_data_filename, E.Message]), mtError, [mbOK], 0);
+      end;
+      on E: Exception do
+      begin
+        MessageDlg('错误', Format('数据文件(%s)恢复产生未知异常:%s',
+          [dest_data_filename, E.Message]), mtError, [mbOK], 0);
+      end;
+    end;
+  finally
+    form_main.sqlite3_connection.Connected := True;
+  end;
 end;
 
 procedure Tform_options.cb_font_nameSelect(Sender: TObject);
@@ -210,7 +319,7 @@ var
   font_info: TFontInfo;
   data_storage: TDataStorage;
 begin
-  page_control_options.TabIndex:= 0;
+  page_control_options.TabIndex := 0;
   // 字体设置-------------------------------------------------------
   // 初始化字体及字号列表
   for i := 0 to screen.Fonts.Count - 1 do

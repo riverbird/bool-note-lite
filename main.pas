@@ -5,15 +5,13 @@ unit main;
 interface
 
 uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, Menus, ComCtrls,
+  Classes, SysUtils, StrUtils, Forms, Controls, Graphics, Dialogs, Menus, ComCtrls,
   ExtCtrls, StdCtrls, lazutf8, DB, RTTICtrls, SynEdit, IpHtml, BCListBox,
-  BGRACustomDrawn, BGRATheme, BCExpandPanels, Types,
-  RichMemo, JvPanel, JvPageList, JvTabBar,
-  JvNavigationPane, JvStrToHtml,
-  SQLDB, SQLite3Conn, LCLType, lazfileutils,
-  HtmlView, MarkdownProcessor,
-  SpkToolbar, spkt_Tab, spkt_Pane, spkt_Buttons, lclintf, inifiles,
-  about, notebook, code_note, options, notebook_property;
+  BGRACustomDrawn, BGRATheme, BCExpandPanels, Types, RichMemo, JvPanel,
+  JvPageList, JvTabBar, JvNavigationPane, JvStrToHtml, SQLDB, SQLite3Conn,
+  LCLType, lazfileutils, HtmlView, MarkdownProcessor, SpkToolbar, spkt_Tab,
+  spkt_Pane, spkt_Buttons, spkt_Checkboxes, lclintf, inifiles, about, notebook,
+  code_note, options, notebook_property;
 
 type
   TDataRecord = record
@@ -32,11 +30,13 @@ type
   Tform_main = class(TForm)
     color_dialog: TColorDialog;
     edit_search: TEdit;
+    find_dialog: TFindDialog;
     image_list_rich: TImageList;
     image_list_toolbar: TImageList;
     image_list: TImageList;
     btn_new_note: TJvNavPanelButton;
     mn_notebook_property: TMenuItem;
+    replace_dialog: TReplaceDialog;
     Separator11: TMenuItem;
     mn_rich_undo: TMenuItem;
     mn_rich_redo: TMenuItem;
@@ -132,6 +132,12 @@ type
     pnl_notebook: TJvPanel;
     menu_new_note: TPopupMenu;
     menu_notebook: TPopupMenu;
+    SpkPane11: TSpkPane;
+    spk_btn_md_find: TSpkSmallButton;
+    spk_btn_md_replace: TSpkSmallButton;
+    spk_btn_rich_numering_number1: TSpkSmallButton;
+    spk_btn_rich_numering_none1: TSpkSmallButton;
+    spk_btn_rich_numering_bullet1: TSpkSmallButton;
     spk_btn_code_paste: TSpkLargeButton;
     spk_btn_code_syn: TSpkLargeButton;
     SpkPane10: TSpkPane;
@@ -154,7 +160,6 @@ type
     spk_btn_file_create_markdown: TSpkLargeButton;
     spk_btn_file_create_code: TSpkLargeButton;
     spk_btn_file_create_rich: TSpkLargeButton;
-    SpkPane1: TSpkPane;
     SpkPane2: TSpkPane;
     SpkPane3: TSpkPane;
     SpkPane4: TSpkPane;
@@ -176,9 +181,6 @@ type
     spk_btn_md_italic: TSpkSmallButton;
     spk_btn_md_strikeout: TSpkSmallButton;
     spk_tab_markdown: TSpkTab;
-    spk_btn_rich_numering_none: TSpkSmallButton;
-    spk_btn_rich_numering_bullet: TSpkSmallButton;
-    spk_btn_rich_numering_number: TSpkSmallButton;
     spk_btn_rich_align_left: TSpkSmallButton;
     spk_btn_rich_align_center: TSpkSmallButton;
     spk_btn_rich_align_right: TSpkSmallButton;
@@ -206,6 +208,7 @@ type
     status_bar: TStatusBar;
     tv_notebook: TTreeView;
     procedure edit_searchKeyPress(Sender: TObject; var Key: char);
+    procedure find_dialogFind(Sender: TObject);
     procedure FormClick(Sender: TObject);
     procedure FormClose(Sender: TObject; var CloseAction: TCloseAction);
     procedure FormCloseQuery(Sender: TObject; var CanClose: boolean);
@@ -257,6 +260,7 @@ type
     procedure nav_tab_barTabCloseQuery(Sender: TObject; Item: TJvTabBarItem;
       var CanClose: boolean);
     procedure nav_tab_barTabSelected(Sender: TObject; Item: TJvTabBarItem);
+    procedure replace_dialogReplace(Sender: TObject);
     procedure spk_btn_code_copyClick(Sender: TObject);
     procedure spk_btn_code_cutClick(Sender: TObject);
     procedure spk_btn_code_pasteClick(Sender: TObject);
@@ -272,6 +276,7 @@ type
     procedure spk_btn_md_code_lineClick(Sender: TObject);
     procedure spk_btn_md_copyClick(Sender: TObject);
     procedure spk_btn_md_cutClick(Sender: TObject);
+    procedure spk_btn_md_findClick(Sender: TObject);
     procedure spk_btn_md_hyperlinkClick(Sender: TObject);
     procedure spk_btn_md_imageClick(Sender: TObject);
     procedure spk_btn_md_italicClick(Sender: TObject);
@@ -279,6 +284,7 @@ type
     procedure spk_btn_md_orderedlistClick(Sender: TObject);
     procedure spk_btn_md_pasteClick(Sender: TObject);
     procedure spk_btn_md_quoteClick(Sender: TObject);
+    procedure spk_btn_md_replaceClick(Sender: TObject);
     procedure spk_btn_md_strikeoutClick(Sender: TObject);
     procedure spk_btn_md_subscriptClick(Sender: TObject);
     procedure spk_btn_md_superscriptClick(Sender: TObject);
@@ -812,6 +818,8 @@ procedure Tform_main.FormShow(Sender: TObject);
 var
   app_path: string;
   data_file_size: string;
+  ini: TIniFile;
+  data_filename: string;
 begin
   self.Position := poScreenCenter;
 
@@ -820,16 +828,26 @@ begin
   spk_tab_code.Visible := False;
 
   app_path := ExtractFilePath(ParamStr(0));
-  sqlite3_connection.DatabaseName := Format('%s/data/note.db', [app_path]);
-  sqlite3_connection.Connected := True;
+  app_path := ExtractFilePath(ParamStr(0));
+  ini := TIniFile.Create(ExtractFilePath(ParamStr(0)) + 'config.ini');
+  try
+    data_filename := ini.ReadString('data_storage', 'data_file',
+      Format('%sdata\note.db', [app_path]));
+    if not FileExists(data_filename) then
+      data_filename := Format('%s/data/note.db', [app_path]);
+    sqlite3_connection.DatabaseName := data_filename;
+    sqlite3_connection.Connected := True;
 
-  self.RefreshNotebook;
-  self.RefreshNoteList;
+    self.RefreshNotebook;
+    self.RefreshNoteList;
 
-  self.SelectDefaultNotebook;
+    self.SelectDefaultNotebook;
 
-  data_file_size := self.CalcDataFileSize();
-  status_bar.Panels[1].Text := Format('数据文件大小:%s', [data_file_size]);
+    data_file_size := self.CalcDataFileSize();
+    status_bar.Panels[1].Text := Format('数据文件大小:%s', [data_file_size]);
+  finally
+    ini.Free;
+  end;
 end;
 
 function Tform_main.GetItemIndexByCursorForListBox(list_box: TListBox): integer;
@@ -1057,6 +1075,58 @@ begin
       self.SearchNote(self.edit_search.Text)
     else
       self.RefreshNoteList;
+  end;
+end;
+
+procedure Tform_main.find_dialogFind(Sender: TObject);
+var
+  edit_text: TComponent;
+  i: integer;
+  nav_data: TObject;
+  note_type: TNoteType;
+begin
+  // 获取当前编辑器
+  edit_text := self.GetActiveEditor();
+  if edit_text = nil then
+    exit;
+
+  // 判断当前笔记类型
+  nav_data := self.nav_tab_bar.SelectedTab.Data;
+  if TStringList(nav_data).Count = 0 then
+  begin
+    ShowMessage('未获取到笔记信息。');
+    exit;
+  end;
+  note_type := TNoteType(StrToInt(TStringList(nav_data)[2]));
+
+  with Sender as TFindDialog do
+  begin
+    case note_type of
+      ntText:
+      begin
+        i := UTF8Pos(FindText, TMemo(edit_text).Lines.Text);
+        if i > 0 then
+        begin
+          TMemo(edit_text).SelStart := i - 1;
+          TMemo(edit_text).SelLength := UTF8Length(FindText);
+          TMemo(edit_text).SetFocus;
+        end
+        else
+          Beep;
+      end;
+      ntMarkdown:
+      begin
+        i := UTF8Pos(FindText, TMemo(edit_text).Lines.Text);
+        if i > 0 then
+        begin
+          TMemo(edit_text).SelStart := i - 1;
+          TMemo(edit_text).SelLength := UTF8Length(FindText);
+          TMemo(edit_text).SetFocus;
+        end
+        else
+          Beep;
+      end;
+    end;
   end;
 end;
 
@@ -1387,7 +1457,7 @@ begin
     ShowMessage('请先选择要保存的笔记本。');
     exit;
   end;
-  notebook_id := Integer(selected_node.Data);
+  notebook_id := integer(selected_node.Data);
 
   new_tabbar := self.nav_tab_bar.AddTab('新建富文本笔记');
   new_tabbar.ImageIndex := 4;
@@ -1396,7 +1466,7 @@ begin
 
   edit_title := TEdit.Create(new_page);
   edit_title.Name := 'edit_title';
-  edit_title.Text:= '';
+  edit_title.Text := '';
   edit_title.TextHint := '新建富文本笔记';
   edit_title.Parent := new_page;
   edit_title.Align := alTop;
@@ -1470,7 +1540,7 @@ begin
 
   edit_title := TEdit.Create(new_page);
   edit_title.Name := 'edit_title';
-  edit_title.Text:= '';
+  edit_title.Text := '';
   edit_title.TextHint := '新建Markdown笔记';
   edit_title.Parent := new_page;
   edit_title.Align := alTop;
@@ -1620,7 +1690,7 @@ begin
 
   edit_title := TEdit.Create(new_page);
   edit_title.Name := 'edit_title';
-  edit_title.Text:= '';
+  edit_title.Text := '';
   edit_title.TextHint := '新建文本笔记';
   edit_title.Parent := new_page;
   edit_title.Align := alTop;
@@ -1677,7 +1747,7 @@ begin
   if MessageDlg('删除笔记本',
     Format('您确认要删除名称为(%s)的笔记本吗?注意，确认后该笔记本以及子笔记本以及对应的笔记会全部删除', [selected_node.Text]), mtConfirmation, [mbYes, mbNo], 0) = mrYes then
   begin
-    node_id := Integer(selected_node.Data);
+    node_id := integer(selected_node.Data);
     sql_query := TSQLQuery.Create(nil);
     try
       sql_query.SQLConnection := sqlite3_connection;
@@ -1715,16 +1785,16 @@ end;
 
 procedure Tform_main.mn_notebook_propertyClick(Sender: TObject);
 var
-  form_property :Tform_notebook_property;
-  selected_node :TTreeNode;
+  form_property: Tform_notebook_property;
+  selected_node: TTreeNode;
 begin
   selected_node := tv_notebook.Selected;
   form_property := Tform_notebook_property.Create(self);
-  form_property.edit_name.Text:= selected_node.Text;
-  form_property.DestNotebookId:= Integer(selected_node.Data);
-  if form_property.ShowModal = mrOK then
+  form_property.edit_name.Text := selected_node.Text;
+  form_property.DestNotebookId := integer(selected_node.Data);
+  if form_property.ShowModal = mrOk then
   begin
-     self.RefreshNotebook;
+    self.RefreshNotebook;
   end;
 end;
 
@@ -2186,7 +2256,7 @@ begin
           'edit_title') as TEdit;
         str_title := edit_title.Text;
         if str_title = '' then
-           str_title := '新建Markdown笔记';
+          str_title := '新建Markdown笔记';
         edit_text := nav_page_list.Pages[Item.Index].findcomponent('edit_text');
         str_content := TMemo(edit_text).Lines.Text;
         spk_tab_markdown.Visible := False;
@@ -2202,7 +2272,7 @@ begin
           'frm_code_note') as Tfrm_code_note;
         str_title := frm_code_note.GetTitle();
         if str_title = '' then
-           str_title := '新建代码笔记';
+          str_title := '新建代码笔记';
         str_content := frm_code_note.GetContent();
         spk_tab_code.Visible := False;
         spk_toolbar.TabIndex := 0;
@@ -2213,7 +2283,7 @@ begin
           'edit_title') as TEdit;
         str_title := edit_title.Text;
         if str_title = '' then
-           str_title := '新建富文本笔记';
+          str_title := '新建富文本笔记';
         edit_text := nav_page_list.Pages[Item.Index].findcomponent('edit_text') as
           TRichMemo;
         //str_content := TRichMemo(edit_text).Lines.Text;
@@ -2344,6 +2414,75 @@ begin
       spk_tab_rich.Visible := False;
       spk_tab_markdown.Visible := False;
       spk_tab_code.Visible := False;
+    end;
+  end;
+end;
+
+procedure Tform_main.replace_dialogReplace(Sender: TObject);
+var
+  edit_text: TComponent;
+  i: integer;
+  opt: TFindOptions;
+  nav_data: TObject;
+  note_type: TNoteType;
+begin
+  // 获取当前编辑器
+  edit_text := self.GetActiveEditor();
+  if edit_text = nil then
+    exit;
+
+  // 判断当前笔记类型
+  nav_data := self.nav_tab_bar.SelectedTab.Data;
+  if TStringList(nav_data).Count = 0 then
+  begin
+    ShowMessage('未获取到笔记信息。');
+    exit;
+  end;
+  note_type := TNoteType(StrToInt(TStringList(nav_data)[2]));
+
+  with Sender as TReplaceDialog do
+  begin
+    case note_type of
+      ntText:
+      begin
+        FindText := TMemo(edit_text).SelText;
+        opt := [];
+        if frReplace in Options then
+          opt := [frReplace];
+        if frReplaceAll in Options then
+          opt := [frReplaceAll];
+
+        i := UTF8Pos(FindText, TMemo(edit_text).Lines.Text);
+        if i > 0 then
+        begin
+          TMemo(edit_text).SelStart := i - 1;
+          TMemo(edit_text).SelLength := UTF8Length(FindText);
+          TMemo(edit_text).SelText := ReplaceText;
+          TMemo(edit_text).SetFocus;
+        end
+        else
+          Beep;
+      end;
+      ntMarkdown:
+      begin
+        FindText := TMemo(edit_text).SelText;
+        opt := [];
+        if frReplace in Options then
+          opt := [frReplace];
+        if frReplaceAll in Options then
+          opt := [frReplaceAll];
+
+        i := UTF8Pos(FindText, TMemo(edit_text).Lines.Text);
+        if i > 0 then
+        begin
+          TMemo(edit_text).SelStart := i - 1;
+          TMemo(edit_text).SelLength := UTF8Length(FindText);
+          TMemo(edit_text).SelText := ReplaceText;
+          TMemo(edit_text).SetFocus;
+        end
+        else
+          Beep;
+      end;
     end;
   end;
 end;
@@ -2504,6 +2643,18 @@ begin
     edit_text.CutToClipboard;
 end;
 
+procedure Tform_main.spk_btn_md_findClick(Sender: TObject);
+var
+  edit_text: TMemo;
+begin
+  edit_text := self.GetActiveEditor() as TMemo;
+  if edit_text = nil then
+    exit;
+
+  find_dialog.FindText := edit_text.SelText;
+  find_dialog.Execute;
+end;
+
 procedure Tform_main.spk_btn_md_hyperlinkClick(Sender: TObject);
 var
   edit_text: TMemo;
@@ -2583,6 +2734,11 @@ begin
     exit;
 
   self.InsertMarkdownElementAhead(edit_text, '> ');
+end;
+
+procedure Tform_main.spk_btn_md_replaceClick(Sender: TObject);
+begin
+  self.replace_dialog.Execute;
 end;
 
 procedure Tform_main.spk_btn_md_strikeoutClick(Sender: TObject);
