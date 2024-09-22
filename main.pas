@@ -5,13 +5,13 @@ unit main;
 interface
 
 uses
-  Classes, SysUtils, StrUtils, Forms, Controls, Graphics, Dialogs, Menus, ComCtrls,
+  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, Menus, ComCtrls,
   ExtCtrls, StdCtrls, lazutf8, DB, RTTICtrls, SynEdit, IpHtml, BCListBox,
   BGRACustomDrawn, BGRATheme, BCExpandPanels, Types, RichMemo, JvPanel,
   JvPageList, JvTabBar, JvNavigationPane, JvStrToHtml, SQLDB, SQLite3Conn,
   LCLType, lazfileutils, HtmlView, MarkdownProcessor, SpkToolbar, spkt_Tab,
-  spkt_Pane, spkt_Buttons, spkt_Checkboxes, lclintf, inifiles, about, notebook,
-  code_note, options, notebook_property;
+  spkt_Pane, spkt_Buttons, lclintf, inifiles, SynEditTypes,
+  about, notebook, code_note, options, notebook_property;
 
 type
   TDataRecord = record
@@ -132,7 +132,13 @@ type
     pnl_notebook: TJvPanel;
     menu_new_note: TPopupMenu;
     menu_notebook: TPopupMenu;
+    SpkPane1: TSpkPane;
     SpkPane11: TSpkPane;
+    SpkPane12: TSpkPane;
+    spk_btn_code_find: TSpkSmallButton;
+    spk_btn_code_replace: TSpkSmallButton;
+    spk_btn_rich_find: TSpkSmallButton;
+    spk_btn_rich_replace: TSpkSmallButton;
     spk_btn_md_find: TSpkSmallButton;
     spk_btn_md_replace: TSpkSmallButton;
     spk_btn_rich_numering_number1: TSpkSmallButton;
@@ -263,8 +269,10 @@ type
     procedure replace_dialogReplace(Sender: TObject);
     procedure spk_btn_code_copyClick(Sender: TObject);
     procedure spk_btn_code_cutClick(Sender: TObject);
+    procedure spk_btn_code_findClick(Sender: TObject);
     procedure spk_btn_code_pasteClick(Sender: TObject);
     procedure spk_btn_code_redoClick(Sender: TObject);
+    procedure spk_btn_code_replaceClick(Sender: TObject);
     procedure spk_btn_code_undoClick(Sender: TObject);
     procedure spk_btn_file_create_codeClick(Sender: TObject);
     procedure spk_btn_file_create_markdownClick(Sender: TObject);
@@ -299,12 +307,14 @@ type
     procedure spk_btn_rich_boldClick(Sender: TObject);
     procedure spk_btn_rich_copyClick(Sender: TObject);
     procedure spk_btn_rich_cutClick(Sender: TObject);
+    procedure spk_btn_rich_findClick(Sender: TObject);
     procedure spk_btn_rich_font_colorClick(Sender: TObject);
     procedure spk_btn_rich_italicClick(Sender: TObject);
     procedure spk_btn_rich_numering_bulletClick(Sender: TObject);
     procedure spk_btn_rich_numering_noneClick(Sender: TObject);
     procedure spk_btn_rich_numering_numberClick(Sender: TObject);
     procedure spk_btn_rich_pasteClick(Sender: TObject);
+    procedure spk_btn_rich_replaceClick(Sender: TObject);
     procedure spk_btn_rich_strikeoutClick(Sender: TObject);
     procedure spk_btn_rich_underlineClick(Sender: TObject);
     procedure tv_notebookChange(Sender: TObject; Node: TTreeNode);
@@ -1099,6 +1109,7 @@ begin
   end;
   note_type := TNoteType(StrToInt(TStringList(nav_data)[2]));
 
+  // 查找操作
   with Sender as TFindDialog do
   begin
     case note_type of
@@ -1122,6 +1133,32 @@ begin
           TMemo(edit_text).SelStart := i - 1;
           TMemo(edit_text).SelLength := UTF8Length(FindText);
           TMemo(edit_text).SetFocus;
+        end
+        else
+          Beep;
+      end;
+      ntCode:
+      begin
+        //i := UTF8Pos(FindText, TSynEdit(edit_text).Lines.Text);
+        i := Pos(FindText, TSynEdit(edit_text).Lines.Text);
+        if i > 0 then
+        begin
+          TSynEdit(edit_text).SelStart := i;
+          //TSynEdit(edit_text).SelLength := UTF8Length(FindText);
+          //TSynEdit(edit_text).SelText := FindText;
+          TSynEdit(edit_text).SetFocus;
+        end
+        else
+          Beep;
+      end;
+      ntRich:
+      begin
+        i := UTF8Pos(FindText, TRichMemo(edit_text).Lines.Text);
+        if i > 0 then
+        begin
+          TRichMemo(edit_text).SelStart := i - 1;
+          TRichMemo(edit_text).SelLength := UTF8Length(FindText);
+          TRichMemo(edit_text).SetFocus;
         end
         else
           Beep;
@@ -2421,10 +2458,17 @@ end;
 procedure Tform_main.replace_dialogReplace(Sender: TObject);
 var
   edit_text: TComponent;
-  i: integer;
+
   opt: TFindOptions;
+  syn_search_opt: TSynSearchOptions;
+  search_opt: TSearchOptions;
+
   nav_data: TObject;
   note_type: TNoteType;
+
+  i: integer;
+  find_text :string;
+  search_len: integer;
 begin
   // 获取当前编辑器
   edit_text := self.GetActiveEditor();
@@ -2483,6 +2527,46 @@ begin
         else
           Beep;
       end;
+      ntCode:
+      begin
+        FindText := TSynEdit(edit_text).SelText;
+        syn_search_opt := [];
+        if frReplace in Options then
+          syn_search_opt := [ssoReplace];
+        if frReplaceAll in Options then
+          syn_search_opt := [ssoReplaceAll];
+
+        i := TSynEdit(edit_text).SearchReplaceEx(FindText, ReplaceText,
+          syn_search_opt, Position);
+        if i > 0 then
+          TSynEdit(edit_text).SetFocus
+        else
+          Beep;
+      end;
+      ntRich:
+      begin
+        //FindText := TRichMemo(edit_text).SelText;
+        //if frReplace in Options then
+        //  opt := [frReplace];
+        //if frReplaceAll in Options then
+        //  opt := [frReplaceAll];
+        search_opt := [soWholeWord];
+        //if TRichMemo(edit_text).Search(FindText, 0, UTF8Length(FindText),
+        //  search_opt, i, search_result_len) then
+        find_text := FindText;
+        search_len := UTF8Length(FindText);
+        //i := TRichMemo(edit_text).Search(FindText, 0, UTF8Length(FindText),
+        //  search_opt);
+        i := TRichMemo(edit_text).Search(find_text, 0, search_len, search_opt);
+        if i >= 0 then
+        begin
+          TRichMemo(edit_text).SelStart := i;
+          TRichMemo(edit_text).SelText := ReplaceText;
+          TRichMemo(edit_text).SetFocus;
+        end
+        else
+          Beep;
+      end;
     end;
   end;
 end;
@@ -2509,6 +2593,18 @@ begin
     edit_text.CutToClipboard;
 end;
 
+procedure Tform_main.spk_btn_code_findClick(Sender: TObject);
+var
+  edit_text: TSynEdit;
+begin
+  edit_text := self.GetActiveEditor() as TSynEdit;
+  if edit_text = nil then
+    exit;
+
+  find_dialog.FindText := edit_text.SelText;
+  find_dialog.Execute;
+end;
+
 procedure Tform_main.spk_btn_code_pasteClick(Sender: TObject);
 var
   edit_text: TSynEdit;
@@ -2529,6 +2625,11 @@ begin
     exit;
   if edit_text.CanRedo then
     edit_text.Redo;
+end;
+
+procedure Tform_main.spk_btn_code_replaceClick(Sender: TObject);
+begin
+  self.replace_dialog.Execute;
 end;
 
 procedure Tform_main.spk_btn_code_undoClick(Sender: TObject);
@@ -3095,6 +3196,18 @@ begin
     edit_text.CutToClipboard;
 end;
 
+procedure Tform_main.spk_btn_rich_findClick(Sender: TObject);
+var
+  edit_text: TRichMemo;
+begin
+  edit_text := self.GetActiveEditor() as TRichMemo;
+  if edit_text = nil then
+    exit;
+
+  find_dialog.FindText := edit_text.SelText;
+  find_dialog.Execute;
+end;
+
 procedure Tform_main.spk_btn_rich_italicClick(Sender: TObject);
 var
   edit_text: TRichMemo;
@@ -3156,6 +3269,11 @@ begin
     exit;
   if edit_text.CanPaste then
     edit_text.PasteFromClipboard;
+end;
+
+procedure Tform_main.spk_btn_rich_replaceClick(Sender: TObject);
+begin
+  self.replace_dialog.Execute;
 end;
 
 procedure Tform_main.spk_btn_rich_underlineClick(Sender: TObject);

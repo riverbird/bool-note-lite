@@ -16,9 +16,12 @@
     </General>
     <VersionInfo>
       <UseVersionInfo Value="True"/>
+      <AutoIncrementBuild Value="True"/>
       <MajorVersionNr Value="1"/>
+      <RevisionNr Value="1"/>
+      <BuildNr Value="3"/>
       <Language Value="0804"/>
-      <StringTable CompanyName="浙江舒博特网络科技有限公司有限公司" ProductName="布尔办公Lite" ProductVersion="1.0.0"/>
+      <StringTable CompanyName="浙江舒博特网络科技有限公司有限公司" ProductName="布尔办公Lite" ProductVersion="1.0.1"/>
     </VersionInfo>
     <BuildModes>
       <Item Name="Default" Default="True"/>

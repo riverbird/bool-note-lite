@@ -6,7 +6,7 @@ interface
 
 uses
   Classes, SysUtils, DateUtils, fileutil, Forms, Controls, Graphics, Dialogs, ComCtrls,
-  ButtonPanel, StdCtrls, Buttons, ExtCtrls, EditBtn, FileCtrl, BCListBox,
+  StdCtrls, Buttons, ExtCtrls, EditBtn, FileCtrl, BCListBox,
   BCPanel, BCButton, IniFiles;
 
 type

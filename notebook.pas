@@ -6,7 +6,7 @@ interface
 
 uses
   Classes, SysUtils, SQLDB, Forms, Controls, Graphics, Dialogs, StdCtrls,
-  ComCtrls, ButtonPanel, TreeFilterEdit;
+  ComCtrls, ButtonPanel;
 
 type
 

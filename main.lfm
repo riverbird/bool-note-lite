@@ -224,7 +224,7 @@ object form_main: Tform_main
     Appearance.Element.ActiveInnerDarkColor = 16244937
     Appearance.Element.ActiveCaptionColor = 2894892
     Appearance.Element.Style = esRectangle
-    TabIndex = 2
+    TabIndex = 3
     Images = image_list_rich
     LargeImages = image_list_toolbar
     MenuButtonCaption = '布尔笔记'
@@ -393,6 +393,7 @@ object form_main: Tform_main
         'SpkPane6'
         'spk_panel_font'
         'spk_panel_para'
+        'SpkPane1'
       )
       object SpkPane6: TSpkPane
         Caption = '剪贴板'
@@ -557,6 +558,25 @@ object form_main: Tform_main
           GroupBehaviour = gbEndsGroup
           ImageIndex = 12
           ShowCaption = False
+        end
+      end
+      object SpkPane1: TSpkPane
+        Caption = '编辑'
+        Items = (
+          'spk_btn_rich_find'
+          'spk_btn_rich_replace'
+        )
+        object spk_btn_rich_find: TSpkSmallButton
+          Caption = '查找'
+          OnClick = spk_btn_rich_findClick
+          ImageIndex = 29
+          TableBehaviour = tbBeginsColumn
+        end
+        object spk_btn_rich_replace: TSpkSmallButton
+          Caption = '替换'
+          OnClick = spk_btn_rich_replaceClick
+          ImageIndex = 30
+          TableBehaviour = tbBeginsRow
         end
       end
     end
@@ -883,6 +903,7 @@ object form_main: Tform_main
         'SpkPane8'
         'SpkPane9'
         'SpkPane10'
+        'SpkPane12'
       )
       object SpkPane8: TSpkPane
         Caption = '剪贴板'
@@ -940,6 +961,25 @@ object form_main: Tform_main
           GroupBehaviour = gbEndsGroup
           ImageIndex = 26
           ShowCaption = False
+        end
+      end
+      object SpkPane12: TSpkPane
+        Caption = '编辑'
+        Items = (
+          'spk_btn_code_find'
+          'spk_btn_code_replace'
+        )
+        object spk_btn_code_find: TSpkSmallButton
+          Caption = '查找'
+          OnClick = spk_btn_code_findClick
+          ImageIndex = 29
+          TableBehaviour = tbBeginsColumn
+        end
+        object spk_btn_code_replace: TSpkSmallButton
+          Caption = '替换'
+          OnClick = spk_btn_code_replaceClick
+          ImageIndex = 30
+          TableBehaviour = tbBeginsRow
         end
       end
     end
@@ -1753,6 +1793,7 @@ object form_main: Tform_main
     Top = 152
   end
   object replace_dialog: TReplaceDialog
+    Title = '替换'
     Options = [frDown, frReplace, frReplaceAll, frHidePromptOnReplace]
     OnReplace = replace_dialogReplace
     Left = 912
