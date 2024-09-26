@@ -124,10 +124,8 @@ begin
 end;
 
 procedure Tform_notebook_property.FormShow(Sender: TObject);
-var
-  empty_node: TTreeNode;
 begin
-  empty_node := tv_notebook.Items.AddChild(nil, '空');
+  tv_notebook.Items.AddChild(nil, '空');
   self.RefreshNotebook;
 end;
 

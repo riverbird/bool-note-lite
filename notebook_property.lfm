@@ -2126,20 +2126,21 @@ object form_notebook_property: Tform_notebook_property
   }
   OnShow = FormShow
   Position = poOwnerFormCenter
+  LCLVersion = '3.4.0.0'
   object ButtonPanel1: TButtonPanel
     Left = 6
     Height = 35
     Top = 388
     Width = 304
     OKButton.Name = 'OKButton'
-    OKButton.Caption = '确定(&O)'
+    OKButton.DefaultCaption = True
     OKButton.OnClick = OKButtonClick
     HelpButton.Name = 'HelpButton'
     HelpButton.DefaultCaption = True
     CloseButton.Name = 'CloseButton'
     CloseButton.DefaultCaption = True
     CancelButton.Name = 'CancelButton'
-    CancelButton.Caption = '取消(&C)'
+    CancelButton.DefaultCaption = True
     CancelButton.OnClick = CancelButtonClick
     TabOrder = 0
     ShowButtons = [pbOK, pbCancel]
